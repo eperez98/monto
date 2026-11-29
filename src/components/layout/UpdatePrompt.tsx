@@ -3,7 +3,7 @@ import { useApp } from '../../store/app';
 import { errorMessage } from '../../hooks/useDb';
 import { downloadAndInstall, type UpdateInfo } from '../../services/updates';
 import { Badge, Button, Modal } from '../ui';
-import { versionLabel, APP_VERSION_LABEL } from '../../lib/version';
+import { updateVersionLabel, APP_VERSION_LABEL } from '../../lib/version';
 import { tr } from '../../lib/i18n';
 
 /** Asks whether to download a new version. Nothing is downloaded or installed unless the user accepts. */
@@ -22,7 +22,7 @@ export function UpdatePrompt({ info, onClose }: { info: UpdateInfo; onClose: () 
   return (
     <Modal open onClose={busy ? () => undefined : onClose} icon="download" width={520}
       title={<span className="flex items-center gap-2">{tr('Nueva versión disponible')} {info.prerelease && <Badge tone="amber">{tr('Beta')}</Badge>}</span>}
-      subtitle={tr('Tienes {current}. Ya está disponible {next}.', { current: APP_VERSION_LABEL, next: versionLabel(info.version) })}
+      subtitle={tr('Tienes {current}. Ya está disponible {next}.', { current: APP_VERSION_LABEL, next: updateVersionLabel(info) })}
       footer={<><Button variant="ghost" disabled={busy} onClick={onClose}>{tr('Ahora no')}</Button><Button variant="emerald" icon="download" loading={busy} onClick={() => void install()}>{tr('Descargar e instalar')}</Button></>}>
       <p className="text-[13px] text-ink-2">{tr('¿Quieres descargarla ahora? Tus datos se conservan y antes se crea una copia de seguridad. Si eliges «Ahora no», seguirás usando tu versión actual.')}</p>
       {info.notes && <pre className="mt-3 max-h-56 overflow-y-auto whitespace-pre-wrap font-sans text-[12px] text-ink-2 leading-relaxed rounded-[14px] bg-surface-2 p-3">{info.notes.slice(0, 3000)}</pre>}

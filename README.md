@@ -2,11 +2,11 @@
 
 **English** · [Español](README.es.md)
 
-<img src="assets/brand/readme-hero-en.png" alt="Monto: personal and family finances for Panama" width="100%" />
+<img src="assets/brand/monto-crystal-light-dark.png" alt="Monto in light and dark mode, with a teal glass mark and amber coin" width="760" />
 
 <br />
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.2.2A%20Confianza-6C5CE7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.2.2A%20Confianza-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-14304D)

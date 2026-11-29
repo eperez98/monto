@@ -2,11 +2,11 @@
 
 [English](README.md) · **Español**
 
-<img src="assets/brand/readme-hero-es.png" alt="Monto: finanzas personales y familiares para Panamá" width="100%" />
+<img src="assets/brand/monto-crystal-light-dark.png" alt="Monto en modo claro y oscuro, con el símbolo de cristal verde petróleo y la moneda ámbar" width="760" />
 
 <br />
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.2.2A%20Confianza-6C5CE7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases)
+[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.2.2A%20Confianza-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-14304D)
