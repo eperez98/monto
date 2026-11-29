@@ -13,6 +13,11 @@ export function versionLabel(v: string): string {
   return `${core} ${names[tag.toLowerCase()] ?? tag}${n ? ` ${n}` : ''}`;
 }
 
+export function updateVersionLabel(info: { version: string; name: string }): string {
+  const release = info.name.match(/^Monto\s+v?(\d+(?:\.\d+){2,3}[a-z])(?=\s|$)/i);
+  return release?.[1] ?? versionLabel(info.version);
+}
+
 export const APP_VERSION: string = pkg.version;
 export const APP_VERSION_LABEL = versionLabel(APP_VERSION);
 export const IS_PRERELEASE = APP_VERSION.includes('-');

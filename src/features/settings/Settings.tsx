@@ -12,7 +12,7 @@ import { Button, Card, CardHeader, ChoiceCard, Field, Input, Modal, PageHeader, 
 import { Icon, IconTile, ICON_NAMES } from '../../icons';
 import { LogoMark } from '../../brand/Logo';
 import type { ProfileMode } from '../../db/types';
-import { APP_VERSION_LABEL, IS_PRERELEASE, versionLabel } from '../../lib/version';
+import { APP_VERSION_LABEL, IS_PRERELEASE, updateVersionLabel } from '../../lib/version';
 import { ThemePicker, ModePicker } from '../../components/ThemePicker';
 import { bootSoundOn, playBootChime, setBootSound } from '../../lib/bootSound';
 import { countryOf } from '../../domain/countries';
@@ -573,7 +573,7 @@ function UpdatesTab() {
           <div className="mt-5 rounded-[18px] border border-emerald/40 bg-emerald-soft/40 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[15px] font-semibold flex items-center gap-2">{tr('Nueva versión:')}{' '}{versionLabel(info.version)} {info.prerelease && <Badge tone="amber">{tr('Beta')}</Badge>}</p>
+                <p className="text-[15px] font-semibold flex items-center gap-2">{tr('Nueva versión:')}{' '}{updateVersionLabel(info)} {info.prerelease && <Badge tone="amber">{tr('Beta')}</Badge>}</p>
                 <p className="text-[12px] text-muted">{info.date ? new Date(info.date).toLocaleDateString(locale) : ''}{info.installerSize ? ` · ${(info.installerSize / 1048576).toFixed(1)} MB` : ''}</p>
               </div>
               <Button variant="emerald" icon="download" loading={state === 'downloading'} onClick={() => void install()}>{tr('Descargar e instalar')}</Button>

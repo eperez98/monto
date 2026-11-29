@@ -12,6 +12,11 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [1.0.2.2A] - 2026-11-29 · Confianza
 
+### Republicación
+
+- Nuevo logo Cristal en verde petróleo y ámbar. La app adapta el logo a los modos claro y oscuro, y el instalador usa la nueva identidad.
+- El aviso y la pantalla de actualizaciones muestran el nombre público de la versión cuando está disponible.
+
 ### Agregado
 
 - **Corregir pago** en **Plan mensual → Gastos pagados** muestra el importe descontado y permite actualizarlo. Guarda el nuevo importe en el mes seleccionado y en el movimiento existente, y ajusta el saldo de la cuenta.
