@@ -4,7 +4,7 @@ import { camel } from '../map';
 import { assertCan } from '../../domain/permissions';
 import { categoryIdByName, getSetting, log, setSetting } from './core';
 import type { PlanItem } from '../../domain/plan';
-import { createTransaction, deleteTransaction, getTransaction, listAccounts } from './finance';
+import { createTransaction, deleteTransaction, getTransaction, listAccounts, updateTransaction } from './finance';
 import { estimateIncome, nextPayment, payOccurrences, type IncomeConfig, type PayOccurrence } from '../../domain/salary';
 import { applyPayments, type DebtStatus } from '../../domain/amortization';
 import { budgetStatus, type BudgetStatus } from '../../domain/budget';
@@ -481,6 +481,21 @@ const PLAN_CATEGORY: Record<string, string> = {
 
 export function getPlanPaid(e: Engine, memberId: string, month = monthKey(today())): Record<string, PlanPaid> {
   return getSetting<Record<string, PlanPaid>>(e, `planPaid:${memberId}:${month}`, {});
+}
+
+export function correctPlanPayment(e: Engine, actor: Actor, memberId: string, month: string, name: string, amount: number) {
+  assertCan(actor.role, memberId === actor.id ? 'income.manage' : 'member.manage');
+  const payment = getPlanPaid(e, memberId, month)[name];
+  const movement = payment?.paid && payment.txId ? getTransaction(e, payment.txId) : undefined;
+  const items = getExpensePlan(e, memberId, month);
+  if (!movement || movement.type !== 'expense' || movement.memberId !== memberId || !items.some((item) => item.name === name)) {
+    throw new Error(tr('No se encontró el movimiento de este pago.'));
+  }
+  if (amount <= 0) throw new Error(tr('Importe no válido'));
+  e.transaction(() => {
+    updateTransaction(e, actor, movement.id, { amount });
+    saveExpensePlan(e, actor, items.map((item) => item.name === name ? { ...item, amount } : item), memberId, month);
+  });
 }
 
 /** The account a bill is paid from by default: the member's own (or a shared) non-card account. */

@@ -1,5 +1,10 @@
 /** English translations keyed by the Spanish source string. Check coverage with `npm run i18n:check`. */
 export const EN: Record<string, string> = {
+  "No se encontró el movimiento de este pago.": "The transaction linked to this payment could not be found.",
+  "Importe pagado": "Amount paid",
+  "Corregir pago": "Correct payment",
+  "Pago corregido": "Payment corrected",
+  "Se actualizarán el gasto del mes, el movimiento y el saldo de la cuenta.": "This updates the monthly expense, its transaction and the account balance.",
   "Volver al mes actual": "Back to the current month",
   "Sin gastos planificados para este mes.": "No planned expenses this month.",
   "Gastos pendientes": "Unpaid expenses",

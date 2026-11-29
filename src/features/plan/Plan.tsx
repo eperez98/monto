@@ -2,7 +2,9 @@ import { useState } from 'react';
 import clsx from 'clsx';
 import { Button, Card, Input, Modal, Money, MoneyInput, PageHeader, Segmented, Select, IconButton } from '../../components/ui';
 import { useActor, useCan, useMutate, useProfile, useQuery } from '../../hooks/useDb';
-import { getExpensePlan, getPlanPaid, listIncomeSources, memberMonthlyIncome, saveExpensePlan, setPlanPaid } from '../../db/repo/planning';
+import { correctPlanPayment, getExpensePlan, getPlanPaid, listIncomeSources, memberMonthlyIncome, saveExpensePlan, setPlanPaid } from '../../db/repo/planning';
+import { getTransaction } from '../../db/repo/finance';
+import type { Transaction } from '../../db/types';
 import { listMembers } from '../../db/repo/core';
 import { ExpensePlanner } from './ExpensePlanner';
 import { paymentOrder, planSummary, type PlanItem } from '../../domain/plan';
@@ -62,8 +64,16 @@ function MemberPlan({ memberId, month, currency: cur }: { memberId: string; mont
   const income = useQuery((e) => memberMonthlyIncome(e, memberId), [memberId]);
   const payDay = useQuery((e) => monthlyPayDay(listIncomeSources(e, memberId)), [memberId]);
   const paid = useQuery((e) => getPlanPaid(e, memberId, month), [memberId, month]);
+  const movements = useQuery((e) => {
+    const links = getPlanPaid(e, memberId, month);
+    return new Map(Object.entries(links).flatMap(([name, link]) => {
+      const tx = link.paid && link.txId ? getTransaction(e, link.txId) : undefined;
+      return tx?.type === 'expense' && tx.memberId === memberId ? [[name, tx] as const] : [];
+    }));
+  }, [memberId, month]);
   const [wizard, setWizard] = useState(false);
   const [adding, setAdding] = useState<{ name: string; amount: string } | null>(null);
+  const [correction, setCorrection] = useState<{ name: string; tx: Transaction; amount: string } | null>(null);
 
   const store = (items: PlanItem[], msg?: string) => (canEdit ? mutate((e, a) => saveExpensePlan(e, a, items, memberId, month), msg) : undefined);
   const patch = (name: string, p: Partial<PlanItem>, msg?: string) => store(saved.map((i) => (i.name === name ? { ...i, ...p } : i)), msg);
@@ -94,6 +104,7 @@ function MemberPlan({ memberId, month, currency: cur }: { memberId: string; mont
 
   const renderBill = (s: (typeof steps)[number], k: number) => {
     const st = paid[s.name];
+    const movement = movements.get(s.name);
     return (
       <li key={s.name} className={clsx('card rounded-[22px] border bg-surface p-4 flex flex-col gap-3', st?.paid ? 'border-emerald/40' : 'border-line/70')}>
         <div className="flex items-start gap-2.5">
@@ -105,12 +116,18 @@ function MemberPlan({ memberId, month, currency: cur }: { memberId: string; mont
           {canEdit && <IconButton icon="trash" label={tr('Quitar {name}', { name: s.name })} size={30} onClick={() => store(saved.filter((i) => i.name !== s.name), tr('Gasto quitado'))} />}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <AmountField key={s.amount} cents={s.amount} currency={cur} disabled={!canEdit} label={tr('Monto de {name}', { name: s.name })} onCommit={(v) => patch(s.name, { amount: v }, tr('Monto actualizado'))} />
+          <AmountField key={s.amount} cents={s.amount} currency={cur} disabled={!canEdit || !!movement} label={tr('Monto de {name}', { name: s.name })} onCommit={(v) => patch(s.name, { amount: v }, tr('Monto actualizado'))} />
           <Select aria-label={tr('Vence el día')} value={s.dueDay ?? ''} disabled={!canEdit} onChange={(e) => patch(s.name, { dueDay: e.target.value ? Number(e.target.value) : undefined }, tr('Fecha de pago guardada'))} className="!h-10 !text-[12.5px]">
             <option value="">{payDay ? tr('Al cobrar') : tr('Sin fecha')}</option>
             {DAYS.map((d) => <option key={d} value={d}>{tr('Día {d}', { d })}</option>)}
           </Select>
         </div>
+        {movement && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
+            <span>{tr('Importe pagado')}{' '}<Money cents={movement.amount} currency={movement.currency} /></span>
+            {canEdit && <Button size="sm" variant="ghost" onClick={() => setCorrection({ name: s.name, tx: movement, amount: centsToInput(movement.amount) })}>{tr('Corregir pago')}</Button>}
+          </div>
+        )}
         {canEdit && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-2">
             <label className="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" className="size-4 accent-brand" checked={!!st?.paid} onChange={(e) => markPaid(s, e.target.checked, false)} />{tr('Pagado')}</label>
@@ -159,6 +176,24 @@ function MemberPlan({ memberId, month, currency: cur }: { memberId: string; mont
       )}
       <Modal open={wizard} onClose={() => setWizard(false)} title={tr('Revisar gastos uno por uno')} icon="savings" width={760}>
         <ExpensePlanner key={String(wizard)} income={income} currency={cur} initial={saved} onFinish={(items) => { store(items, tr('Plan mensual guardado')); setWizard(false); }} />
+      </Modal>
+      <Modal open={!!correction} onClose={() => setCorrection(null)} title={tr('Corregir pago')} icon="edit" width={440}>
+        {correction && (
+          <form className="space-y-4" onSubmit={(event) => {
+            event.preventDefault();
+            const amount = parseMoney(correction.amount);
+            if (!Number.isFinite(amount) || amount <= 0) return;
+            if (mutate((e, a) => correctPlanPayment(e, a, memberId, month, correction.name, amount), tr('Pago corregido')) !== undefined) setCorrection(null);
+          }}>
+            <p className="text-sm text-ink-2">{correction.name}</p>
+            <label className="block space-y-2 text-sm">
+              <span>{tr('Importe pagado')}</span>
+              <MoneyInput autoFocus currency={correction.tx.currency} value={correction.amount} onChange={(amount) => setCorrection({ ...correction, amount })} />
+            </label>
+            <p className="text-xs text-muted">{tr('Se actualizarán el gasto del mes, el movimiento y el saldo de la cuenta.')}</p>
+            <Button type="submit" disabled={!(parseMoney(correction.amount) > 0)}>{tr('Guardar')}</Button>
+          </form>
+        )}
       </Modal>
     </div>
   );

@@ -10,6 +10,16 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.2.2A] - 2026-11-29 · Confianza
+
+### Agregado
+
+- **Corregir pago** en **Plan mensual → Gastos pagados** muestra el importe descontado y permite actualizarlo. Guarda el nuevo importe en el mes seleccionado y en el movimiento existente, y ajusta el saldo de la cuenta.
+
+### Corregido
+
+- El actualizador de 1.0.2.1a puede detectar esta versión estable con un único paquete. El aviso de la versión anterior puede mostrar el número técnico `1.0.5`.
+
 ## [1.0.2.1a] - 2026-11-27 · Confianza
 
 - El plan mensual abre en el mes actual. Permite consultar otros meses y editar sus gastos y pagos por separado.

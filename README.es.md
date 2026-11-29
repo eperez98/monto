@@ -6,7 +6,7 @@
 
 <br />
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.2.1a%20Confianza-6C5CE7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases)
+[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.2.2A%20Confianza-6C5CE7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-14304D)
@@ -49,6 +49,12 @@ Base de datos SQLite 100 % local, cifrado **AES‑256** opcional, bloqueo autom�
 </table>
 
 ## Capturas
+
+### Corrige un pago registrado
+
+En **Plan mensual → Gastos pagados**, pulsa **Corregir pago** e indica cuánto pagaste. Monto actualiza el gasto y el movimiento existente para que el saldo de la cuenta refleje el importe corregido.
+
+![Corrección de un pago en el plan mensual de Monto](assets/screenshots/es/payment-correction-1022a.png)
 
 <div align="center">
 <img src="assets/screenshots/es/dashboard.png" alt="Resumen" width="100%" />

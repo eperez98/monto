@@ -281,7 +281,7 @@ try {
 
   step('Updates tab');
   await click('Actualizaciones', { exact: true });
-  await page.getByText('Monto 1.0.2.1a').waitFor();
+  await page.getByText('Monto 1.0.2.2A').waitFor();
   assert(true, 'versión 1.0.2 visible en Actualizaciones');
   await page.waitForTimeout(900);
   await shot('19-updates');
@@ -289,7 +289,7 @@ try {
   step('About page');
   await page.getByRole('button', { name: 'Acerca de Monto' }).first().click();
   await page.getByText('Apoya el desarrollo').waitFor();
-  assert((await page.getByText(/^Versión/).first().innerText()).includes('1.0.2.1a · Confianza'), 'acerca de: versión con nombre Confianza');
+  assert((await page.getByText(/^Versión/).first().innerText()).includes('1.0.2.2A · Confianza'), 'acerca de: versión con nombre Confianza');
   assert(await page.getByRole('button', { name: 'Ver mi repositorio en GitHub' }).isVisible(), 'acerca de: apoyar con el repositorio');
   assert(await page.getByText('1.1 · Conectado').isVisible() && await page.getByText('1.2 · Juntos').isVisible() && await page.getByText('1.3 · Claridad').isVisible() && !(await page.getByText('0.9 · Calm Design').count()), 'acerca de: tres versiones futuras con ideas, sin la 0.9');
   assert(await page.getByRole('heading', { name: 'WinNow' }).isVisible() && await page.getByRole('button', { name: 'Ver WinNow en GitHub' }).isVisible(), 'acerca de: tarjeta del otro proyecto, WinNow, con enlace a GitHub');
@@ -507,6 +507,15 @@ try {
   assert(await page.getByRole('checkbox', { name: 'Pagado', exact: true }).count() === 3, 'el siguiente mes tiene sus propios pagos pendientes');
   await click('Volver al mes actual', { exact: true });
   await page.locator('summary').filter({ hasText: 'Gastos pagados' }).click();
+  await page.locator('details li').first().getByRole('button', { name: 'Corregir pago' }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Importe pagado' }).fill('850');
+  await dclick('Guardar');
+  await page.getByText('Pago corregido').waitFor();
+  await page.locator('details li').first().getByText(/850\.00/).last().waitFor();
+  await click('Resumen', { exact: true });
+  await page.waitForFunction(() => document.querySelector('[data-tour="hero"]')?.textContent?.includes('350.00'));
+  await click('Plan mensual');
+  await page.locator('summary').filter({ hasText: 'Gastos pagados' }).click();
   await page.locator('details li').first().getByRole('switch', { name: 'Descontar del saldo actual' }).uncheck();
   await page.getByText('Marcado como pagado').last().waitFor();
   await click('Resumen', { exact: true });
@@ -696,7 +705,7 @@ try {
   assert(!(await news.getByRole('button', { name: 'Siguiente' }).count()), 'novedades: las diapositivas avanzan hasta el final');
   await news.getByRole('button', { name: 'Usar Monto' }).click();
   await news.waitFor({ state: 'detached' });
-  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.0.2.1a'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
+  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.0.2.2A'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
   await page.evaluate(() => localStorage.setItem('monto:whats-new', '0.8-glass'));
   await page.reload();
   await page.getByPlaceholder('Contraseña').fill('clave-segura-123');

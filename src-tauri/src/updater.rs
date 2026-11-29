@@ -245,6 +245,20 @@ mod tests {
     }
 
     #[test]
+    fn accepts_the_numeric_package_for_revision_1_0_2_2a() {
+        let name = "Monto_1.0.5_x64.zip";
+        let mut release = rel("v1.0.5", false, &[name]);
+        release.name = Some("Monto 1.0.2.2A — Confianza".into());
+        release.assets[0].browser_download_url = format!("https://github.com/{REPO}/releases/download/v1.0.5/{name}");
+        let releases = [release];
+        let update = pick_update(&releases, "1.0.4", false).unwrap();
+        assert_eq!(update.version, "1.0.5");
+        assert_eq!(update.name, "Monto 1.0.2.2A — Confianza");
+        assert!(is_official_package(&update));
+        assert!(pick_update(&releases, "1.0.5", false).is_none());
+    }
+
+    #[test]
     fn prefers_public_revision_over_the_legacy_alias() {
         let name = "Monto_1.0.2.1a_x64.zip";
         let mut public = rel("v1.0.2.1a", false, &[name]);
