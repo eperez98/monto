@@ -8,23 +8,77 @@
 
 </div>
 
-Monto is an offline Windows app for personal, couple and family finances. Plan your paydays and bills, see what is left to save, and keep your records on your computer.
 
-## What you can do
+Monto is an offline desktop app for Windows 10 and 11. Use it to see what you have today, plan what you need to pay this month, and decide how much you can save. You can keep a personal profile or manage finances with a partner or household.
 
-- **Plan each month.** See income, upcoming bills, paid expenses and money left over. Browse months without mixing their records.
-- **Track the whole household.** Manage accounts, transactions, budgets, savings goals and debts for yourself or with your household.
-- **Work with Panama’s payment habits.** Use balboas or dollars, plan around paydays and the thirteenth-month salary, and prepare ACH quotes and receipts.
-- **Keep your data local.** Use encrypted storage and backups, with light and dark modes and an English or Spanish interface.
+[Money and transactions](#money-and-transactions) · [Monthly planning](#monthly-planning) · [Household and reports](#household-and-reports) · [Quotes and receipts](#quotes-and-receipts) · [Get started](#get-started)
 
-## See Monto in action
+## Money and transactions
 
-![Monto monthly plan with a month selector, remaining funds and unpaid expenses](assets/screenshots/en/plan.png)
+- **Overview.** Check your available balance, this month’s income and expenses, upcoming bills and savings goals. Choose a summary style and arrange the cards you want to see.
+- **Accounts and cards.** Track cash, bank accounts and cards. An opening balance records what you already have. When a confirmed paycheck is already included in that balance, record the receipt without adding the money again.
+- **Transactions.** Record income, expenses and transfers with an account, category, payment method and notes. Search and filter your records, attach receipts, or import a bank statement from CSV. In the desktop app, you can use a receipt photo or PDF to fill in fields and review them before saving.
+- **Income and salary.** Set weekly, biweekly, twice-monthly, monthly, hourly or variable income. Monto shows upcoming estimates and keeps confirmed payments separate. Panama profiles also have a calculator for salary and thirteenth-month pay.
 
-The overview in the banner and the monthly plan above use fictional data.
+| Transactions | Income and salary |
+| --- | --- |
+| <img src="assets/screenshots/en/transactions.png" alt="Transactions with date, account and category filters" /> | <img src="assets/screenshots/en/income.png" alt="Income sources and payment estimates" /> |
+
+## Monthly planning
+
+The **Monthly plan** starts with the expenses you entered during setup. Choose a month to review pending bills by due date and expand **Paid expenses** to see what has cleared. Each month keeps its own amounts, dates and payment status.
+
+- **Mark a bill paid** to track its status. Turn on **Deduct from the current balance** if Monto should record the expense in your account.
+- **Correct payment** updates an expense that was already deducted and adjusts the same transaction. The account balance then reflects the corrected amount.
+- **Budgets and savings goals.** Set a spending limit for each category, track how much you have used, and record contributions toward specific savings goals.
+- **Loans and calendar.** Review installments, interest and outstanding amounts. The calendar brings together scheduled paydays, bills and recurring payments.
+
+![Monthly plan with a month selector, remaining funds and unpaid expenses](assets/screenshots/en/plan.png)
+
+| Category budgets | Savings goals |
+| --- | --- |
+| <img src="assets/screenshots/en/budgets.png" alt="Category budgets showing a spending limit and progress" /> | <img src="assets/screenshots/en/goals.png" alt="Savings goal with target amount and progress" /> |
+
+## Household and reports
+
+Use separate profiles for personal and household finances. In a couple profile, you can inspect each person’s plan and view their totals together. In a family profile, members have permission levels and can split shared expenses, record who owes whom, and log settlements.
+
+Reports cover income, expenses, cash flow and trends by category or period. You can export tables to **Excel**, **PDF**, **CSV**, or **Markdown for Notion**.
+
+| Household members | Reports and exports |
+| --- | --- |
+| <img src="assets/screenshots/en/family.png" alt="Members, roles and shared finances in the Family module" /> | <img src="assets/screenshots/en/reports.png" alt="Reports screen with data export options" /> |
+
+## Quotes and receipts
+
+**Quote Builder** is available for Panama profiles. Add the client’s contact details and price work by unit, hour or day. A quote is valid for 15 days. Choose an ACH payment upfront, a payment within 15 days of completion, or a split by percentage. Export a PDF with signature spaces, attach the client’s approval and generate a receipt once the payment is confirmed.
+
+![Quote Builder showing an example service quote in balboas](assets/screenshots/en/quotes.png)
+
+## Privacy and appearance
+
+The Windows app stores your financial records locally. Monto supports encrypted storage, profile PINs, automatic locking and backups. Save the recovery key so you can restore an encrypted backup on another computer. Core financial features work offline. Monto contacts GitHub when checking for updates.
+
+Choose English or Spanish, light or dark mode, and a visual theme from Settings. The navigation can stay compact or expand with section labels.
+
+![Monto dashboard in dark mode with the Crystal logo](assets/screenshots/en/dashboard-dark.png)
+
+All screenshots use fictional demo data.
+
+## Get started
+
+1. Download the ZIP from the [latest release](https://github.com/eperez98/monto/releases/latest), extract it and run the Windows installer.
+2. Choose Panama or Colombia, select a currency and set up a personal, couple or family profile.
+3. Add the balance you have today and set up income and recurring expenses. Open **Monthly plan** to review what you can set aside.
+
+Panama profiles support balboas and US dollars, with payment methods such as Yappy and ACH. Colombia profiles use Colombian pesos and local bank options.
 
 ## Latest release
 
-**1.0.2.2A — Confianza** brings the teal and amber Crystal logo, a **Correct payment** action that keeps the monthly plan and account balance in sync, and clearer version names in the update prompt. [Full release notes and download](https://github.com/eperez98/monto/releases/latest)
+**1.0.2.2A — Confianza** adds the teal and amber Crystal logo, the option to correct a deducted bill from the monthly plan, and clearer names in update prompts. [Full release notes and download](https://github.com/eperez98/monto/releases/latest)
+
+## About the project
+
+Monto uses Tauri and Rust for the desktop app, React and TypeScript for the interface, and SQLite for local data. It is open source under the MIT License. [Architecture](docs/arquitectura.md)
 
 [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) · [WinNow](https://github.com/eperez98/WinNow)
