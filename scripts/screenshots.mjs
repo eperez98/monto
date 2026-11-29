@@ -1,5 +1,6 @@
 // README screenshots with fictional demo data, in Spanish and English.
 // Usage: npm run dev (another terminal) && node scripts/screenshots.mjs   (E2E_CHANNEL=chrome to use installed Chrome)
+// Pass --hero-only to rebuild the banners from the saved dashboards.
 // Writes assets/screenshots/{es,en}/*.png and assets/brand/readme-hero-{es,en}.png. No real data is used.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -15,7 +16,8 @@ const T = {
     d: { rent: 'Apartment rent', grocery: 'Super 99 groceries', fuel: 'Puma fuel', power: 'ENSA electricity', net: 'Cable Onda internet', cinema: 'Cinépolis', food: 'El Trapiche restaurant', pharmacy: 'Arrocha pharmacy', netflix: 'Netflix', emergency: 'Emergency fund', trip: 'Trip to Boquete', car: 'Car loan', card: 'Banco General Visa', cash: 'Cash', school: 'School tuition', freelance: 'Freelance web design' } },
 };
 
-for (const lang of ['es', 'en']) {
+const captureLanguages = process.argv.includes('--hero-only') ? [] : ['es', 'en'];
+for (const lang of captureLanguages) {
   const t = T[lang];
   const out = `assets/screenshots/${lang}`;
   mkdirSync(out, { recursive: true });
@@ -120,27 +122,30 @@ for (const lang of ['es', 'en']) {
   await ctx.close();
 }
 
-// Hero banner (1280×640, also usable as GitHub social preview).
+// README banner with the localized dashboard captured above.
 const logo = readFileSync('assets/brand/app-icon.svg', 'utf8');
 const shotB64 = (lang, n) => readFileSync(`assets/screenshots/${lang}/${n}.png`).toString('base64');
+const heroFont = readFileSync('node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2').toString('base64');
 for (const lang of ['es', 'en']) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
-  const tag = lang === 'es' ? ['Finanzas personales y familiares', 'para Panamá', 'Balboas y dólares · Sin conexión · Español e inglés'] : ['Personal & family finances', 'for Panama', 'Balboas & dollars · Offline · English & Spanish'];
+  const page = await browser.newPage({ viewport: { width: 1280, height: 560 } });
+  const tag = lang === 'es' ? ['Tus finanzas,', 'en orden.', 'Organiza ingresos, gastos y ahorros en un solo lugar.'] : ['Your finances,', 'in order.', 'Organize income, expenses and savings in one place.'];
   await page.setContent(`<!doctype html><html><head><style>
-    *{box-sizing:border-box;margin:0}body{width:1280px;height:640px;overflow:hidden;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;background:radial-gradient(1200px 600px at 0% 0%,#1d4a72 0%,#14304D 35%,#0A1626 100%);color:#F5F3EE;position:relative}
-    .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:#E8930F;filter:blur(160px);opacity:.22;right:-60px;top:-120px}
-    .left{position:absolute;left:72px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center}
-    .brand{display:flex;align-items:center;gap:16px}.brand svg{width:64px;height:64px}.brand b{font-size:54px;letter-spacing:-.05em;font-weight:700}
-    h1{font-size:40px;line-height:1.08;letter-spacing:-.035em;font-weight:600;margin-top:28px}h1 span{background:linear-gradient(90deg,#FFD36E,#E8930F);-webkit-background-clip:text;color:transparent}
-    p{margin-top:18px;font-size:17px;color:rgba(245,243,238,.68)}
-    .shot{position:absolute;left:590px;top:70px;width:900px;border-radius:18px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);transform:perspective(1600px) rotateY(-9deg) rotateX(3deg);transform-origin:left center}
+    @font-face{font-family:Inter Tight;src:url(data:font/woff2;base64,${heroFont});font-weight:100 900}
+    *{box-sizing:border-box;margin:0}
+    body{width:1280px;height:560px;overflow:hidden;position:relative;font-family:Inter Tight,'Segoe UI',sans-serif;color:#EDF8F2;background:radial-gradient(ellipse at 82% 105%,#36786B 0%,transparent 53%),radial-gradient(ellipse at 0% 0%,#1B514A 0%,#102C29 45%,#0B1F1D 88%)}
+    .left{position:absolute;left:64px;top:0;bottom:0;width:420px;display:flex;flex-direction:column;justify-content:center}
+    .brand{display:flex;align-items:center;gap:14px}.brand svg{width:54px;height:54px}.brand b{font-size:42px;letter-spacing:-.06em;font-weight:750}
+    h1{font-size:65px;line-height:.99;letter-spacing:-.06em;font-weight:650;margin-top:33px}h1 span{color:#FFD388}
+    p{max-width:295px;margin-top:23px;font-size:23px;line-height:1.35;color:#C4DCD2}
+    .shot{position:absolute;left:510px;top:49px;width:724px;border-radius:19px;border:1px solid #82AA9F;overflow:hidden;background:#E8F1EE;box-shadow:0 28px 64px #071C1890;transform:perspective(1600px) rotateY(-6deg) rotateX(2deg);transform-origin:left center}
     .shot img{display:block;width:100%}
-    .bar{height:30px;background:#ECEAE4;display:flex;align-items:center;gap:7px;padding-left:14px}.bar i{width:11px;height:11px;border-radius:50%;background:#D5D2CB;display:block}
-  </style></head><body><div class="glow"></div>
+    .bar{height:29px;background:#182D29;color:#C9DCD4;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px}
+    .controls{font-size:13px;letter-spacing:6px}
+  </style></head><body>
     <div class="left"><div class="brand">${logo}<b>monto</b></div><h1>${tag[0]}<br><span>${tag[1]}</span></h1><p>${tag[2]}</p></div>
-    <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="data:image/png;base64,${shotB64(lang, 'dashboard')}"></div>
+    <div class="shot"><div class="bar"><span>Monto</span><span class="controls">− □ ×</span></div><img src="data:image/png;base64,${shotB64(lang, 'dashboard')}"></div>
   </body></html>`);
-  await page.waitForTimeout(400);
+  await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `assets/brand/readme-hero-${lang}.png` });
   await page.close();
 }
