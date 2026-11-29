@@ -6,7 +6,7 @@
 
 <br />
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.2.1a%20Confianza-6C5CE7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.2.2A%20Confianza-6C5CE7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-14304D)
@@ -48,7 +48,13 @@ Individual, couple or family profiles with roles, shared expenses, who‑owes‑
 </tr>
 </table>
 
-## See Monto in action
+## Screenshots
+
+### Correct a recorded payment
+
+In **Monthly plan → Paid expenses**, choose **Correct payment** to enter the amount you actually paid. Monto updates the bill and its existing transaction together, and the account balance reflects the corrected amount.
+
+![Correcting a recorded payment in Monto's monthly plan](assets/screenshots/en/payment-correction-1022a.png)
 
 ### Monthly planning
 
@@ -121,8 +127,10 @@ For Panama profiles, **Quote Builder** prices services by unit, hour or day. Eac
 
 ## Download
 
-1. Go to **[Releases](https://github.com/eperez98/monto/releases)** and download `Monto_1.0.2.1a_x64.zip`.
-2. Unzip it and run `Monto_1.0.2.1a_x64-setup.exe`. Choose **English** or **Español**. No administrator rights needed.
+Already on **1.0.2.1a**? Open **Settings → Updates → Check for updates**. The prompt may show the technical version `1.0.5`. The installed app displays **1.0.2.2A**.
+
+1. Go to **[Releases](https://github.com/eperez98/monto/releases)** and download `Monto_1.0.5_x64.zip`.
+2. Unzip it and run `Monto_1.0.2.2A_x64-setup.exe`. Choose **English** or **Español**. No administrator rights needed.
 3. Windows SmartScreen may warn you because the installer isn't code‑signed yet: **More info → Run anyway**.
 
 The zip also includes `SHA256SUMS.txt` (to verify the installer) and `LEEME.txt`. Updating keeps your data in `%APPDATA%\com.monto.finanzas`. See the [installation guide](docs/instalacion.md).

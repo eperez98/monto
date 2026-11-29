@@ -11,7 +11,7 @@ import { IS_PREVIEW } from '../../lib/preview';
 import { tr } from '../../lib/i18n';
 
 /** Bump when a release brings changes worth a tour; users who already saw this one don't see it again. */
-export const WHATS_NEW_ID = '1.0.2.1a';
+export const WHATS_NEW_ID = '1.0.2.2A';
 const KEY = 'monto:whats-new';
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, WHATS_NEW_ID); localStorage.setItem('monto:quotes-tour', 'seen'); } catch { /* private mode: it may show again, harmless */ } };
 const lastSeen = (): string | null => { try { return localStorage.getItem(KEY); } catch { return WHATS_NEW_ID; } };
@@ -23,7 +23,7 @@ const IMAGES = import.meta.glob('../../assets/whatsnew/*.{jpg,svg}', { eager: tr
 const img = (name: string) => IMAGES[`../../assets/whatsnew/${name}.jpg`] ?? IMAGES[`../../assets/whatsnew/${name}.svg`];
 
 /** Panels shown so far, oldest first. A slide's `v` is the panel that introduced it. */
-const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a'] as const;
+const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', WHATS_NEW_ID] as const;
 type Panel = (typeof PANELS)[number];
 /** Without `v` the slide is always shown (the closing one). */
 interface Slide { tools?: boolean; key: string; icon: string; title: () => string; body: () => string; image?: string; theme?: boolean; v?: Panel; panamaOnly?: boolean }
@@ -31,8 +31,9 @@ interface Slide { tools?: boolean; key: string; icon: string; title: () => strin
 const ALL_SLIDES: Slide[] = [
   { key: 'quotes', tools: true, icon: 'reports', image: 'quotes', title: () => tr('El Cotizador'), body: () => tr('Prepara cotizaciones por ACH, expórtalas a PDF y genera el recibo al confirmar un cobro.') },
   { key: 'cleanup', tools: true, icon: 'database', image: 'cleanup', title: () => tr('Limpieza de datos'), body: () => tr('En Datos y copias puedes eliminar respaldos de más de 15 días o borrar todos los perfiles para empezar de nuevo.') },
-  { key: 'user-d', v: WHATS_NEW_ID, icon: 'user', image: 'user-d', title: () => tr('Administra tus perfiles'), body: () => tr('En Configuración → Perfil, pulsa Editar junto al perfil que quieras cambiar. Puedes renombrarlo, protegerlo con un PIN de seis dígitos o borrarlo con una copia de seguridad previa.') },
-  { key: 'refresh-d', v: WHATS_NEW_ID, icon: 'refresh', image: 'refresh-d', title: () => tr('Actualizaciones estables'), body: () => tr('Monto busca versiones estables al iniciar o cuando pulsas Buscar actualizaciones. Tú decides cuándo instalar cada actualización.') },
+  { key: 'payment-correction', v: WHATS_NEW_ID, icon: 'edit', title: () => tr('Corregir pago'), body: () => tr('Se actualizarán el gasto del mes, el movimiento y el saldo de la cuenta.') },
+  { key: 'user-d', v: '1.0.2.1a', icon: 'user', image: 'user-d', title: () => tr('Administra tus perfiles'), body: () => tr('En Configuración → Perfil, pulsa Editar junto al perfil que quieras cambiar. Puedes renombrarlo, protegerlo con un PIN de seis dígitos o borrarlo con una copia de seguridad previa.') },
+  { key: 'refresh-d', v: '1.0.2.1a', icon: 'refresh', image: 'refresh-d', title: () => tr('Actualizaciones estables'), body: () => tr('Monto busca versiones estables al iniciar o cuando pulsas Buscar actualizaciones. Tú decides cuándo instalar cada actualización.') },
   { key: 'salary-pa', v: '1.0.2.1c', panamaOnly: true, icon: 'salary', image: 'salary-pa', title: () => tr('Calculadora de salario y décimo'), body: () => tr('En Ingresos puedes estimar tu salario mensual y la partida del décimo en Panamá.') },
   { key: 'offline-mail', v: '1.0.2.1c', icon: 'bell', image: 'offline-mail', title: () => tr('Avisos bancarios manuales'), body: () => tr('Puedes pegar un aviso en Configuración → Correo del banco. Se retiró la conexión automática con Gmail y Outlook.') },
   { key: 'recovery', v: '1.0.2b', icon: 'key', image: 'recovery', title: () => tr('Tu clave de recuperación'), body: () => tr('Guarda la clave de este equipo en Configuración → Seguridad. Si cambias de computadora o reinstalas Windows, con ella abres tus copias de seguridad automáticas.') },
