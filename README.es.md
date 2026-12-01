@@ -89,3 +89,11 @@ La última versión disponible es **1.0.2.2A — Confianza**. [Notas y descarga]
 Monto usa Tauri y Rust para la app de escritorio, React y TypeScript para la interfaz, y SQLite para guardar los datos localmente. El código se distribuye con licencia MIT. [Arquitectura](docs/arquitectura.md)
 
 [Registro de cambios](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Licencia MIT](LICENSE) · [WinNow](https://github.com/eperez98/WinNow)
+
+## Vista previa de QL Update
+
+El próximo diseño reúne el saldo disponible y la actividad reciente, añade vistas de lista y calendario a Gastos mensuales y adapta el logo de Monto a sus cuatro temas.
+
+<img src="assets/brand/ql-preview-es.png" alt="Vista previa del Resumen rediseñado de Monto" width="100%" />
+
+<img src="assets/brand/logo-themes.png" alt="Logo de Monto en los cuatro temas con modo claro y oscuro" width="720" />

@@ -89,3 +89,11 @@ The latest available release is **1.0.2.2A — Confianza**. [Release notes and d
 Monto uses Tauri and Rust for the desktop app, React and TypeScript for the interface, and SQLite for local data. It is open source under the MIT License. [Architecture](docs/arquitectura.md)
 
 [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) · [WinNow](https://github.com/eperez98/WinNow)
+
+## A preview of QL Update
+
+The upcoming design puts available balance and recent activity together, adds list and calendar views for monthly expenses, and adapts the Monto logo to each of the four themes.
+
+<img src="assets/brand/ql-preview-en.png" alt="Preview of the redesigned Monto overview" width="100%" />
+
+<img src="assets/brand/logo-themes.png" alt="Monto logo across the four themes in light and dark mode" width="720" />
