@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-en.png" alt="Monto. Your finances, in order. A preview of the Windows app." width="100%" />
 
-[![Download Monto 1.0.3A — QL Update for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.3A%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.8)
+[![Download Monto 1.0.3B — QL Update for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.3B%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.9)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible with Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -96,7 +96,7 @@ Panama profiles support balboas and US dollars, with payment methods such as Yap
 
 ## QL Update
 
-**1.0.3A - QL Update** brings the redesigned Overview, calendar and list views for Monthly expenses, and four visual styles. [Changelog](CHANGELOG.md#103a---2026-12-01--ql-update) · [Published releases](https://github.com/eperez98/monto/releases)
+**1.0.3B — QL Update** fixes reinstalling the current version from Settings. It includes the redesigned Overview, calendar and list views for Monthly expenses, and four visual styles. [Changelog](CHANGELOG.md#103b---2026-12-01--ql-update) · [Published releases](https://github.com/eperez98/monto/releases)
 
 ## About the project
 

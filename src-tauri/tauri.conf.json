@@ -52,7 +52,7 @@
         "headerImage": "installer/header.bmp",
         "startMenuFolder": "Monto"
       },
-      "wix": { "language": ["es-ES", "en-US"], "version": "1.0.8" }
+      "wix": { "language": ["es-ES", "en-US"], "version": "1.0.9" }
     }
   }
 }

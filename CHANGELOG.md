@@ -10,6 +10,8 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.3B] - 2026-12-01 · QL Update
+
 - **Actualizaciones.** «Volver a descargar la última versión» permite reinstalar la versión actual. La búsqueda normal sigue ofreciendo solo versiones posteriores.
 
 ## [1.0.3A] - 2026-12-01 · QL Update

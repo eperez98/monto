@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar Monto 1.0.3A — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3A%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.8)
+[![Descargar Monto 1.0.3B — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3B%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.9)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible con Windows 10 y 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -96,7 +96,7 @@ Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y AC
 
 ## QL Update
 
-**1.0.3A - QL Update** incluye el nuevo Resumen, las vistas de lista y calendario de Gastos mensuales y cuatro estilos visuales. [Registro de cambios](CHANGELOG.md#103a---2026-12-01--ql-update) · [Versiones publicadas](https://github.com/eperez98/monto/releases)
+**1.0.3B — QL Update** corrige la reinstalación de la versión actual desde Configuración. Incluye el nuevo Resumen, las vistas de lista y calendario de Gastos mensuales y cuatro estilos visuales. [Registro de cambios](CHANGELOG.md#103b---2026-12-01--ql-update) · [Versiones publicadas](https://github.com/eperez98/monto/releases)
 
 ## Sobre el proyecto
 

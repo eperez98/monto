@@ -321,15 +321,15 @@ try {
 
   step('Updates tab');
   await click('Actualizaciones', { exact: true });
-  await page.getByText('Monto 1.0.3A - QL Update', { exact: true }).waitFor();
-  assert(true, 'versión 1.0.3A - QL Update visible en Actualizaciones');
+  await page.getByText('Monto 1.0.3B - QL Update', { exact: true }).waitFor();
+  assert(true, 'versión 1.0.3B - QL Update visible en Actualizaciones');
   await page.waitForTimeout(900);
   await shot('19-updates');
 
   step('About page');
   await page.getByRole('button', { name: 'Acerca de Monto' }).first().click();
   await page.getByText('Apoya el desarrollo').waitFor();
-  await page.getByText('Versión 1.0.3A - QL Update', { exact: true }).waitFor();
+  await page.getByText('Versión 1.0.3B - QL Update', { exact: true }).waitFor();
   assert(true, 'Acerca de muestra el nombre de la compilación');
   assert(await page.getByRole('button', { name: 'Ver mi repositorio en GitHub' }).isVisible(), 'acerca de: apoyar con el repositorio');
   assert(await page.getByText('1.1 · Conectado').isVisible() && await page.getByText('1.2 · Juntos').isVisible() && await page.getByText('1.3 · Claridad').isVisible() && !(await page.getByText('0.9 · Calm Design').count()), 'acerca de: tres versiones futuras con ideas, sin la 0.9');
