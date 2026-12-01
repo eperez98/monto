@@ -60,7 +60,7 @@ Los informes muestran ingresos, gastos, flujo de caja y tendencias por categorí
 
 ## Cotizaciones y recibos
 
-**El Cotizador** está disponible en los perfiles de Panamá. Agrega los datos de contacto del cliente y cobra por unidad, hora o día. Si cotizas por horas, indica el servicio, la cantidad y el precio por hora. Monto calcula el total. Puedes incluir en el PDF los datos para una transferencia internacional a BAC y una nota extra.
+**El Cotizador** está disponible en los perfiles de Panamá. Selecciona el país del cliente, agrega uno o varios correos de contacto y cobra por unidad, hora o día. Si cotizas por horas, indica el servicio, la cantidad y el precio por hora. Monto calcula el total. Puedes incluir en el PDF los datos para una transferencia internacional a BAC y una nota extra.
 
 Una cotización pendiente muestra el aviso de aprobación y la vigencia de 15 días. Exporta un PDF con espacios para las firmas, adjunta la aprobación y genera un recibo cuando confirmes el pago.
 
