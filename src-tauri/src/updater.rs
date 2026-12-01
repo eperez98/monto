@@ -90,8 +90,8 @@ fn is_package(name: &str) -> bool {
     n.starts_with("monto_") && n.ends_with("_x64.zip")
 }
 
-/// Pick the newest release newer than `current` that ships a Windows installer zip.
-pub fn pick_update(releases: &[GhRelease], current: &str, include_prerelease: bool) -> Option<UpdateInfo> {
+/// Allow the current release only for an explicit reinstall.
+fn pick_update(releases: &[GhRelease], current: &str, include_prerelease: bool, allow_current: bool) -> Option<UpdateInfo> {
     let cur = Version::parse(current).ok()?;
     releases
         .iter()
@@ -99,7 +99,7 @@ pub fn pick_update(releases: &[GhRelease], current: &str, include_prerelease: bo
         .filter_map(|r| parse_tag(&r.tag_name).map(|v| (v, r)))
         // A beta is recognised by its version (-beta.N), not only by GitHub's flag: releases are all marked Latest.
         .filter(|(v, r)| include_prerelease || (!r.prerelease && v.pre.is_empty()))
-        .filter(|(v, _)| *v > cur)
+        .filter(|(v, _)| *v > cur || (allow_current && *v == cur))
         .filter_map(|(v, r)| {
             let inst = r.assets.iter().find(|a| is_package(&a.name))?;
             Some((v, r, inst))
@@ -153,7 +153,7 @@ fn extract_installer(zip: &std::path::Path, dir: &std::path::Path) -> Result<std
 }
 
 #[tauri::command]
-pub async fn check_update(app: AppHandle, include_prerelease: bool) -> Result<Option<UpdateInfo>, String> {
+pub async fn check_update(app: AppHandle, include_prerelease: bool, allow_current: Option<bool>) -> Result<Option<UpdateInfo>, String> {
     let current = app.package_info().version.to_string();
     tauri::async_runtime::spawn_blocking(move || {
         let url = format!("https://api.github.com/repos/{REPO}/releases?per_page=20");
@@ -166,7 +166,7 @@ pub async fn check_update(app: AppHandle, include_prerelease: bool) -> Result<Op
             .into_string()
             .map_err(|e| e.to_string())?;
         let releases: Vec<GhRelease> = serde_json::from_str(&body).map_err(|e| format!("Respuesta no vÃ¡lida: {e}"))?;
-        Ok(pick_update(&releases, &current, include_prerelease))
+        Ok(pick_update(&releases, &current, include_prerelease, allow_current.unwrap_or(false)))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -245,17 +245,30 @@ mod tests {
     }
 
     #[test]
+    fn permits_reinstalling_the_latest_stable_build_only_when_requested() {
+        let releases = [
+            rel("v1.0.8-beta.1", true, &["Monto_1.0.8-beta.1_x64.zip"]),
+            rel("v1.0.7", false, &["Monto_1.0.7_x64.zip"]),
+            rel("v1.0.6", false, &["Monto_1.0.6_x64.zip"]),
+        ];
+        assert_eq!(pick_update(&releases, "1.0.6", false, false).unwrap().version, "1.0.7");
+        assert!(pick_update(&releases, "1.0.7", false, false).is_none());
+        assert_eq!(pick_update(&releases, "1.0.7", false, true).unwrap().version, "1.0.7");
+        assert!(pick_update(&releases, "1.0.8", false, true).is_none());
+    }
+
+    #[test]
     fn accepts_the_numeric_package_for_revision_1_0_2_2a() {
         let name = "Monto_1.0.5_x64.zip";
         let mut release = rel("v1.0.5", false, &[name]);
         release.name = Some("Monto 1.0.2.2A — Confianza".into());
         release.assets[0].browser_download_url = format!("https://github.com/{REPO}/releases/download/v1.0.5/{name}");
         let releases = [release];
-        let update = pick_update(&releases, "1.0.4", false).unwrap();
+        let update = pick_update(&releases, "1.0.4", false, false).unwrap();
         assert_eq!(update.version, "1.0.5");
         assert_eq!(update.name, "Monto 1.0.2.2A — Confianza");
         assert!(is_official_package(&update));
-        assert!(pick_update(&releases, "1.0.5", false).is_none());
+        assert!(pick_update(&releases, "1.0.5", false, false).is_none());
     }
 
     #[test]
@@ -265,10 +278,10 @@ mod tests {
         public.assets[0].browser_download_url = format!("https://github.com/{REPO}/releases/download/v1.0.2.1a/{name}");
         let alias = rel("v1.0.4", false, &["Monto_1.0.4_x64.zip"]);
         let releases = [public, alias];
-        let update = pick_update(&releases, "1.0.2+3", false).unwrap();
+        let update = pick_update(&releases, "1.0.2+3", false, false).unwrap();
         assert_eq!(update.version, "1.0.2.1a");
         assert!(is_official_package(&update));
-        assert!(pick_update(&releases, "1.0.4", false).is_none());
+        assert!(pick_update(&releases, "1.0.4", false, false).is_none());
     }
 
     #[test]
@@ -277,11 +290,11 @@ mod tests {
         let mut release = rel("v1.0.2c", false, &[name]);
         release.assets[0].browser_download_url = format!("https://github.com/{REPO}/releases/download/v1.0.2c/{name}");
         let releases = [release];
-        let update = pick_update(&releases, "1.0.2", false).unwrap();
+        let update = pick_update(&releases, "1.0.2", false, false).unwrap();
         assert_eq!(update.version, "1.0.2c");
         assert!(is_official_package(&update));
-        assert!(pick_update(&releases, "1.0.2+3", false).is_none());
-        assert!(pick_update(&releases, "1.0.3", false).is_none());
+        assert!(pick_update(&releases, "1.0.2+3", false, false).is_none());
+        assert!(pick_update(&releases, "1.0.3", false, false).is_none());
     }
 
     #[test]
@@ -292,11 +305,11 @@ mod tests {
             rel("v0.5.0", false, &["Monto_0.5.0_x64.zip"]),
             rel("v0.6.0", false, &["notes.txt", "Monto_0.6.0_x64-setup.exe"]),
         ];
-        assert_eq!(pick_update(&rs, "0.4.8-beta.2", true).unwrap().version, "0.5.0");
-        assert_eq!(pick_update(&rs[..2], "0.4.8-beta.2", true).unwrap().version, "0.4.8-beta.3");
-        assert!(pick_update(&rs[..2], "0.4.8-beta.2", false).is_none());
-        assert!(pick_update(&rs, "0.5.0", true).is_none());
-        let u = pick_update(&rs, "0.4.8-beta.2", false).unwrap();
+        assert_eq!(pick_update(&rs, "0.4.8-beta.2", true, false).unwrap().version, "0.5.0");
+        assert_eq!(pick_update(&rs[..2], "0.4.8-beta.2", true, false).unwrap().version, "0.4.8-beta.3");
+        assert!(pick_update(&rs[..2], "0.4.8-beta.2", false, false).is_none());
+        assert!(pick_update(&rs, "0.5.0", true, false).is_none());
+        let u = pick_update(&rs, "0.4.8-beta.2", false, false).unwrap();
         assert_eq!(u.sha256.as_deref(), Some("a".repeat(64).as_str()));
         assert_eq!(u.installer_name, "Monto_0.5.0_x64.zip");
     }
@@ -304,8 +317,8 @@ mod tests {
     #[test]
     fn betas_marked_latest_on_github_stay_in_the_beta_channel() {
         let rs = vec![rel("v0.6.0", false, &["Monto_0.6.0_x64.zip"]), rel("v0.7.1-beta.1", false, &["Monto_0.7.1-beta.1_x64.zip"])];
-        assert!(pick_update(&rs, "0.6.0", false).is_none());
-        assert_eq!(pick_update(&rs, "0.6.0", true).unwrap().version, "0.7.1-beta.1");
+        assert!(pick_update(&rs, "0.6.0", false, false).is_none());
+        assert_eq!(pick_update(&rs, "0.6.0", true, false).unwrap().version, "0.7.1-beta.1");
     }
 
     #[test]
@@ -325,7 +338,7 @@ mod tests {
     #[test]
     fn stable_is_newer_than_its_beta() {
         let rs = vec![rel("v0.4.8", false, &["Monto_0.4.8_x64.zip"])];
-        assert!(pick_update(&rs, "0.4.8-beta.2", false).is_some());
+        assert!(pick_update(&rs, "0.4.8-beta.2", false, false).is_some());
     }
 
     #[test]

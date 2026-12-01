@@ -77,7 +77,7 @@ jobs:
           New-Item -ItemType Directory -Force $pkg | Out-Null
           $built = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
           if ($built.Count -ne 1) { throw "Se esperaba un instalador" }
-          $installerVersion = if ($v -eq '1.0.6') { '1.0.2.2C' } elseif ($v -eq '1.0.5') { '1.0.2.2A' } else { $v }
+          $installerVersion = if ($v -in @('1.0.6', '1.0.7')) { '1.0.2.2C' } elseif ($v -eq '1.0.5') { '1.0.2.2A' } else { $v }
           Copy-Item -LiteralPath $built[0].FullName -Destination "$pkg/Monto_${installerVersion}_x64-setup.exe" -ErrorAction Stop
           Copy-Item packaging/LEEME.txt $pkg/
           Get-ChildItem $pkg -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Out-File -Encoding ascii "$pkg/SHA256SUMS.txt"

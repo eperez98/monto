@@ -22,6 +22,7 @@ const line = z
   );
 const draft = z.object({
   company: text,
+  companyId: z.string().trim().max(80).optional(),
   phone: z
     .string()
     .trim()

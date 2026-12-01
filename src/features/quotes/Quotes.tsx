@@ -60,6 +60,7 @@ function paymentText(amount: number, terms: QuoteDraft['terms']) {
 }
 const labels = () => ({
   company: tr('Empresa destinataria'),
+  companyId: tr('Número de identificación de la empresa'),
   phone: tr('Teléfono de contacto'),
   email: tr('Correo de contacto'),
   issuer: tr('Nombre del emisor'),
@@ -103,6 +104,7 @@ async function download(q: Quote, receipt = false) {
           [tr('Cotización'), q.id],
           ...(paid ? [[tr('Recibo'), paid.receiptId] as [string, string]] : []),
           [tr('Empresa destinataria'), q.company],
+          ...(q.companyId ? [[tr('Número de identificación de la empresa'), q.companyId] as [string, string]] : []),
           ...(q.phone ? [[tr('Teléfono de contacto'), q.phone] as [string, string]] : []),
           ...(q.email ? [[tr('Correo de contacto'), q.email] as [string, string]] : []),
           ...(q.validUntil || q.outcome.status === 'open'
@@ -162,6 +164,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
   const mutate = useMutate();
   const [fields, setFields] = useState({
     company: quote?.company ?? '',
+    companyId: quote?.companyId ?? '',
     phone: quote?.phone ?? '',
     email: quote?.email ?? '',
     issuer: quote?.issuer ?? '',
@@ -220,7 +223,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
       <Input
         value={fields[k]}
         type={k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'}
-        maxLength={k === 'ruc' ? 60 : 180}
+        maxLength={k === 'companyId' ? 80 : k === 'ruc' ? 60 : 180}
         onChange={(ev) => setFields({ ...fields, [k]: ev.target.value })}
       />
     </Field>
@@ -262,6 +265,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {field('company')}
+        {field('companyId')}
         {field('phone')}
         {field('email')}
         <h3 className="sm:col-span-2 mt-2 font-semibold">{tr('Datos del profesional')}</h3>
@@ -522,6 +526,7 @@ function Inventory() {
           <p className="my-4 font-semibold">
             {tr('Total')} · {formatMoney(total(q))}
           </p>
+          {q.companyId && <p>{tr('Número de identificación de la empresa')} · {q.companyId}</p>}
           {q.terms && <p>{paymentText(total(q), q.terms)}</p>}
           <p>{tr('Método de pago')} · {paymentMethod(q)}</p>
           {q.internationalTransfer && (

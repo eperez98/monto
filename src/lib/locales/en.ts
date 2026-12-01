@@ -1,5 +1,12 @@
 /** English translations keyed by the Spanish source string. Check coverage with `npm run i18n:check`. */
 export const EN: Record<string, string> = {
+  "Número de identificación de la empresa": "Company identification number",
+  "Volver a descargar la última versión": "Download the latest version again",
+  "No hay un instalador compatible con tu versión actual.": "No installer compatible with your current version is available.",
+  "Versión para instalar:": "Version to install:",
+  "Descargar y reinstalar": "Download and reinstall",
+  "¿Descargar y reinstalar Monto?": "Download and reinstall Monto?",
+  "Monto creará una copia de seguridad antes de ejecutar el instalador.": "Monto will create a backup before running the installer.",
   "Cotiza por horas": "Quote by the hour",
   "Agrega el servicio, la cantidad de horas y el precio por hora. Monto calcula el total de la cotización.": "Enter the service, number of hours and hourly rate. Monto calculates the quote total.",
   "Recibe transferencias internacionales": "Receive international transfers",

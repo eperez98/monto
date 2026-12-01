@@ -28,6 +28,18 @@ const draft: QuoteDraft = {
   lines: [{ description: 'Diseño', cents: 12550, basis: 'unit', hundredths: 100 }],
 };
 
+it('stores and edits the optional recipient company identification', async () => {
+  const { e, actor } = await freshEngine();
+  saveQuote(e, actor, draft);
+  const [quote] = quotes(e, actor);
+  expect(quote.companyId).toBeUndefined();
+  saveQuote(e, actor, { ...draft, companyId: '  001-ABC-2  ' }, quote.id);
+  expect(quotes(e, actor)[0].companyId).toBe('001-ABC-2');
+  saveQuote(e, actor, { ...draft, companyId: '' }, quote.id);
+  expect(quotes(e, actor)[0].companyId).toBe('');
+  e.close();
+});
+
 it('keeps international wire instructions and an optional note on the quote', async () => {
   const { e, actor } = await freshEngine();
   const hourly: QuoteDraft = {
