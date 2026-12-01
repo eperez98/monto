@@ -12,6 +12,11 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [1.0.2.2C] - 2026-11-30 · Cotizador Update
 
+### Republicación
+
+- El Cotizador guarda el número de identificación de la empresa destinataria y lo muestra en la cotización y el recibo PDF.
+- **Configuración → Actualizaciones** permite volver a descargar e instalar la última versión estable, incluida la misma compilación, con confirmación y copia de seguridad previa.
+
 ### Agregado
 
 - El Cotizador muestra la cantidad de horas y el precio por hora, con subtotales automáticos.

@@ -533,9 +533,12 @@ function UpdatesTab() {
   const [err, setErr] = useState('');
   const [progress, setProgress] = useState({ d: 0, t: 0 });
   const [checkedAt, setCheckedAt] = useState<Date | null>(null);
+  const [reinstall, setReinstall] = useState(false);
+  const [confirmReinstall, setConfirmReinstall] = useState(false);
   const supported = updatesSupported();
 
-  const check = async () => {
+  const check = async (allowCurrent = false) => {
+    setReinstall(allowCurrent);
     setState('checking'); setErr('');
     try {
       const u = await checkForUpdate();
@@ -544,6 +547,7 @@ function UpdatesTab() {
   };
   const install = async () => {
     if (!info) return;
+    setProgress({ d: 0, t: 0 });
     setState('downloading');
     try {
       await downloadAndInstall(e, info, (d, t) => setProgress({ d, t }));
@@ -552,31 +556,35 @@ function UpdatesTab() {
       toast({ kind: 'error', title: tr('No se pudo instalar la actualización'), body: errorMessage(x) });
     }
   };
+  const busy = state === 'checking' || state === 'downloading';
   const pct = progress.t ? Math.round((progress.d / progress.t) * 100) : 0;
 
   return (
     <>
       <Card hover={false} className="p-6">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <LogoMark size={56} />
           <div className="flex-1">
             <p className="text-[12px] text-muted">{tr('Versión instalada')}</p>
             <p className="text-[20px] font-semibold tracking-[-0.03em] flex items-center gap-2">Monto{' '}{APP_VERSION_LABEL} {IS_PRERELEASE && <Badge tone="amber">{tr('Beta')}</Badge>}</p>
             {checkedAt && <p className="text-[11.5px] text-muted">{tr('Última comprobación:')}{' '}{checkedAt.toLocaleTimeString(locale)}</p>}
           </div>
-          <Button icon="refresh" loading={state === 'checking'} disabled={!supported || state === 'downloading'} onClick={() => void check()}>{tr('Buscar actualizaciones')}</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button icon="refresh" loading={state === 'checking' && !reinstall} disabled={!supported || busy} onClick={() => void check()}>{tr('Buscar actualizaciones')}</Button>
+            <Button variant="secondary" icon="download" loading={state === 'checking' && reinstall} disabled={!supported || busy} onClick={() => void check(true)}>{tr('Volver a descargar la última versión')}</Button>
+          </div>
         </div>
         {!supported && <p className="text-[12.5px] text-muted mt-4">{tr('Las actualizaciones están disponibles en la aplicación de escritorio para Windows.')}</p>}
-        {state === 'none' && <p className="mt-5 flex items-center gap-2 text-[13px] text-emerald"><Icon name="check" size={16} strokeWidth={2.4} />{tr('Tienes la versión más reciente')}.</p>}
+        {state === 'none' && <p className="mt-5 flex items-center gap-2 text-[13px] text-emerald"><Icon name={reinstall ? 'info' : 'check'} size={16} strokeWidth={2.4} />{reinstall ? tr('No hay un instalador compatible con tu versión actual.') : `${tr('Tienes la versión más reciente')}.`}</p>}
         {state === 'error' && <p className="mt-5 flex items-center gap-2 text-[13px] text-coral"><Icon name="alert" size={16} />{err}</p>}
         {(state === 'available' || state === 'downloading') && info && (
           <div className="mt-5 rounded-[18px] border border-emerald/40 bg-emerald-soft/40 p-5">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[15px] font-semibold flex items-center gap-2">{tr('Nueva versión:')}{' '}{updateVersionLabel(info)} {info.prerelease && <Badge tone="amber">{tr('Beta')}</Badge>}</p>
+                <p className="text-[15px] font-semibold flex items-center gap-2">{reinstall ? tr('Versión para instalar:') : tr('Nueva versión:')}{' '}{updateVersionLabel(info)} {info.prerelease && <Badge tone="amber">{tr('Beta')}</Badge>}</p>
                 <p className="text-[12px] text-muted">{info.date ? new Date(info.date).toLocaleDateString(locale) : ''}{info.installerSize ? ` · ${(info.installerSize / 1048576).toFixed(1)} MB` : ''}</p>
               </div>
-              <Button variant="emerald" icon="download" loading={state === 'downloading'} onClick={() => void install()}>{tr('Descargar e instalar')}</Button>
+              <Button variant="emerald" icon="download" loading={state === 'downloading'} onClick={() => { if (reinstall) setConfirmReinstall(true); else void install(); }}>{reinstall ? tr('Descargar y reinstalar') : tr('Descargar e instalar')}</Button>
             </div>
             {info.notes && <pre className="mt-3 max-h-48 overflow-y-auto whitespace-pre-wrap font-sans text-[12px] text-ink-2 leading-relaxed">{info.notes.slice(0, 3000)}</pre>}
             {state === 'downloading' && (
@@ -588,6 +596,9 @@ function UpdatesTab() {
           </div>
         )}
       </Card>
+      <Confirm open={confirmReinstall} onClose={() => setConfirmReinstall(false)} onConfirm={() => void install()}
+        title={tr('¿Descargar y reinstalar Monto?')} body={tr('Monto creará una copia de seguridad antes de ejecutar el instalador.') }
+        confirmLabel={tr('Descargar y reinstalar')} danger={false} />
       <Card hover={false} className="p-6 space-y-5">
         <Toggle checked={prefs.autoCheckUpdates !== false} disabled={!supported} onChange={(v) => mutate((en) => setPrefs(en, { autoCheckUpdates: v }), v ? tr('Búsqueda automática activada') : tr('Búsqueda automática desactivada'))}
           label={tr('Avisarme al iniciar si hay una versión nueva')} description={tr('Consulta la página de versiones de Monto en GitHub y te pregunta si quieres descargarla. Nunca se instala sin tu permiso ni se envía ningún dato financiero o personal.')} />
