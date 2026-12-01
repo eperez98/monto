@@ -2,7 +2,9 @@
 
 [English](README.md) · **Español**
 
-<img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
+<img src="assets/brand/ql-preview-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
+
+<sub>Vista previa de la próxima QL Update</sub>
 
 [![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-x64-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
@@ -93,7 +95,5 @@ Monto usa Tauri y Rust para la app de escritorio, React y TypeScript para la int
 ## Vista previa de QL Update
 
 El próximo diseño reúne el saldo disponible y la actividad reciente, añade vistas de lista y calendario a Gastos mensuales y adapta el logo de Monto a sus cuatro temas.
-
-<img src="assets/brand/ql-preview-es.png" alt="Vista previa del Resumen rediseñado de Monto" width="100%" />
 
 <img src="assets/brand/logo-themes.png" alt="Logo de Monto en los cuatro temas con modo claro y oscuro" width="720" />
