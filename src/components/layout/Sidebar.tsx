@@ -66,7 +66,7 @@ export function Sidebar({ onSwitchMember }: { onSwitchMember: () => void }) {
         onFocus={pinned ? undefined : (e) => { if ((e.target as HTMLElement).matches(':focus-visible')) setPeek(true); }} onBlur={pinned ? undefined : (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPeek(false); }}
         onKeyDown={(e) => { if (e.key === 'Escape' && !pinned) setPeek(false); }}
         animate={{ width: open ? OPEN : RAIL }} initial={false} transition={{ duration, ease: 'easeOut' }}
-        className={clsx('acrylic glass absolute inset-y-0 left-0 z-40 flex flex-col bg-surface border-r border-line/70 overflow-hidden', peek && !pinned && 'shadow-pop rounded-r-[24px]')}
+        className={clsx('navigation-surface absolute inset-y-0 left-0 z-40 flex flex-col border-r border-line/70 overflow-hidden', peek && !pinned && 'nav-peek shadow-pop rounded-r-[24px]')}
       >
         <div className={clsx('flex items-center h-[72px] shrink-0', open ? 'px-5 justify-between' : 'justify-center')}>
           {open ? <Wordmark /> : <LogoMark size={30} />}

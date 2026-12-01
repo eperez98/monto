@@ -11,7 +11,7 @@ import { IS_PREVIEW } from '../../lib/preview';
 import { lang, tr } from '../../lib/i18n';
 
 /** Bump when a release brings changes worth a tour; users who already saw this one don't see it again. */
-export const WHATS_NEW_ID = '1.0.2.2C';
+export const WHATS_NEW_ID = '1.0.3A';
 const KEY = 'monto:whats-new';
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, WHATS_NEW_ID); localStorage.setItem('monto:quotes-tour', 'seen'); } catch { /* private mode: it may show again, harmless */ } };
 const lastSeen = (): string | null => { try { return localStorage.getItem(KEY); } catch { return WHATS_NEW_ID; } };
@@ -20,36 +20,38 @@ const seen = () => lastSeen() === WHATS_NEW_ID && seenTools();
 
 // Screenshots of each change (fictional data), captured by scripts/e2e.mjs with WHATSNEW_SHOTS=1.
 const IMAGES = import.meta.glob('../../assets/whatsnew/*.{jpg,svg}', { eager: true, import: 'default' }) as Record<string, string>;
+const QL_IMAGES = import.meta.glob('../../../assets/screenshots/{es,en}/{appearance,dashboard,plan-calendar}.png', { eager: true, import: 'default' }) as Record<string, string>;
 const img = (name: string) => IMAGES[`../../assets/whatsnew/${name}.jpg`] ?? IMAGES[`../../assets/whatsnew/${name}.svg`];
 
 /** Panels shown so far, oldest first. A slide's `v` is the panel that introduced it. */
-const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', '1.0.2.2A', WHATS_NEW_ID] as const;
+const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', '1.0.2.2A', '1.0.2.2C', WHATS_NEW_ID] as const;
 type Panel = (typeof PANELS)[number];
 /** Without `v` the slide is always shown (the closing one). */
 interface Slide { tools?: boolean; key: string; icon: string; title: () => string; body: () => string; image?: string; theme?: boolean; v?: Panel; panamaOnly?: boolean }
 /** Newest first: someone coming from an older version sees what they missed, in the order it came out backwards. */
 const ALL_SLIDES: Slide[] = [
-  { key: 'quote-hours', v: WHATS_NEW_ID, panamaOnly: true, icon: 'quoteHours', image: 'cotizador-hours', title: () => tr('Cotiza por horas'), body: () => tr('Agrega el servicio, la cantidad de horas y el precio por hora. Monto calcula el total de la cotización.') },
-  { key: 'bac-wires', v: WHATS_NEW_ID, panamaOnly: true, icon: 'wireGlobe', image: 'cotizador-wire', title: () => tr('Recibe transferencias internacionales'), body: () => tr('Incluye los datos del beneficiario, el SWIFT de BAC y el aviso de comisión en el PDF.') },
-  { key: 'quote-notice', v: WHATS_NEW_ID, panamaOnly: true, icon: 'quoteNote', image: 'cotizador-notice', title: () => tr('Notas y vigencia'), body: () => tr('Añade una nota y revisa el aviso de aprobación pendiente y vigencia de 15 días.') },
+  { key: 'design', v: WHATS_NEW_ID, icon: 'sparkle', image: 'appearance', theme: true, title: () => tr('Elige el tema de Monto'), body: () => tr('Prueba Cristal, Esencial, Cristal suave o Mica, inspirado en Windows 11. Elige el modo claro u oscuro por separado.') },
+  { key: 'new-summary', v: WHATS_NEW_ID, icon: 'dashboard', image: 'dashboard', title: () => tr('Tu saldo a primera vista'), body: () => tr('El Resumen reúne el saldo, los ingresos y los gastos en una franja. Debajo verás tus movimientos recientes y los próximos pagos.') },
+  { key: 'monthly-expenses', v: WHATS_NEW_ID, icon: 'planMonth', image: 'plan-calendar', title: () => tr('Gastos mensuales'), body: () => tr('Cambia entre Próximos pagos y Calendario. Las dos vistas comparten los pagos del mes seleccionado.') },
+  { key: 'quote-hours', v: '1.0.2.2C', panamaOnly: true, icon: 'quoteHours', image: 'cotizador-hours', title: () => tr('Cotiza por horas'), body: () => tr('Agrega el servicio, la cantidad de horas y el precio por hora. Monto calcula el total de la cotización.') },
+  { key: 'bac-wires', v: '1.0.2.2C', panamaOnly: true, icon: 'wireGlobe', image: 'cotizador-wire', title: () => tr('Recibe transferencias internacionales'), body: () => tr('Incluye los datos del beneficiario, el SWIFT de BAC y el aviso de comisión en el PDF.') },
+  { key: 'quote-notice', v: '1.0.2.2C', panamaOnly: true, icon: 'quoteNote', image: 'cotizador-notice', title: () => tr('Notas y vigencia'), body: () => tr('Añade una nota y revisa el aviso de aprobación pendiente y vigencia de 15 días.') },
   { key: 'quotes', tools: true, icon: 'reports', image: 'quotes', title: () => tr('El Cotizador'), body: () => tr('Prepara cotizaciones por ACH, expórtalas a PDF y genera el recibo al confirmar un cobro.') },
   { key: 'cleanup', tools: true, icon: 'database', image: 'cleanup', title: () => tr('Limpieza de datos'), body: () => tr('En Datos y copias puedes eliminar respaldos de más de 15 días o borrar todos los perfiles para empezar de nuevo.') },
   { key: 'payment-correction', v: '1.0.2.2A', icon: 'edit', title: () => tr('Corregir pago'), body: () => tr('Se actualizarán el gasto del mes, el movimiento y el saldo de la cuenta.') },
   { key: 'user-d', v: '1.0.2.1a', icon: 'user', image: 'user-d', title: () => tr('Administra tus perfiles'), body: () => tr('En Configuración → Perfil, pulsa Editar junto al perfil que quieras cambiar. Puedes renombrarlo, protegerlo con un PIN de seis dígitos o borrarlo con una copia de seguridad previa.') },
   { key: 'refresh-d', v: '1.0.2.1a', icon: 'refresh', image: 'refresh-d', title: () => tr('Actualizaciones estables'), body: () => tr('Monto busca versiones estables al iniciar o cuando pulsas Buscar actualizaciones. Tú decides cuándo instalar cada actualización.') },
-  { key: 'salary-pa', v: '1.0.2.1c', panamaOnly: true, icon: 'salary', image: 'salary-pa', title: () => tr('Calculadora de salario y décimo'), body: () => tr('En Ingresos puedes estimar tu salario mensual y la partida del décimo en Panamá.') },
   { key: 'offline-mail', v: '1.0.2.1c', icon: 'bell', image: 'offline-mail', title: () => tr('Avisos bancarios manuales'), body: () => tr('Puedes pegar un aviso en Configuración → Correo del banco. Se retiró la conexión automática con Gmail y Outlook.') },
   { key: 'recovery', v: '1.0.2b', icon: 'key', image: 'recovery', title: () => tr('Tu clave de recuperación'), body: () => tr('Guarda la clave de este equipo en Configuración → Seguridad. Si cambias de computadora o reinstalas Windows, con ella abres tus copias de seguridad automáticas.') },
   { key: 'hello', v: '1.0.2b', icon: 'user', image: 'hello', title: () => tr('Desbloquea con Windows Hello'), body: () => tr('Si usas contraseña, ahora puedes abrir Monto con tu huella, tu rostro o el PIN de Windows. Actívalo en Configuración → Seguridad.') },
   { key: 'mailtest', v: '1.0.2b', icon: 'bell', image: 'mailtest', title: () => tr('Prueba un correo de tu banco'), body: () => tr('En Configuración → Correo del banco pega un aviso de tu banco y mira qué entiende Monto: monto, comercio y si es gasto o ingreso. Nada se guarda ni se envía.') },
-  { key: 'design', v: '0.8-glass', icon: 'sparkle', image: 'glass', theme: true, title: () => tr('Un diseño nuevo: Cristal'), body: () => tr('Paneles translúcidos sobre color suave, más luz y menos ruido. Si prefieres algo con más textura, prueba «Relieve»: papel, cuero y botones con volumen. Elígelo aquí mismo.') },
   { key: 'security', v: '1.0.1', icon: 'shield', image: 'security', title: () => tr('Tus datos, cifrados siempre'), body: () => tr('Aunque no uses contraseña, tus datos y copias se guardan cifrados con una llave de este equipo que vive en Windows. Otra app que mire la carpeta solo ve datos ilegibles. Los PIN usan un hash lento y, tras varios intentos fallidos, Monto hace esperar.') },
   { key: 'country', v: '1.0.1', icon: 'home', image: 'country', title: () => tr('Colombia y bancos de EE. UU.'), body: () => tr('Elige el país de tus cuentas: Panamá o Colombia, con pesos y sus bancos. En Panamá también puedes añadir bancos en línea de EE. UU. como Chime, SoFi o Ally, en dólares.') },
   { key: 'account', v: '1.0.1', icon: 'refresh', image: 'account', title: () => tr('Tu cuenta, a tu manera'), body: () => tr('Ajusta el saldo de una cuenta restando, sumando o escribiendo el monto correcto, sin inventar movimientos. Registra un depósito o un Yappy recibido con un toque. Y ponle tu foto a tu perfil: Monto estrena logo y un sonido suave al abrir.') },
   { key: 'menu', v: '0.8-glass', icon: 'menu', image: 'menu', title: () => tr('Un menú que se aparta'), body: () => tr('El menú ahora es una barra de íconos que te deja más espacio. Pasa el cursor y se despliega encima del contenido; fíjalo abierto si lo prefieres. Los grupos se pliegan para ver solo lo que usas.') },
   { key: 'receipt', v: '0.8-glass', icon: 'upload', image: 'receipt', title: () => tr('Registra con la foto del comprobante'), body: () => tr('Sube, arrastra o pega la foto o el PDF de un recibo. Monto lee el comercio, la fecha y el total, y tú revisas antes de guardar. La foto no sale de tu computadora.') },
   { key: 'summary', v: '0.8-glass', icon: 'dashboard', image: 'summary', title: () => tr('Un resumen a tu medida'), body: () => tr('Elige qué tarjetas ves y en qué orden. Al empezar cada mes, «Tu mes en resumen» te cuenta cuánto ahorraste y en qué se fue tu dinero.') },
-  { key: 'done', icon: 'check', image: 'done', title: () => tr('Todo listo'), body: () => tr('Además: modo compacto, Mica de Windows 11, copia de seguridad antes de cada actualización y la vista de celular revisada. Puedes cambiar el tema cuando quieras en Configuración → Apariencia.') },
+  { key: 'done', icon: 'check', image: 'done', title: () => tr('Todo listo'), body: () => tr('Además: modo compacto, copia de seguridad antes de cada actualización y la vista de celular revisada. Puedes cambiar el tema cuando quieras en Configuración → Apariencia.') },
 ];
 
 /** Shown once to people who already used Monto, the first time they open this version. */
@@ -68,17 +70,16 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
   const country = useQuery(e => getProfile(e).country ?? 'PA');
   const profile = useProfile();
   const [SLIDES] = useState(() => {
-    const previous = lastSeen();
+    const saved = lastSeen();
+    const previous = saved === '1.0.3' ? '1.0.2.2C' : saved;
     const seenAt = PANELS.indexOf((previous === '1.0.2' ? '1.0.2b' : previous) as Panel);
     return ALL_SLIDES.filter((s) => s.tools ? !seenTools() && (s.key !== 'quotes' || (profile.country ?? 'PA') === 'PA') : (!s.panamaOnly || country === 'PA') && (!s.v || PANELS.indexOf(s.v) > seenAt));
   });
   const last = i === SLIDES.length - 1;
   const go = (n: number) => setI(Math.max(0, Math.min(SLIDES.length - 1, n)));
-  const picture = (s: Slide) => {
-    if (!s.image) return undefined;
-    const name = s.theme && prefs.palette === 'skeuo' ? 'skeuo' : s.image;
-    return img(`${name}-${lang}`) ?? img(name);
-  };
+  const picture = (s: Slide) => s.image
+    ? QL_IMAGES[`../../../assets/screenshots/${lang}/${s.image}.png`] ?? img(`${s.image}-${lang}`) ?? img(s.image)
+    : undefined;
 
   return (
     <motion.div className="fixed inset-0 z-[60] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -115,7 +116,7 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
                   <p className="text-[13.5px] text-ink-2 mt-2 leading-relaxed">{s.body()}</p>
                   {s.theme && engine && (
                     <div className="mt-5 space-y-3">
-                      <ThemePicker oneColumn value={prefs.palette} onChange={(v) => setPrefs(engine, { palette: v })} only={['glass', 'skeuo', ...(prefs.palette && !['glass', 'skeuo'].includes(prefs.palette) ? [prefs.palette] : [])]} />
+                      <ThemePicker oneColumn value={prefs.palette} onChange={(v) => setPrefs(engine, { palette: v })} />
                       <ModePicker value={prefs.theme} onChange={(v) => setPrefs(engine, { theme: v })} />
                     </div>
                   )}

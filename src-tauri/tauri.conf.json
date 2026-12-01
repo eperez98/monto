@@ -24,7 +24,6 @@
         "resizable": true,
         "backgroundColor": "#0F241B",
         "dragDropEnabled": false,
-        "transparent": true,
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
       }
     ],
@@ -53,7 +52,7 @@
         "headerImage": "installer/header.bmp",
         "startMenuFolder": "Monto"
       },
-      "wix": { "language": ["es-ES", "en-US"], "version": "1.0.7" }
+      "wix": { "language": ["es-ES", "en-US"], "version": "1.0.8" }
     }
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import clsx from 'clsx';
 import { useApp } from '../../store/app';
@@ -6,7 +6,7 @@ import { useActor, useCan, useMutate, useProfile, useQuery, useScope } from '../
 import { useRange } from '../../hooks/useRange';
 import { alerts, balances, balancesByOwner, expensesByCategory, monthlySeries, totals, upcoming } from '../../db/repo/analytics';
 import { getPrefs, listMembers, setPrefs } from '../../db/repo/core';
-import { listAccounts, listTransactions } from '../../db/repo/finance';
+import { listAccounts, listTransactions, TX_TYPE_LABEL } from '../../db/repo/finance';
 import { listGoals } from '../../db/repo/planning';
 import { Card, CardHeader, Money, EmptyState, Button, Segmented, useMotionOK } from '../../components/ui';
 import { IncomeExpenseBars, CategoryDonut } from '../../components/charts';
@@ -41,7 +41,7 @@ function useDashData() {
   const al = useQuery((e) => alerts(e, sf), [sf]);
   const hasTx = useQuery((e) => listTransactions(e, { scope: sf, limit: 1 }).length > 0, [sf]);
   const hasAccounts = useQuery((e) => listAccounts(e).length > 0);
-  return { cur, sf, label, t, bal, series, cats, prevCats, bills, goals, al, hasTx, hasAccounts, available: combined(bal.available, cur) };
+  return { cur, sf, range, label, t, bal, series, cats, prevCats, bills, goals, al, hasTx, hasAccounts, available: combined(bal.available, cur) };
 }
 type Data = ReturnType<typeof useDashData>;
 
@@ -51,7 +51,7 @@ function QuickActions() {
   if (!useCan('tx.create')) return null;
   const items: Array<[string, string, () => void]> = [
     ['arrowDownLeft', tr('Gasto'), () => openTx('expense')], ['arrowUpRight', tr('Ingreso'), () => openTx('income')],
-    ['transfer', tr('Transferir'), () => openTx('transfer')], ['savings', tr('Plan mensual'), () => go('plan')],
+    ['transfer', tr('Transferir'), () => openTx('transfer')], ['savings', tr('Gastos mensuales'), () => go('plan')],
   ];
   return (
     <div className="flex flex-wrap gap-2" data-tour="quick">
@@ -92,20 +92,59 @@ function ChartCard({ d, delay = 0 }: { d: Data; delay?: number }) {
   );
 }
 
-function PendingCard({ d, delay = 0 }: { d: Data; delay?: number }) {
+function PendingCard({ d, delay = 0, title = tr('Próximos pagos') }: { d: Data; delay?: number; title?: string }) {
   const go = useApp((s) => s.go);
   return (
-    <Card delay={delay} hover={false}>
-      <CardHeader title={tr('Pendientes')} subtitle={tr('Pagos de los próximos 30 días')} action={<Button variant="ghost" size="sm" onClick={() => go('calendar')}>{tr('Ver todos')}</Button>} />
-      <ul className="p-2">
-        {d.bills.slice(0, 5).map((n, i) => (
-          <li key={i} className="flex items-center gap-3 px-3 py-2.5">
-            <div className="w-10 text-center"><p className="text-[16px] font-semibold leading-none num">{n.date.slice(8)}</p><p className="text-[10px] text-muted uppercase">{formatDate(n.date, 'day').split(' ')[1]}</p></div>
-            <p className="flex-1 text-[13px] text-ink truncate">{n.title}</p>
-            <Money cents={n.amount} currency={n.currency} className="text-[13px] font-semibold" />
+    <Card delay={delay} hover={false} className="h-full">
+      <CardHeader title={title} subtitle={tr('Pagos de los próximos 30 días')} action={<Button variant="ghost" size="sm" onClick={() => go('calendar')}>{tr('Ver calendario')}</Button>} />
+      <ul className="divide-y divide-line/70 px-4 pb-3 pt-2 sm:px-5">
+        {d.bills.slice(0, 4).map((n) => (
+          <li key={`${n.kind}:${n.ref}:${n.date}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+            <div className="flex min-w-0 flex-1 basis-28 items-center gap-2.5">
+              <Icon name="calendar" size={17} className="text-amber" />
+              <div className="min-w-0">
+                <p className="break-words text-sm font-medium text-ink">{n.title}</p>
+                <p className="text-xs text-ink-2">{formatDate(n.date, 'day')}</p>
+              </div>
+            </div>
+            <Money cents={n.amount} currency={n.currency} className="shrink-0 text-sm font-semibold" />
           </li>
         ))}
-        {!d.bills.length && <p className="px-3 py-4 text-[12.5px] text-muted">{tr('No tienes pagos programados. ¡Todo tranquilo!')}</p>}
+        {!d.bills.length && <li className="py-4 text-[12.5px] text-muted">{tr('No tienes pagos programados. ¡Todo tranquilo!')}</li>}
+      </ul>
+    </Card>
+  );
+}
+
+function RecentActivityCard({ d, delay }: { d: Data; delay: number }) {
+  const go = useApp((s) => s.go);
+  const { from, to } = d.range;
+  const movements = useQuery((e) => listTransactions(e, { from, to, scope: d.sf, limit: 4 }), [from, to, d.sf]);
+  return (
+    <Card delay={delay} hover={false} className="h-full">
+      <CardHeader title={tr('Actividad reciente')} subtitle={d.label}
+        action={<Button variant="ghost" size="sm" onClick={() => go('transactions')}>{tr('Ver movimientos')}</Button>} />
+      <ul className="divide-y divide-line/70 px-4 pb-3 pt-2 sm:px-5" aria-label={tr('Actividad reciente')}>
+        {movements.map((tx) => {
+          const outgoing = tx.type === 'expense' || tx.type === 'loan_payment';
+          const neutral = tx.type === 'transfer' || tx.type === 'card_payment';
+          return (
+            <li key={tx.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+              <div className="flex min-w-0 flex-1 basis-32 items-center gap-2.5">
+                <span className={clsx('grid size-8 shrink-0 place-items-center rounded-xl', outgoing || neutral ? 'bg-surface-3 text-ink-2' : 'bg-emerald-soft text-emerald')}>
+                  <Icon name={neutral ? 'transactions' : outgoing ? 'arrowUpRight' : 'arrowDownLeft'} size={16} />
+                </span>
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-medium text-ink">{tx.description}</p>
+                  <p className="text-xs text-muted">{formatDate(tx.date, 'day')} · {TX_TYPE_LABEL[tx.type]}</p>
+                </div>
+              </div>
+              <Money cents={outgoing ? -tx.amount : tx.amount} currency={tx.currency} sign={!neutral}
+                className={clsx('shrink-0 text-sm font-semibold', !outgoing && !neutral && 'text-emerald')} />
+            </li>
+          );
+        })}
+        {!movements.length && <li className="py-4 text-[12.5px] text-muted">{tr('Sin movimientos registrados en este período.')}</li>}
       </ul>
     </Card>
   );
@@ -135,28 +174,45 @@ function CalmView({ d }: { d: Data }) {
   const mutate = useMutate();
   const [customize, setCustomize] = useState(false);
   const cards = resolveCards(useQuery((e) => getPrefs(e).dashboardCards));
-  const left = d.t.income - d.t.expense;
-  // Without income recorded this period the balance is just minus the spending; say so instead of alarming in red.
   const noIncome = d.t.income === 0;
   const period = lang === 'es' ? d.label.toLowerCase() : d.label;
   const render: Record<DashCard, (delay: number) => React.ReactNode> = {
     balances: () => (
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-tour="hero">
-        {([[tr('Saldo disponible'), d.available, false], [tr('Gastado en {period}', { period }), d.t.expense, false], [tr('Balance de {period} (ingresos − gastos)', { period }), left, true]] as const).map(([l, v, sign], i) => (
-          <Card key={i} delay={i * 0.05} hover={false} className={clsx('p-5', i === 0 && 'hero-surface text-white border-transparent')}>
-            <p className={clsx('text-[12.5px]', i === 0 ? 'text-white/75' : 'text-muted')}>{l}</p>
-            <Money animated cents={v} currency={d.cur} sign={sign} className={clsx('block text-[28px] font-semibold tracking-[-0.045em] mt-2', sign && v < 0 && !noIncome && 'text-coral')} />
-            {i === 2 && noIncome && (
-              <p className="text-[12px] text-muted mt-1">{tr('Aún no registras ingresos en {period}.', { period })}{' '}
-                <button onClick={() => go('income')} className="text-brand font-medium hover:underline">{tr('Marcar salario recibido')}</button>
-              </p>
-            )}
-          </Card>
-        ))}
+      <div data-tour="hero">
+        <Card hover={false} className="grid overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+          <div className="balance-surface flex min-w-0 items-center gap-3 px-4 py-4 sm:px-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-brand/20 bg-brand-soft text-brand"><Icon name="bank" size={20} /></span>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-ink-2">{tr('Saldo disponible')}</p>
+              <Money animated cents={d.available} currency={d.cur} className="block break-words text-[clamp(1.65rem,3vw,2.65rem)] font-semibold leading-tight tracking-[-0.045em]" />
+            </div>
+          </div>
+          <div className="min-w-0 border-t border-line/70 px-4 py-3.5 sm:px-5 md:border-t-0 md:border-l">
+            <p className="mb-2 text-xs font-medium text-muted">{d.label}</p>
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+              <div className="min-w-0">
+                <dt className="text-xs text-ink-2">{tr('Ingresos recibidos')}</dt>
+                <dd><Money cents={d.t.income} currency={d.cur} className="break-words text-lg font-semibold sm:text-xl" /></dd>
+              </div>
+              <div className="min-w-0 border-l border-line/70 pl-3 sm:pl-5">
+                <dt className="text-xs text-ink-2">{tr('Gastos registrados')}</dt>
+                <dd><Money cents={d.t.expense} currency={d.cur} className="break-words text-lg font-semibold sm:text-xl" /></dd>
+              </div>
+              <div className="col-span-2 flex flex-wrap items-baseline justify-between gap-x-2 border-t border-line/70 pt-2 text-xs">
+                <dt className="text-muted">{tr('Balance del período (ingresos − gastos)')}</dt>
+                <dd><Money cents={d.t.net} currency={d.cur} sign className={clsx('font-semibold', d.t.net < 0 && !noIncome && 'text-coral')} /></dd>
+              </div>
+            </dl>
+            {noIncome && <p className="mt-1.5 text-xs text-muted">{tr('Aún no registras ingresos en {period}.', { period })}{' '}
+              <button onClick={() => go('income')} className="font-medium text-brand hover:underline">{tr('Marcar salario recibido')}</button>
+            </p>}
+          </div>
+        </Card>
       </div>
     ),
     recap: (delay) => (showRecapCard(Number(today().slice(8))) ? <MonthRecapCard sf={d.sf} currency={d.cur} delay={delay} /> : null),
     quick: () => <QuickActions />,
+    recent: (delay) => <RecentActivityCard d={d} delay={delay} />,
     chart: (delay) => <ChartCard d={d} delay={delay} />,
     pending: (delay) => <PendingCard d={d} delay={delay} />,
     goals: (delay) => <GoalsCard d={d} delay={delay} />,
@@ -165,9 +221,13 @@ function CalmView({ d }: { d: Data }) {
   const rows: React.ReactNode[] = [];
   for (let i = 0; i < shown.length; i++) {
     const [a, b] = [shown[i].key, shown[i + 1]?.key];
-    // The chart and the pending payments sit side by side on wide screens when they are next to each other.
-    if ((a === 'chart' && b === 'pending') || (a === 'pending' && b === 'chart')) {
-      rows.push(<div key={a + b} className="grid grid-cols-12 gap-5">{[a, b].map((k, j) => <div key={k} className={clsx('col-span-12', k === 'chart' ? 'xl:col-span-8' : 'xl:col-span-4')}>{render[k](0.1 + j * 0.05)}</div>)}</div>);
+    if ((a === 'recent' && b === 'pending') || (a === 'pending' && b === 'recent')) {
+      rows.push(
+        <div key={a + b} className={clsx('grid gap-4', a === 'recent' ? 'lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]')}>
+          <div className="min-w-0">{render[a](0.08)}</div>
+          <div className="min-w-0">{render[b](0.12)}</div>
+        </div>,
+      );
       i++;
     } else rows.push(<div key={a}>{render[a](0.1)}</div>);
   }
@@ -211,7 +271,7 @@ function TodayView({ d }: { d: Data }) {
       <div className="flex justify-center">
         <Button variant="ghost" size="sm" onClick={() => setMore(!more)} aria-expanded={more}>{more ? tr('Ocultar detalle') : tr('Ver detalle')}<Icon name="chevronDown" size={15} className={clsx('transition-transform', more && 'rotate-180')} /></Button>
       </div>
-      {more && <div className="space-y-5"><ChartCard d={d} /><PendingCard d={d} /></div>}
+      {more && <div className="space-y-5"><ChartCard d={d} /><PendingCard d={d} title={tr('Pendientes')} /></div>}
     </div>
   );
 }
@@ -282,12 +342,19 @@ function CoupleBalances({ d }: { d: Data }) {
 
 export default function Dashboard() {
   const go = useApp((s) => s.go);
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    root.current?.closest('main')?.scrollTo(0, 0);
+  }, []);
   const style = useQuery((e) => getPrefs(e).dashboardStyle ?? 'calm');
   const d = useDashData();
   const couple = useProfile().mode === 'couple';
-  if (!d.hasAccounts) {
-    return <Card className="mt-6"><EmptyState icon="bank" title={tr('Crea tu primera cuenta')} body={tr('Añade una cuenta bancaria, efectivo o tarjeta para empezar a registrar movimientos.')} action={<Button icon="plus" onClick={() => go('accounts')}>{tr('Añadir cuenta')}</Button>} /></Card>;
-  }
   const view = style === 'today' ? <TodayView d={d} /> : style === 'stories' ? <StoriesView d={d} /> : <CalmView d={d} />;
-  return <>{couple && <CoupleBalances d={d} />}{view}</>;
+  return (
+    <div ref={root}>
+      {d.hasAccounts
+        ? <>{couple && <CoupleBalances d={d} />}{view}</>
+        : <Card className="mt-6"><EmptyState icon="bank" title={tr('Crea tu primera cuenta')} body={tr('Añade una cuenta bancaria, efectivo o tarjeta para empezar a registrar movimientos.')} action={<Button icon="plus" onClick={() => go('accounts')}>{tr('Añadir cuenta')}</Button>} /></Card>}
+    </div>
+  );
 }
