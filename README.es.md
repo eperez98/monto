@@ -2,9 +2,7 @@
 
 [English](README.md) · **Español**
 
-<img src="assets/brand/ql-preview-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
-
-<sub>Vista previa de la próxima QL Update</sub>
+<img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
 [![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-x64-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
@@ -18,10 +16,10 @@ Monto es una app de escritorio para Windows 10 y 11. Te ayuda a ver cuánto tien
 
 ## Dinero y movimientos
 
-- **Resumen.** Consulta el saldo disponible, los ingresos y gastos del mes, los próximos pagos y tus metas de ahorro. Elige un estilo de resumen y organiza las tarjetas que quieres ver.
+- **Resumen.** Consulta el saldo disponible, los ingresos y los gastos registrados en una sola franja. Debajo verás la actividad reciente y los próximos pagos. Puedes elegir un estilo de resumen y organizar sus tarjetas.
 - **Cuentas y tarjetas.** Lleva efectivo, cuentas bancarias y tarjetas. El saldo inicial registra lo que ya tienes. Si un salario recibido ya está incluido en ese saldo, puedes confirmar el cobro sin volver a sumarlo.
 - **Movimientos.** Registra ingresos, gastos y transferencias con su cuenta, categoría, método de pago y notas. Busca y filtra registros, adjunta comprobantes o importa movimientos desde CSV. En la app de escritorio, puedes usar una foto o un PDF del comprobante para completar datos y revisarlos antes de guardar.
-- **Ingresos y salario.** Configura cobros semanales, cada dos semanas, quincenales, mensuales, por hora o variables. Monto muestra los cobros estimados y lleva aparte los que ya confirmaste. Los perfiles de Panamá también tienen una calculadora de salario y décimo.
+- **Ingresos y salario.** Configura cobros semanales, cada dos semanas, quincenales, mensuales, por hora o variables. Monto mantiene las estimaciones de cada fuente separadas de los cobros que ya confirmaste.
 
 | Movimientos | Ingresos y salario |
 | --- | --- |
@@ -29,14 +27,16 @@ Monto es una app de escritorio para Windows 10 y 11. Te ayuda a ver cuánto tien
 
 ## Planificación mensual
 
-El **Plan mensual** parte de los gastos que indicaste al configurar Monto. Elige un mes para revisar los pendientes por vencimiento y abre **Gastos pagados** para ver lo que ya cubriste. Cada mes conserva sus propios importes, fechas y estados de pago.
+Abre **Gastos mensuales** junto a Cuentas y Movimientos. Elige un mes y alterna entre **Próximos pagos** y **Calendario**. Las dos vistas comparten los gastos y estados de pago del mes. Abre **Gastos pagados** para ver lo que ya cubriste.
 
 - **Marca un gasto como pagado** para llevar su control. Activa **Descontar del saldo actual** cuando quieras registrar el gasto en tu cuenta.
 - **Corregir pago** actualiza un gasto que ya descontaste y ajusta el mismo movimiento. El saldo de la cuenta refleja el importe corregido.
 - **Presupuestos y objetivos.** Define un límite por categoría, consulta cuánto has usado y registra aportes para cada meta de ahorro.
 - **Préstamos y calendario.** Revisa cuotas, intereses y montos adeudados. El calendario reúne los cobros programados, los vencimientos y los pagos recurrentes.
 
-![Plan mensual con selector de mes, fondo restante y gastos pendientes](assets/screenshots/es/plan.png)
+| Próximos pagos | Calendario mensual |
+| --- | --- |
+| <img src="assets/screenshots/es/plan.png" alt="Lista de gastos mensuales con pagos pendientes y ahorro estimado" /> | <img src="assets/screenshots/es/plan-calendar.png" alt="Vista de calendario de los mismos gastos mensuales" /> |
 
 | Presupuestos por categoría | Objetivos de ahorro |
 | --- | --- |
@@ -68,9 +68,15 @@ Una cotización pendiente muestra el aviso de aprobación y la vigencia de 15 d�
 
 La app de Windows guarda tus registros financieros en tu computadora. Monto admite almacenamiento cifrado, PIN de perfil, bloqueo automático y copias de seguridad. Guarda la clave de recuperación para abrir un respaldo cifrado en otro equipo. Las funciones financieras principales trabajan sin conexión. Monto consulta GitHub cuando busca actualizaciones.
 
-Elige español o inglés, modo claro u oscuro y el tema desde Configuración. El menú puede quedar como una barra compacta o expandirse para mostrar los nombres de cada sección.
+Elige español o inglés y uno de los cuatro estilos en Configuración. Cristal, Esencial, Cristal suave y Mica admiten los modos Claro, Oscuro y Sistema. Mica usa superficies gris azulado inspiradas en Windows 11. El menú puede quedar compacto o expandirse para mostrar los nombres de las secciones.
 
-![Resumen de Monto en modo oscuro con el logo Cristal](assets/screenshots/es/dashboard-dark.png)
+El logo de Monto adapta su paleta al tema y al modo de color activos.
+
+![Logo de Monto con Cristal, Esencial, Cristal suave y Mica, en claro y oscuro](assets/brand/logo-themes.png)
+
+| Mica en modo oscuro | Configuración de apariencia |
+| --- | --- |
+| <img src="assets/screenshots/es/dashboard-dark.png" alt="Resumen de Monto con Mica en modo oscuro" /> | <img src="assets/screenshots/es/appearance.png" alt="Cuatro estilos visuales y modos Claro, Oscuro y Sistema independientes" /> |
 
 Todas las capturas usan datos ficticios.
 
@@ -78,22 +84,16 @@ Todas las capturas usan datos ficticios.
 
 1. Descarga el ZIP de la [última versión](https://github.com/eperez98/monto/releases/latest), descomprímelo y ejecuta el instalador de Windows.
 2. Selecciona Panamá o Colombia, elige la moneda y crea un perfil personal, de pareja o familiar.
-3. Registra el saldo que tienes hoy y configura tus ingresos y gastos habituales. Abre el **Plan mensual** para ver cuánto puedes apartar.
+3. Registra el saldo que tienes hoy y configura tus ingresos y gastos habituales. Abre **Gastos mensuales** para ver cuánto puedes apartar.
 
 Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y ACH. Los perfiles de Colombia usan pesos colombianos y ofrecen bancos locales.
 
-## Última versión
+## QL Update
 
-La última versión disponible es **1.0.2.2A — Confianza**. [Notas y descarga](https://github.com/eperez98/monto/releases/latest)
+**1.0.3A - QL Update** incluye el nuevo Resumen, las vistas de lista y calendario de Gastos mensuales y cuatro estilos visuales. [Registro de cambios](CHANGELOG.md#103a---2026-12-01--ql-update) · [Versiones publicadas](https://github.com/eperez98/monto/releases)
 
 ## Sobre el proyecto
 
 Monto usa Tauri y Rust para la app de escritorio, React y TypeScript para la interfaz, y SQLite para guardar los datos localmente. El código se distribuye con licencia MIT. [Arquitectura](docs/arquitectura.md)
 
 [Registro de cambios](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Licencia MIT](LICENSE) · [WinNow](https://github.com/eperez98/WinNow)
-
-## Vista previa de QL Update
-
-El próximo diseño reúne el saldo disponible y la actividad reciente, añade vistas de lista y calendario a Gastos mensuales y adapta el logo de Monto a sus cuatro temas.
-
-<img src="assets/brand/logo-themes.png" alt="Logo de Monto en los cuatro temas con modo claro y oscuro" width="720" />
