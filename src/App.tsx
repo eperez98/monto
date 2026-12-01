@@ -116,7 +116,7 @@ export default function App() {
     const prefs = getPrefs(e);
     // On by default; the user can turn it off in Settings → Updates. Nothing installs without their OK.
     if (prefs.autoCheckUpdates !== false && updatesSupported()) {
-      void checkForUpdate().then((u) => { if (u) setUpdate(u); }).catch(() => undefined);
+      void checkForUpdate(false).then((u) => { if (u) setUpdate(u); }).catch(() => undefined);
     }
     setPhase('app');
   }, []);

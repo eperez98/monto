@@ -541,7 +541,7 @@ function UpdatesTab() {
     setReinstall(allowCurrent);
     setState('checking'); setErr('');
     try {
-      const u = await checkForUpdate();
+      const u = await checkForUpdate(allowCurrent);
       setInfo(u); setCheckedAt(new Date()); setState(u ? 'available' : 'none');
     } catch (x) { setErr(errorMessage(x)); setState('error'); }
   };
