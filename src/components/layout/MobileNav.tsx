@@ -28,7 +28,7 @@ export function MobileNav({ onSwitchMember }: { onSwitchMember: () => void }) {
   );
   return (
     <>
-      <nav aria-label={tr('Principal')} className="md:hidden fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom,0px))] z-40 flex items-center rounded-[26px] bg-surface/90 backdrop-blur-xl border border-line/70 shadow-pop px-2">
+      <nav aria-label={tr('Principal')} className="navigation-surface md:hidden fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom,0px))] z-40 flex items-center rounded-[26px] border border-line/70 shadow-pop px-2">
         {TABS.slice(0, 2).map(([r, i, l]) => tab(r, i, l))}
         {canCreate && (
           <button onClick={() => openTx()} aria-label={tr('Nuevo movimiento')} className="grid place-items-center size-12 -mt-6 mx-1 rounded-full bg-brand text-brand-ink shadow-pop active:scale-95 transition">

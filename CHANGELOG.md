@@ -10,7 +10,21 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.3A] - 2026-12-01 · QL Update
+
+- **Apariencia.** Cuatro temas, Cristal, Esencial, Cristal suave y Mica. Cada uno admite Claro, Oscuro y Sistema. Mica usa superficies gris azulado, acentos azules y esquinas discretas inspiradas en Windows 11.
+- El logo adopta la paleta del tema y el modo activo. Se actualizaron el icono de Windows, el instalador y las capturas de las guías.
+- **Resumen.** El saldo disponible destaca junto a los ingresos, los gastos y el balance del período. Debajo se muestran la actividad reciente y los próximos pagos.
+- **Gastos mensuales.** El módulo se encuentra junto a Cuentas y Movimientos. Puedes alternar entre la lista de próximos pagos y el calendario sin cambiar de mes ni perder el estado de un pago.
+- El panel de novedades presenta los nuevos temas y el rediseño de Resumen y Gastos mensuales.
+
+### Retirado
+
+- Se retiró la calculadora independiente de salario y décimo de Panamá. **Ingresos y salario** sigue mostrando las estimaciones de las fuentes configuradas y sus cobros confirmados.
+
 ## [1.0.2.2C] - 2026-11-30 · Cotizador Update
+
+Publicación retirada mientras se preparan correcciones críticas.
 
 ### Republicación
 

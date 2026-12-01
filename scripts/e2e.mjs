@@ -20,6 +20,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + 
 const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `${out}/${name}.png` }); };
 const click = (text, opts = {}) => page.getByRole('button', { name: text, exact: opts.exact ?? false }).first().click();
 const dclick = (text) => page.getByRole('dialog').getByRole('button', { name: text, exact: true }).last().click();
+const themeOption = (name) => page.getByRole('group', { name: 'Tema', exact: true }).getByText(name, { exact: true });
 
 // WHATSNEW_SHOTS=1 also saves the pictures of the What's New panel (fictional data) into src/assets/whatsnew.
 // Saved outside src/ first: a new file there makes Vite reload the page mid-test. They are copied in at the end.
@@ -51,13 +52,14 @@ try {
   await click('Comenzar');
   step('Onboarding: theme and mode');
   await page.getByText('¿Cómo quieres ver Monto?').waitFor();
-  assert(await page.evaluate(() => document.documentElement.classList.contains('theme-glass')), 'cristal es el diseño base para cuentas nuevas');
-  await click('Relieve');
-  await page.waitForFunction(() => document.documentElement.classList.contains('theme-skeuo'));
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-soft-glass'));
+  assert(await page.getByRole('group', { name: 'Tema', exact: true }).getByRole('button').count() === 4, 'Cristal suave es el tema inicial y hay cuatro estilos');
+  await themeOption('Esencial').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-essential'));
   await page.waitForTimeout(500);
-  await shot('02b-onboarding-theme-skeuo');
-  await click('Cristal');
-  await page.waitForFunction(() => document.documentElement.classList.contains('theme-glass'));
+  await shot('02b-onboarding-theme-essential');
+  await themeOption('Cristal suave').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-soft-glass'));
   await click('Oscuro', { exact: true });
   await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
   await click('Claro', { exact: true });
@@ -121,6 +123,9 @@ try {
   const hero = await page.locator('[data-tour="hero"]').innerText();
   assert(hero.includes('2,500.00'), 'saldo disponible inicial 2,500');
   assert(hero.includes('ingresos − gastos') && hero.includes('Aún no registras ingresos'), 'balance del mes explicado cuando aún no hay ingresos');
+  const activity = page.getByRole('list', { name: 'Actividad reciente' });
+  await activity.getByText('Sin movimientos registrados en este período.').waitFor();
+  await page.getByRole('heading', { name: 'Próximos pagos', exact: true }).waitFor();
 
   step('Guided start tour');
   await page.getByText(/^Paso 1 de \d+$/).waitFor({ timeout: 5000 });
@@ -137,18 +142,26 @@ try {
   assert(true, 'la guía se puede repetir y saltar');
 
   step('Monthly plan module');
-  await click('Plan mensual');
-  await page.getByText('Fondo restante').waitFor();
-  await page.getByText('Fondo restante').locator('..').getByText(/2,000\.00/).waitFor();
+  await click('Gastos mensuales');
+  await page.getByText('Ahorro estimado').waitFor();
+  await page.getByText('Ahorro estimado').locator('..').getByText(/2,000\.00/).waitFor();
   assert(true, 'plan guardado en el onboarding: fondo restante 2,000');
-  await page.getByRole('list', { name: 'Gastos pendientes' }).getByRole('checkbox', { name: 'Pagado', exact: true }).first().click();
+  const pendingBills = page.getByRole('list', { name: 'Gastos pendientes' });
+  await pendingBills.getByText('Editar gasto', { exact: true }).first().click();
+  await pendingBills.getByRole('combobox', { name: 'Vence el día' }).first().selectOption('15');
+  await page.getByText('Fecha de pago guardada').waitFor();
+  await page.getByRole('tab', { name: 'Calendario', exact: true }).click();
+  await page.getByRole('button', { name: /^15 de .* · [1-9]\d* gastos$/ }).click();
+  await pendingBills.getByRole('checkbox', { name: 'Pagado', exact: true }).first().click();
+  await page.getByRole('tab', { name: 'Próximos pagos', exact: true }).click();
   await page.getByText('Gastos pagados (1)', { exact: true }).waitFor();
+  assert(true, 'el calendario filtra por vencimiento y comparte el estado de pagos con la lista');
   await click('Mes siguiente', { exact: true });
   await page.getByText(/^Pagados 0 de /).waitFor();
   await click('Volver al mes actual', { exact: true });
   await page.getByText('Gastos pagados (1)', { exact: true }).waitFor();
   await page.locator('summary').filter({ hasText: 'Gastos pagados' }).click();
-  await page.locator('details').getByRole('checkbox', { name: 'Pagado', exact: true }).click();
+  await page.locator('details').filter({ hasText: 'Gastos pagados' }).getByRole('checkbox', { name: 'Pagado', exact: true }).click();
   await page.getByText(/^Pagados 0 de /).waitFor();
   assert(true, 'pagos independientes al cambiar de mes y regresar');
   await page.waitForTimeout(900);
@@ -171,6 +184,7 @@ try {
   await page.waitForTimeout(1500);
   const hero2 = await page.locator('[data-tour="hero"]').innerText();
   assert(hero2.includes('2,454.80'), 'saldo tras gasto 2,454.80');
+  await activity.getByRole('listitem').filter({ hasText: 'Super 99' }).getByText(/−.*45\.20/).waitFor();
 
   step('Duplicate warning');
   await click('Movimiento', { exact: true });
@@ -189,11 +203,33 @@ try {
   await page.getByPlaceholder(/Quincena, cliente/).fill('Proyecto freelance');
   await dclick('Registrar');
   await page.getByText('Movimiento guardado').last().waitFor();
+  const summary = page.locator('[data-tour="hero"]');
+  await summary.getByText('Ingresos recibidos', { exact: true }).locator('..').getByText(/300\.00/).waitFor();
+  await summary.getByText('Gastos registrados', { exact: true }).locator('..').getByText(/45\.20/).waitFor();
+  await activity.getByRole('listitem').filter({ hasText: 'Proyecto freelance' }).getByText(/\+.*300\.00/).waitFor();
+  assert(true, 'el resumen separa saldo disponible, ingresos y gastos y muestra los movimientos registrados');
+  await click('Ver calendario', { exact: true });
+  await click('Recordatorio', { exact: true });
+  const reminder = page.getByRole('dialog', { name: 'Nuevo recordatorio' });
+  await reminder.getByPlaceholder('Ej. Renovar marbete').fill('Internet de ejemplo');
+  await reminder.getByRole('textbox', { name: 'Importe' }).fill('45');
+  await reminder.locator('input[type=date]').fill(await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 3);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }));
+  await dclick('Crear');
+  await page.getByText('Recordatorio creado').waitFor();
+  await click('Resumen', { exact: true });
+  const paymentCard = page.getByRole('heading', { name: 'Próximos pagos', exact: true }).locator('xpath=ancestor::section[1]');
+  await paymentCard.getByText('Internet de ejemplo', { exact: true }).waitFor();
+  await summary.getByText(/2,754\.80/).waitFor();
+  assert(true, 'un próximo pago se muestra aparte y no cambia el saldo disponible');
   await page.waitForTimeout(1600);
   await shot('06-dashboard');
 
   step('Edit transaction');
-  await click('Movimientos', { exact: true });
+  await click('Ver movimientos', { exact: true });
   await page.getByRole('button', { name: /Super 99/ }).first().click();
   await page.getByRole('textbox', { name: 'Importe', exact: true }).fill('50');
   await dclick('Guardar cambios');
@@ -214,6 +250,10 @@ try {
   for (const [nav, name] of [['Cuentas y tarjetas', '08-accounts'], ['Ingresos y salario', '09-income'], ['Presupuestos', '10-budgets'], ['Objetivos', '11-goals'], ['Préstamos y deudas', '12-debts'], ['Familia', '13-family'], ['Calendario', '14-calendar'], ['Informes', '15-reports'], ['Análisis', '16-insights']]) {
     step('Open ' + nav);
     await click(nav, { exact: true });
+    if (nav === 'Ingresos y salario') {
+      await page.getByRole('button', { name: 'Nueva fuente', exact: true }).waitFor();
+      assert(await page.getByRole('button', { name: 'Calculadora de salario y décimo', exact: true }).count() === 0, 'se retira la calculadora y se pueden seguir configurando fuentes de ingreso');
+    }
     await page.waitForTimeout(1300);
     await shot(name);
   }
@@ -281,15 +321,16 @@ try {
 
   step('Updates tab');
   await click('Actualizaciones', { exact: true });
-  await page.getByText('Monto 1.0.2.2C').waitFor();
-  assert(true, 'versión 1.0.2 visible en Actualizaciones');
+  await page.getByText('Monto 1.0.3A - QL Update', { exact: true }).waitFor();
+  assert(true, 'versión 1.0.3A - QL Update visible en Actualizaciones');
   await page.waitForTimeout(900);
   await shot('19-updates');
 
   step('About page');
   await page.getByRole('button', { name: 'Acerca de Monto' }).first().click();
   await page.getByText('Apoya el desarrollo').waitFor();
-  assert((await page.getByText(/^Versión/).first().innerText()).includes('1.0.2.2C · Cotizador Update'), 'acerca de: versión con nombre Cotizador Update');
+  await page.getByText('Versión 1.0.3A - QL Update', { exact: true }).waitFor();
+  assert(true, 'Acerca de muestra el nombre de la compilación');
   assert(await page.getByRole('button', { name: 'Ver mi repositorio en GitHub' }).isVisible(), 'acerca de: apoyar con el repositorio');
   assert(await page.getByText('1.1 · Conectado').isVisible() && await page.getByText('1.2 · Juntos').isVisible() && await page.getByText('1.3 · Claridad').isVisible() && !(await page.getByText('0.9 · Calm Design').count()), 'acerca de: tres versiones futuras con ideas, sin la 0.9');
   assert(await page.getByRole('heading', { name: 'WinNow' }).isVisible() && await page.getByRole('button', { name: 'Ver WinNow en GitHub' }).isVisible(), 'acerca de: tarjeta del otro proyecto, WinNow, con enlace a GitHub');
@@ -315,18 +356,24 @@ try {
   await click('Oscuro', { exact: true });
   await page.waitForTimeout(400);
   assert(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'modo oscuro activo');
-  await click('Clásico');
-  await page.waitForFunction(() => document.documentElement.classList.contains('theme-classic'));
-  await click('Windows 11');
-  await page.waitForFunction(() => document.documentElement.classList.contains('theme-win11') && !document.documentElement.classList.contains('theme-classic'));
+  await themeOption('Esencial').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-essential') && document.documentElement.classList.contains('dark'));
+  assert(await page.locator('.navigation-surface').first().evaluate((node) => getComputedStyle(node).backdropFilter === 'none'), 'Esencial mantiene superficies mate en el menú');
   await click('Resumen', { exact: true });
   await page.waitForTimeout(1200);
-  await shot('17c-theme-win11-dark');
+  await shot('17c-theme-essential-dark');
   await page.getByRole('button', { name: 'Configuración' }).click();
   await click('Apariencia');
-  await click('Violeta');
-  await page.waitForFunction(() => !document.documentElement.classList.contains('theme-classic') && !document.documentElement.classList.contains('theme-win11'));
-  assert(true, 'tema de color clásico y violeta seleccionables');
+  await themeOption('Cristal suave').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-soft-glass') && !document.documentElement.classList.contains('theme-essential'));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await click('Sistema', { exact: true });
+  await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
+  await click('Oscuro', { exact: true });
+  await page.emulateMedia({ colorScheme: null });
+  assert(true, 'el estilo es independiente del modo y Sistema sigue la preferencia del equipo');
 
   step('Summary styles');
   await click(/^Hoy/);
@@ -350,6 +397,8 @@ try {
   await click('Apariencia');
   await click(/^Capas tranquilas/);
   await click('Resumen', { exact: true });
+  await page.locator('[data-tour="hero"]').waitFor();
+  await page.waitForFunction(() => document.querySelector('main')?.scrollTop === 0);
   await page.waitForTimeout(1600);
   await shot('17-dashboard-dark');
 
@@ -479,22 +528,25 @@ try {
   await click('Continuar');
   await click('Ir a mi panel');
   await page.getByText('Saldo disponible').waitFor({ timeout: 10000 });
-  await click('Plan mensual');
-  await page.getByText('Cobras una vez al mes, el día 30. Paga en este orden:').waitFor();
+  await click('Gastos mensuales');
+  await page.getByText('Tu día de cobro es el 30.').waitFor();
   let order = await page.locator('ol li').allInnerTexts();
   assert(order[1].includes('Electricidad') && order[2].includes('Netflix'), 'orden de pagos con las fechas de factura y de cobro de la configuración inicial');
-  await page.getByRole('combobox', { name: 'Vence el día' }).last().selectOption('3');
+  const netflix = page.getByRole('listitem').filter({ hasText: 'Netflix' });
+  await netflix.getByText('Editar gasto', { exact: true }).click();
+  await netflix.getByRole('combobox', { name: 'Vence el día' }).selectOption('3');
   await page.getByText('Fecha de pago guardada').waitFor();
   order = await page.locator('ol li').allInnerTexts();
   assert(order[0].includes('Vivienda') && order[1].includes('Netflix') && order[2].includes('Electricidad'), 'orden de pagos: lo que vence primero va antes');
-  assert((await page.getByText('Después de pagar todo te quedan').innerText()).includes('985.00'), 'orden de pagos: quedan 985 para ahorrar');
+  assert((await page.getByText('Ahorro estimado').locator('..').innerText()).includes('985.00'), 'orden de pagos: quedan 985 para ahorrar');
   await shot('20-payment-order');
 
   step('Bills paid this month');
   const housing = page.locator('ol li').first();
   await housing.getByRole('checkbox', { name: 'Pagado' }).click();
   await page.getByText('Marcado como pagado').waitFor();
-  assert((await page.getByText(/^Pagados 1 de 3/).innerText()).includes('115.00'), 'pagado sin descontar: pendiente 115 (luz + Netflix)');
+  await page.getByText('Pagados 1 de 3', { exact: true }).waitFor();
+  assert((await page.getByText('Por pagar', { exact: true }).locator('..').innerText()).includes('115.00'), 'pagado sin descontar: pendiente 115 (luz + Netflix)');
   await page.locator('summary').filter({ hasText: 'Gastos pagados' }).click();
   await page.locator('details li').first().getByRole('switch', { name: 'Descontar del saldo actual' }).check();
   await page.getByText('Pago registrado y descontado del saldo').waitFor();
@@ -502,7 +554,7 @@ try {
   await page.getByText('Saldo disponible').first().waitFor();
   await page.waitForFunction((v) => document.querySelector('[data-tour="hero"]')?.textContent?.includes(v), '400.00', { timeout: 5000 }).catch(() => undefined);
   assert((await page.locator('[data-tour="hero"]').innerText()).includes('400.00'), 'descontar del saldo: 500 − 900 = −400');
-  await click('Plan mensual');
+  await click('Gastos mensuales');
   await click('Mes siguiente', { exact: true });
   assert(await page.getByRole('checkbox', { name: 'Pagado', exact: true }).count() === 3, 'el siguiente mes tiene sus propios pagos pendientes');
   await click('Volver al mes actual', { exact: true });
@@ -514,7 +566,7 @@ try {
   await page.locator('details li').first().getByText(/850\.00/).last().waitFor();
   await click('Resumen', { exact: true });
   await page.waitForFunction(() => document.querySelector('[data-tour="hero"]')?.textContent?.includes('350.00'));
-  await click('Plan mensual');
+  await click('Gastos mensuales');
   await page.locator('summary').filter({ hasText: 'Gastos pagados' }).click();
   await page.locator('details li').first().getByRole('switch', { name: 'Descontar del saldo actual' }).uncheck();
   await page.getByText('Marcado como pagado').last().waitFor();
@@ -528,17 +580,21 @@ try {
   await page.getByRole('dialog').locator('input[type=date]').first().fill('2026-10-01');
   await dclick('Guardar');
   await page.getByText('Pagos por confirmar').waitFor();
-  await page.getByText('Pagos por confirmar').locator('xpath=ancestor::section[1]').getByRole('button').first().click();
+  const salaryPending = page.getByText('Pagos por confirmar').locator('xpath=ancestor::section[1]');
+  const salaryLabel = await salaryPending.getByRole('button').first().innerText();
+  const salaryToConfirm = salaryPending.getByRole('button', { name: salaryLabel, exact: true });
+  await salaryToConfirm.click();
   await page.getByRole('dialog').getByRole('switch', { name: 'Agregar a tu balance actual' }).click();
   await dclick('Marcar como recibido');
   await page.getByText('Marcado como recibido, sin sumar al saldo').waitFor();
   assert(await page.getByText('Sin sumar al saldo', { exact: true }).isVisible(), 'cobro registrado sin sumar al saldo');
-  assert(!(await page.getByText('Pagos por confirmar').isVisible()), 'el pago ya no queda por confirmar');
+  await salaryToConfirm.waitFor({ state: 'hidden' });
+  assert(true, 'el pago confirmado sale de la lista aunque queden otros');
   await shot('23-salary-received');
   await page.getByRole('button', { name: 'Borrar cobro' }).first().click();
   await dclick('Borrar');
   await page.getByText('Cobro borrado').waitFor();
-  await page.getByText('Pagos por confirmar').waitFor();
+  await salaryToConfirm.waitFor();
   assert(true, 'borrar el cobro lo devuelve a pagos por confirmar');
   await click('Resumen', { exact: true });
   await page.waitForFunction((v) => document.querySelector('[data-tour="hero"]')?.textContent?.includes(v), '500.00', { timeout: 5000 }).catch(() => undefined);
@@ -580,13 +636,16 @@ try {
   await click('Resumen', { exact: true });
   await page.getByText('Saldo de Sofía').waitFor();
   assert(await page.getByText('En conjunto', { exact: true }).first().isVisible(), 'pareja: mi saldo, el de mi pareja y en conjunto');
-  await click('Plan mensual');
+  await click('Gastos mensuales');
   await page.getByRole('tab', { name: 'Plan de Sofía' }).click();
   await page.getByText('Gasto 1 de 12').waitFor();
   assert(true, 'pareja: el plan de mi pareja se ve y se puede completar');
   await page.getByRole('tab', { name: 'En conjunto' }).click();
-  await page.getByText('Resultado del mes').waitFor();
+  await page.getByRole('term').filter({ hasText: 'Ahorro estimado' }).waitFor();
   assert(await page.getByRole('list', { name: 'Gastos de los dos' }).getByText('Vivienda (alquiler o hipoteca)').isVisible(), 'pareja: plan en conjunto con los gastos de los dos');
+  await page.getByRole('tab', { name: 'Calendario', exact: true }).click();
+  await page.getByRole('region', { name: 'Agenda del mes' }).getByText('Vivienda (alquiler o hipoteca)').waitFor();
+  await page.getByRole('tab', { name: 'Próximos pagos', exact: true }).click();
   await page.waitForTimeout(800);
   await shot('20b-couple-plan');
   await page.getByRole('tab', { name: 'Mi plan' }).click();
@@ -625,19 +684,18 @@ try {
   await click('Salir de la vista de celular');
   assert(!(await page.locator('iframe').count()), 'salir de la vista de celular');
 
-  step('New design: glass, skeuomorphic theme, expandable menu');
+  step('Four themes and expandable menu');
   const look = async (theme, mode) => {
     await page.getByRole('button', { name: 'Configuración' }).click();
     await click('Apariencia');
-    await click(theme);
+    await themeOption(theme).click();
     await click(mode, { exact: true });
     await click('Resumen', { exact: true });
     await page.waitForTimeout(1200);
   };
   await page.setViewportSize({ width: 1280, height: 800 });
   await look('Cristal', 'Claro');
-  assert(await page.evaluate(() => document.documentElement.classList.contains('theme-glass') && !document.documentElement.classList.contains('dark')), 'tema cristal en modo claro');
-  await wn('glass');
+  assert(await page.evaluate(() => document.documentElement.classList.contains('theme-crystal') && !document.documentElement.classList.contains('dark')), 'tema Cristal en modo claro');
   await shot('24-glass-light');
   assert(!(await page.getByRole('button', { name: 'Gestionar cuentas' }).count()), 'menú compacto: solo íconos al empezar');
   await page.mouse.move(900, 450);
@@ -675,13 +733,21 @@ try {
   await look('Cristal', 'Oscuro');
   await wn('done');
   await shot('26-glass-dark');
-  await look('Relieve', 'Claro');
-  assert(await page.evaluate(() => document.documentElement.classList.contains('theme-skeuo')), 'tema extra de relieve (skeuomorphism)');
-  await wn('skeuo');
-  await shot('27-skeuo-light');
-  await look('Relieve', 'Oscuro');
-  await shot('28-skeuo-dark');
-  await look('Violeta', 'Claro');
+  await look('Esencial', 'Claro');
+  await shot('27-essential-light');
+  await look('Esencial', 'Oscuro');
+  await shot('28-essential-dark');
+  await look('Cristal suave', 'Oscuro');
+  await shot('28b-soft-glass-dark');
+  await look('Cristal suave', 'Claro');
+  await shot('28c-soft-glass-light');
+  await look('Mica', 'Claro');
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-mica') && !document.documentElement.classList.contains('dark'));
+  await shot('28d-mica-light');
+  await look('Mica', 'Oscuro');
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-mica') && document.documentElement.classList.contains('dark'));
+  await shot('28e-mica-dark');
+  await look('Cristal suave', 'Claro');
 
   step('What\'s New panel for people upgrading');
   await page.evaluate(() => localStorage.removeItem('monto:whats-new'));
@@ -699,10 +765,10 @@ try {
     await picture.waitFor();
     await picture.evaluate((img) => img.decode());
   }
-  await news.getByRole('tab', { name: 'Un diseño nuevo: Cristal' }).click();
+  await news.getByRole('tab', { name: 'Elige el tema de Monto' }).click();
   await page.waitForTimeout(600);
-  await news.getByRole('button', { name: /^Cristal/ }).click();
-  await page.waitForFunction(() => document.documentElement.classList.contains('theme-glass'));
+  await themeOption('Mica').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-mica'));
   assert(true, 'novedades: elegir el nuevo tema desde la diapositiva del diseño');
   await page.waitForTimeout(600);
   await shot('23-whats-new');
@@ -711,7 +777,7 @@ try {
   assert(!(await news.getByRole('button', { name: 'Siguiente' }).count()), 'novedades: las diapositivas avanzan hasta el final');
   await news.getByRole('button', { name: 'Usar Monto' }).click();
   await news.waitFor({ state: 'detached' });
-  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.0.2.2C'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
+  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.0.3A'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
   await page.evaluate(() => localStorage.setItem('monto:whats-new', '0.8-glass'));
   await page.reload();
   await page.getByPlaceholder('Contraseña').fill('clave-segura-123');
@@ -720,7 +786,7 @@ try {
   await page.getByRole('button', { name: /Carlos/ }).first().click();
   await news.waitFor();
   assert(await news.getByRole('tab', { name: 'Tus datos, cifrados siempre', exact: true }).count() === 1 &&
-    await news.getByRole('tab', { name: 'Un diseño nuevo: Cristal', exact: true }).count() === 0,
+    await news.getByRole('tab', { name: 'Un menú que se aparta', exact: true }).count() === 0,
   'novedades: quien viene de la RC 3 ve lo de la 1.0.1 sin repetir la RC 3');
   await news.getByRole('button', { name: 'Cerrar novedades' }).click();
   await news.waitFor({ state: 'detached' });
@@ -736,6 +802,22 @@ try {
   'novedades: quien viene de la 1.0.1 recibe las diapositivas posteriores');
   while (await news.getByRole('button', { name: 'Siguiente' }).count()) await news.getByRole('button', { name: 'Siguiente' }).click();
   await news.getByRole('button', { name: 'Usar Monto' }).click();
+  await news.waitFor({ state: 'detached' });
+  await page.evaluate(() => localStorage.setItem('monto:whats-new', '1.0.2.2C'));
+  await page.reload();
+  await page.getByPlaceholder('Contraseña').fill('clave-segura-123');
+  await click('Desbloquear');
+  await page.getByText('¿Quién está usando Monto?').waitFor({ timeout: 15000 });
+  await page.getByRole('button', { name: /Carlos/ }).first().click();
+  await news.waitFor();
+  assert((await news.getByRole('tab').count()) === 4 &&
+    (await news.getByRole('tab', { name: 'Elige el tema de Monto', exact: true }).count()) === 1,
+  'novedades: quien viene de 1.0.2.2C ve el rediseño sin repetir cotizador');
+  for (const title of ['Elige el tema de Monto', 'Tu saldo a primera vista', 'Gastos mensuales']) {
+    await news.getByRole('tab', { name: title, exact: true }).click();
+    await news.getByRole('img', { name: title, exact: true }).evaluate((img) => img.decode());
+  }
+  await news.getByRole('button', { name: 'Cerrar novedades' }).click();
   await news.waitFor({ state: 'detached' });
   await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -769,7 +851,7 @@ try {
 
   step('Phone size, light and dark: every screen');
   await page.setViewportSize({ width: 390, height: 844 });
-  const sections = ['Movimientos', 'Cuentas y tarjetas', 'Ingresos y salario', 'Plan mensual', 'Presupuestos', 'Objetivos', 'Préstamos y deudas', 'Calendario', 'Informes', 'Análisis', 'Configuración', 'Acerca de Monto', 'Resumen'];
+  const sections = ['Movimientos', 'Cuentas y tarjetas', 'Ingresos y salario', 'Gastos mensuales', 'Presupuestos', 'Objetivos', 'Préstamos y deudas', 'Calendario', 'Informes', 'Análisis', 'Configuración', 'Acerca de Monto', 'Resumen'];
   const more = page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Más', exact: true });
   const sheet = page.getByRole('dialog', { name: 'Más secciones' });
   const closeSheet = async () => { await page.mouse.click(195, 40); await sheet.waitFor({ state: 'detached' }); };

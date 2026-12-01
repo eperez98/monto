@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { freshEngine, wasmPath } from '../test/helpers';
 import { Engine, LockedError } from './engine';
 import { WrongPasswordError } from './crypto';
-import { categoryIdByName, createMember, getProfile, listActivity } from './repo/core';
+import { categoryIdByName, createMember, getPrefs, getProfile, listActivity, setPrefs, setSetting } from './repo/core';
 import { createAccount, createTransaction, deleteTransaction, getAccount, listTransactions, updateTransaction, addAttachment, listAttachments, createCategory, listCategories } from './repo/finance';
 import { contributeToGoal, createDebt, createGoal, createIncomeSource, createRecurring, familyBalances, getDebt, getGoal, incomeSummary, listBudgets, markPaymentReceived, payDebt, postRecurring, recurringOccurrences, upsertBudget, createSettlement, listRecurring, runAutoPost } from './repo/planning';
 import { alerts, balances, expensesByCategory, monthlySeries, totals, upcoming } from './repo/analytics';
@@ -10,6 +10,25 @@ import { PermissionError } from '../domain/permissions';
 import { addDays, today } from '../lib/dates';
 
 describe('database engine', () => {
+  it('maps retired themes while preserving light and dark preferences', async () => {
+    const { e, adapter } = await freshEngine();
+    expect(getPrefs(e)).toMatchObject({ palette: 'soft-glass', theme: 'light' });
+    for (const [previous, current] of [
+      ['glass', 'crystal'],
+      ['skeuo', 'essential'],
+      ['win11', 'mica'],
+      ['classic', 'soft-glass'],
+      ['violet', 'soft-glass'],
+    ]) {
+      setSetting(e, 'preferences', { palette: previous, theme: 'dark', density: 'compact' });
+      expect(getPrefs(e)).toMatchObject({ palette: current, theme: 'dark', density: 'compact' });
+    }
+    setPrefs(e, { palette: 'mica', theme: 'system' });
+    await e.flush();
+    const reopened = await Engine.open(adapter, { wasmUrl: wasmPath });
+    expect(getPrefs(reopened)).toMatchObject({ palette: 'mica', theme: 'system', density: 'compact' });
+  });
+
   it('migrates, seeds and persists across restarts', async () => {
     const { e, adapter, actor } = await freshEngine();
     const acc = createAccount(e, actor, { name: 'Banco General', type: 'savings', currency: 'PAB', initialBalance: 100000 });

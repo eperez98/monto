@@ -1,15 +1,19 @@
 /** Cards of the "Capas tranquilas" summary that the user can show, hide and reorder. */
-export const DASH_CARDS = ['balances', 'recap', 'quick', 'chart', 'pending', 'goals'] as const;
+export const DASH_CARDS = ['balances', 'quick', 'recent', 'pending', 'chart', 'recap', 'goals'] as const;
 export type DashCard = (typeof DASH_CARDS)[number];
 export interface DashCardPref { key: DashCard; on: boolean }
 
 const isCard = (k: string): k is DashCard => (DASH_CARDS as readonly string[]).includes(k);
 
-/** The saved order, without unknown or repeated cards, plus any card added in a newer version (shown, at the end). */
+/** Preserve the saved order and place new activity next to pending payments. */
 export function resolveCards(saved?: Array<{ key: string; on: boolean }>): DashCardPref[] {
   const out: DashCardPref[] = [];
   for (const c of saved ?? []) if (isCard(c.key) && !out.some((o) => o.key === c.key)) out.push({ key: c.key, on: !!c.on });
-  for (const key of DASH_CARDS) if (!out.some((o) => o.key === key)) out.push({ key, on: true });
+  for (const key of DASH_CARDS) {
+    if (out.some((o) => o.key === key)) continue;
+    const pendingIndex = key === 'recent' ? out.findIndex((o) => o.key === 'pending') : -1;
+    out.splice(pendingIndex < 0 ? out.length : pendingIndex, 0, { key, on: true });
+  }
   return out;
 }
 

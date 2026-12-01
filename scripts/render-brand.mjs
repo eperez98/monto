@@ -69,4 +69,34 @@ for (const [src, out, w, h] of jobs) {
   } else writeFileSync(resolve(root, out), png);
   console.log('✓', out);
 }
+
+const paletteCSS = readFileSync(resolve(root, 'src/index.css'), 'utf8')
+  .match(/(?:^|\n)[^{}\n]+\{\s*--logo-light:[^}]+\}/g).join('\n');
+const logo = readFileSync(resolve(root, 'assets/brand/app-icon.svg'), 'utf8')
+  .replace('#246251', 'var(--logo-light)').replace('#112E29', 'var(--logo-deep)')
+  .replace('#71BAA3', 'var(--logo-rim)').replace('#F0FFF8', 'var(--logo-mark)')
+  .replace('stop-opacity=".34"', 'stop-opacity="var(--logo-shine)"');
+const themes = [['crystal', 'Cristal · Glass'], ['essential', 'Esencial · Essential'], ['soft-glass', 'Cristal suave · Soft Glass'], ['mica', 'Mica']];
+const samples = [false, true].flatMap((dark) => themes.map(([key, label], i) => {
+  const id = `${dark ? 'dark' : 'light'}-${i}`;
+  const mark = logo
+    .replace(/id="(bg|shine|gold)"/g, (_, name) => `id="${id}-${name}"`)
+    .replace(/url\(#(bg|shine|gold)\)/g, (_, name) => `url(#${id}-${name})`);
+  return `<div class="sample theme-${key}${dark ? ' dark' : ''}">${mark}<b>monto</b><span>${label}</span></div>`;
+})).join('');
+await page.setViewportSize({ width: 1280, height: 590 });
+await page.setContent(`<style>${css}${paletteCSS}
+  *{box-sizing:border-box}
+  body{padding:26px;background:#f2f6f4;font-family:'Inter Tight Variable','Segoe UI',sans-serif;color:#142a26}
+  h1{margin:0 0 18px;font-size:30px;letter-spacing:-.04em}
+  main{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .sample{display:grid;justify-items:center;align-content:center;gap:8px;height:224px;border:1px solid #d1dfd9;border-radius:18px;background:#fefffe}
+  .sample.dark{background:#162423;border-color:#365650;color:#f2faf7}
+  .sample svg{width:100px;height:100px}
+  .sample b{font-size:33px;letter-spacing:-.06em;line-height:1}
+  .sample span{font-size:15px}
+</style><h1>Monto · Claro y oscuro / Light and dark</h1><main>${samples}</main>`);
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({ path: resolve(root, 'assets/brand/logo-themes.png') });
+console.log('✓ assets/brand/logo-themes.png');
 await browser.close();

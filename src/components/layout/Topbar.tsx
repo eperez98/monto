@@ -34,7 +34,7 @@ export function Topbar() {
   const showPeriod = route === 'dashboard' || route === 'transactions' || route === 'reports';
 
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 md:px-8 pt-4 md:pt-6 pb-3 md:pb-4">
+    <header className="topbar-surface flex flex-wrap items-center gap-x-4 gap-y-3 px-4 md:px-8 pt-4 md:pt-6 pb-3 md:pb-4">
       <div className="flex-1 min-w-0">
         <p className={route === 'dashboard' ? 'text-[11.5px] text-muted' : 'hidden'}>{formatMonth(monthKey(today()))}{profile.householdName && scope === 'family' ? ` · ${profile.householdName}` : ''}</p>
         {page && route !== 'dashboard' ? (

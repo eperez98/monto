@@ -4,102 +4,244 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Cristal suave is also the fallback before a profile opens. */
 :root {
-  --bg: #F4F3FA;
-  --surface: #FFFFFF;
-  --surface-2: #F8F7FD;
-  --surface-3: #EEECF7;
-  --border: #E4E1F0;
-  --ink: #17151F;
-  --ink-2: #4C4960;
-  --muted: #858199;
-  --brand: #6C5CE7;
-  --brand-2: #5A4AD6;
+  --bg: #EDF5F1;
+  --surface: #FCFEFD;
+  --surface-2: #F2F7F4;
+  --surface-3: #E5EFEB;
+  --border: #CFDED7;
+  --ink: #142A26;
+  --ink-2: #3D5851;
+  --muted: #526D65;
+  --brand: #17695C;
+  --brand-2: #115448;
   --brand-ink: #FFFFFF;
-  --brand-soft: #ECE9FF;
-  --lavender: #C9C2FF;
-  --emerald: #1FA971;
-  --emerald-soft: #DDF3E8;
-  --sage: #B3A9FF;
-  --sage-soft: #EFECFF;
-  --coral: #E5546B;
-  --coral-soft: #FCE4E8;
-  --amber: #D9920F;
-  --amber-soft: #FBEFD6;
-  --blue: #3F8EDB;
-  --blue-soft: #E2EEFA;
-  --shadow: 0 1px 2px rgb(23 21 31 / 0.04), 0 10px 28px -14px rgb(60 45 140 / 0.18);
-  --shadow-lg: 0 24px 60px -20px rgb(40 28 110 / 0.40);
+  --brand-soft: #D8EDE5;
+  --lavender: #85C9B8;
+  --emerald: #19734F;
+  --emerald-soft: #D8F1E4;
+  --sage: #70AE94;
+  --sage-soft: #E2F1EA;
+  --coral: #A23F3E;
+  --coral-soft: #F7E5E3;
+  --amber: #865311;
+  --amber-soft: #F8E9CA;
+  --blue: #225E83;
+  --blue-soft: #DFEEF5;
+  --shadow: 0 1px 2px rgb(20 48 40 / 0.05), 0 12px 28px -22px rgb(20 48 40 / 0.3);
+  --shadow-lg: 0 24px 56px -20px rgb(15 44 35 / 0.3);
+  --balance-fill: linear-gradient(115deg, #B9E5D7, #E3F4ED);
+  --hero-fill: linear-gradient(120deg, #19685C, #124C45 65%, #103A36);
+  --navigation-fill: rgb(227 243 236 / 0.88);
+  --topbar-fill: rgb(240 250 245 / 0.82);
+  --navigation-blur: blur(16px);
   color-scheme: light;
 }
 .dark {
-  --bg: #111017;
-  --surface: #1B1A23;
-  --surface-2: #211F2A;
-  --surface-3: #2A2834;
-  --border: #2E2C3A;
-  --ink: #F4F3F8;
-  --ink-2: #BAB6CB;
-  --muted: #817D93;
-  --brand: #8B7CFF;
-  --brand-2: #9D90FF;
-  --brand-ink: #FFFFFF;
-  --brand-soft: #2A2547;
-  --lavender: #C9C2FF;
-  --emerald: #3DD68C;
-  --emerald-soft: #15301F;
-  --sage: #6F63D9;
-  --sage-soft: #24203F;
-  --coral: #FF6F86;
-  --coral-soft: #3A1A22;
-  --amber: #FFC53D;
-  --amber-soft: #33270F;
-  --blue: #4FB3F0;
-  --blue-soft: #16283A;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -14px rgb(0 0 0 / 0.7);
-  --shadow-lg: 0 30px 70px -20px rgb(0 0 0 / 0.75);
+  --bg: #101B19;
+  --surface: #192724;
+  --surface-2: #1E302B;
+  --surface-3: #253A33;
+  --border: #354B44;
+  --ink: #F0FAF5;
+  --ink-2: #BDD5CB;
+  --muted: #A1BDB3;
+  --brand: #84D7C0;
+  --brand-2: #ACEDDB;
+  --brand-ink: #102A22;
+  --brand-soft: #264D41;
+  --lavender: #75BBAA;
+  --emerald: #82D8AE;
+  --emerald-soft: #234437;
+  --sage: #75AD97;
+  --sage-soft: #284038;
+  --coral: #FFA3A2;
+  --coral-soft: #482E2C;
+  --amber: #F4C56F;
+  --amber-soft: #493B22;
+  --blue: #92C8E5;
+  --blue-soft: #263E48;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -22px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 56px -20px rgb(0 0 0 / 0.6);
+  --balance-fill: linear-gradient(115deg, #184D42, #276A57);
+  --hero-fill: linear-gradient(120deg, #215F53, #17473E 65%, #12362F);
+  --navigation-fill: rgb(26 49 42 / 0.86);
+  --topbar-fill: rgb(20 37 32 / 0.84);
   color-scheme: dark;
 }
 
-/* Classic palette (midnight green, the look before 0.7) — chosen in Settings → Appearance */
-.theme-classic {
-  --bg: #F3F1EC; --surface: #FFFFFF; --surface-2: #F8F7F3; --surface-3: #EFEDE7; --border: #E7E4DD;
-  --ink: #121816; --ink-2: #4A5550; --muted: #89928D;
-  --brand: #12291F; --brand-2: #1F4B39; --brand-ink: #F5F3EE; --brand-soft: #E2EEE6; --lavender: #A8C2A3;
-  --emerald: #1FA971; --emerald-soft: #DDF3E8; --sage: #A8C2A3; --sage-soft: #E5EDE2;
-  --coral: #DE5E48; --coral-soft: #FBE6E1; --amber: #C98A1E; --amber-soft: #F8EDD5; --blue: #3C6E9E; --blue-soft: #E3ECF5;
-  --shadow: 0 1px 2px rgb(18 24 22 / 0.04), 0 8px 24px -12px rgb(18 24 22 / 0.12);
-  --shadow-lg: 0 24px 60px -20px rgb(18 24 22 / 0.35);
+/* Cristal gives navigation a clear edge and leaves content surfaces opaque. */
+.theme-crystal {
+  --bg: #E8F5F8;
+  --surface: #FAFDFE;
+  --surface-2: #F0F8FA;
+  --surface-3: #DCEEF2;
+  --border: #C5DCE3;
+  --ink: #122C36;
+  --ink-2: #385763;
+  --muted: #4E6D79;
+  --brand: #086A78;
+  --brand-2: #075563;
+  --brand-ink: #FFFFFF;
+  --brand-soft: #D3EEF3;
+  --lavender: #83C9D5;
+  --blue: #235F83;
+  --blue-soft: #E1F0F7;
+  --balance-fill: #DAF0F3;
+  --hero-fill: linear-gradient(115deg, #086876, #174C61 65%, #15384D);
+  --navigation-fill: linear-gradient(140deg, rgb(255 255 255 / 0.77), rgb(170 226 238 / 0.5));
+  --topbar-fill: rgb(245 253 255 / 0.64);
+  --navigation-blur: blur(22px) saturate(140%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.8);
 }
-.dark.theme-classic {
-  --bg: #0A100D; --surface: #111915; --surface-2: #151F1A; --surface-3: #1B2620; --border: #223029;
-  --ink: #EDF2EF; --ink-2: #B2BDB7; --muted: #76827C;
-  --brand: #34C98D; --brand-2: #4FD9A0; --brand-ink: #06140D; --brand-soft: #123526; --lavender: #6F9270;
-  --emerald: #34C98D; --emerald-soft: #123526; --sage: #6F9270; --sage-soft: #1A2A20;
-  --coral: #F07A64; --coral-soft: #3A1D17; --amber: #E5A93D; --amber-soft: #33270F; --blue: #6EA0D2; --blue-soft: #17273A;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
-  --shadow-lg: 0 30px 70px -20px rgb(0 0 0 / 0.7);
+.dark.theme-crystal {
+  --bg: #0D1B23;
+  --surface: #162833;
+  --surface-2: #1B303B;
+  --surface-3: #243B47;
+  --border: #36515D;
+  --ink: #F0FAFE;
+  --ink-2: #BED7E3;
+  --muted: #A2BFCE;
+  --brand: #8EE2EB;
+  --brand-2: #B9F4F8;
+  --brand-ink: #102931;
+  --brand-soft: #254F5A;
+  --lavender: #86C6D2;
+  --blue: #9ED5F0;
+  --blue-soft: #253E4B;
+  --balance-fill: #204652;
+  --hero-fill: linear-gradient(115deg, #175C69, #1A4256 65%, #173346);
+  --navigation-fill: linear-gradient(140deg, rgb(49 104 119 / 0.74), rgb(14 37 48 / 0.74));
+  --topbar-fill: rgb(16 39 52 / 0.74);
+  --glass-edge: inset 0 1px 0 rgb(195 248 255 / 0.26);
 }
 
-/* Windows 11 palette: Mica/acrylic surfaces, system accent blue, Segoe UI Variable, 8px corners */
-.theme-win11 {
-  --bg: #F3F3F3; --surface: rgb(255 255 255 / 0.72); --surface-2: rgb(249 249 249 / 0.85); --surface-3: rgb(0 0 0 / 0.055); --border: rgb(0 0 0 / 0.08);
-  --ink: #1A1A1A; --ink-2: #5D5D5D; --muted: #8A8A8A;
-  --brand: #005FB8; --brand-2: #1975C5; --brand-ink: #FFFFFF; --brand-soft: #E5EFF9; --lavender: #99C9F2;
-  --emerald: #0F7B0F; --emerald-soft: #DFF6DD; --sage: #8FC1EA; --sage-soft: #E5EFF9;
-  --coral: #C42B1C; --coral-soft: #FDE7E9; --amber: #9D5D00; --amber-soft: #FFF4CE; --blue: #005FB8; --blue-soft: #E5EFF9;
-  --shadow: 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 16px -6px rgb(0 0 0 / 0.10);
-  --shadow-lg: 0 32px 64px -12px rgb(0 0 0 / 0.28);
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+/* Esencial uses matte surfaces and finer, quieter outlines. */
+.theme-essential {
+  --bg: #F4F1EB;
+  --surface: #FFFDFA;
+  --surface-2: #F8F5F0;
+  --surface-3: #EDE9E1;
+  --border: #DAD4CA;
+  --ink: #262725;
+  --ink-2: #4E5250;
+  --muted: #626761;
+  --brand: #225F68;
+  --brand-2: #194B52;
+  --brand-ink: #FFFFFF;
+  --brand-soft: #DEEAE9;
+  --lavender: #94B8B9;
+  --blue: #285F7D;
+  --blue-soft: #E5EDF2;
+  --shadow: 0 1px 2px rgb(26 28 29 / 0.06);
+  --shadow-lg: 0 16px 40px -20px rgb(26 28 29 / 0.35);
+  --balance-fill: #EDE9E1;
+  --hero-fill: #245961;
+  --navigation-fill: #F4F1EB;
+  --topbar-fill: #F4F1EB;
+  --navigation-blur: none;
 }
-.dark.theme-win11 {
-  --bg: #202020; --surface: rgb(44 44 44 / 0.72); --surface-2: rgb(52 52 52 / 0.85); --surface-3: rgb(255 255 255 / 0.065); --border: rgb(255 255 255 / 0.08);
-  --ink: #FFFFFF; --ink-2: #C5C5C5; --muted: #9A9A9A;
-  --brand: #60CDFF; --brand-2: #4CC2FF; --brand-ink: #000000; --brand-soft: #1E3443; --lavender: #99EBFF;
-  --emerald: #6CCB5F; --emerald-soft: #1E3A1E; --sage: #3A96DD; --sage-soft: #1E3443;
-  --coral: #FF99A4; --coral-soft: #442726; --amber: #FCE100; --amber-soft: #433519; --blue: #60CDFF; --blue-soft: #1E3443;
-  --shadow: 0 2px 4px rgb(0 0 0 / 0.25), 0 8px 16px -6px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 32px 64px -12px rgb(0 0 0 / 0.6);
+.dark.theme-essential {
+  --bg: #202425;
+  --surface: #292E2F;
+  --surface-2: #2D3233;
+  --surface-3: #363C3D;
+  --border: #484F50;
+  --ink: #F3F5F4;
+  --ink-2: #CAD2D0;
+  --muted: #ADB8B5;
+  --brand: #8ACDCD;
+  --brand-2: #B3E6E6;
+  --brand-ink: #12292B;
+  --brand-soft: #31494A;
+  --lavender: #88B8BC;
+  --blue: #9DCEE7;
+  --blue-soft: #2F434A;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 16px 40px -20px rgb(0 0 0 / 0.7);
+  --balance-fill: #343A3B;
+  --hero-fill: #27484B;
+  --navigation-fill: #202425;
+  --topbar-fill: #202425;
+}
+
+/* Mica uses a cool, opaque frame with solid data surfaces. */
+.theme-mica {
+  --bg: #E7EDF4;
+  --surface: #FCFDFE;
+  --surface-2: #F2F6FA;
+  --surface-3: #E5ECF4;
+  --border: #CAD6E2;
+  --ink: #172332;
+  --ink-2: #3D5064;
+  --muted: #53697E;
+  --brand: #165C9C;
+  --brand-2: #104B82;
+  --brand-ink: #FFFFFF;
+  --brand-soft: #DCEAF9;
+  --lavender: #9CBFE1;
+  --blue: #185A91;
+  --blue-soft: #E1EDF9;
+  --shadow: 0 1px 2px rgb(29 43 58 / 0.08);
+  --shadow-lg: 0 18px 40px -20px rgb(29 43 58 / 0.35);
+  --balance-fill: #E8F1FB;
+  --hero-fill: linear-gradient(115deg, #174D80, #1A6099);
+  --navigation-fill: #DDE7F2;
+  --topbar-fill: #E7EDF4;
+  --navigation-blur: none;
+  --mica-flyout: rgb(248 252 255 / 0.88);
+}
+.dark.theme-mica {
+  --bg: #20262D;
+  --surface: #282F37;
+  --surface-2: #2E3843;
+  --surface-3: #35424F;
+  --border: #4B5A68;
+  --ink: #F1F6FC;
+  --ink-2: #CBD9E6;
+  --muted: #AEC1D2;
+  --brand: #79BDF3;
+  --brand-2: #ADD8F9;
+  --brand-ink: #12283A;
+  --brand-soft: #304B61;
+  --lavender: #86B3D6;
+  --blue: #9BCFF8;
+  --blue-soft: #314A62;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.22);
+  --shadow-lg: 0 18px 40px -20px rgb(0 0 0 / 0.65);
+  --balance-fill: #2D4256;
+  --hero-fill: linear-gradient(115deg, #254A6A, #2A5478);
+  --navigation-fill: #242E38;
+  --topbar-fill: #20262D;
+  --mica-flyout: rgb(37 48 60 / 0.9);
+}
+
+/* The mark keeps its silhouette across themes and changes its material and color. */
+:root {
+  --logo-light: #E3F6EF; --logo-deep: #8BC9B7; --logo-rim: #528C81; --logo-mark: #0E443C; --logo-shine: .72;
+}
+.dark {
+  --logo-light: #246251; --logo-deep: #112E29; --logo-rim: #71BAA3; --logo-mark: #F0FFF8; --logo-shine: .34;
+}
+.theme-crystal {
+  --logo-light: #E9FAFF; --logo-deep: #98D6E5; --logo-rim: #5D97AA; --logo-mark: #123E51; --logo-shine: .85;
+}
+.dark.theme-crystal {
+  --logo-light: #275F75; --logo-deep: #112D3D; --logo-rim: #79BED0; --logo-mark: #F0FAFF; --logo-shine: .5;
+}
+.theme-essential {
+  --logo-light: #FBF7EF; --logo-deep: #E3E2D8; --logo-rim: #8D9C98; --logo-mark: #264D50; --logo-shine: .18;
+}
+.dark.theme-essential {
+  --logo-light: #394446; --logo-deep: #2A3335; --logo-rim: #768D8D; --logo-mark: #EDF5F4; --logo-shine: .12;
+}
+.theme-mica {
+  --logo-light: #EEF5FE; --logo-deep: #BCD1E8; --logo-rim: #7895B1; --logo-mark: #1D4874; --logo-shine: .65;
+}
+.dark.theme-mica {
+  --logo-light: #456484; --logo-deep: #263A52; --logo-rim: #91B9D7; --logo-mark: #EFF7FF; --logo-shine: .34;
 }
 
 @theme inline {
@@ -152,53 +294,138 @@ input, textarea, select, [contenteditable] { user-select: text; }
 
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 10px; }
 
-/* Hero card: violet gradient, like a premium debit card */
-.hero-surface {
-  background:
-    radial-gradient(90% 120% at 100% 100%, rgb(14 8 40 / 0.85) 0%, transparent 60%),
-    radial-gradient(70% 90% at 85% 10%, rgb(201 194 255 / 0.55) 0%, transparent 55%),
-    linear-gradient(135deg, #7B5CFF 0%, #5B3FE0 45%, #2E1D86 100%);
+.hero-surface { background: var(--hero-fill); }
+.balance-surface { background: var(--balance-fill); }
+
+/* Give the navigation a distinct layer, with solid surfaces for forms and data. */
+.navigation-surface {
+  background: var(--navigation-fill);
+  backdrop-filter: var(--navigation-blur);
 }
-.dark .hero-surface {
+.topbar-surface {
+  background: var(--topbar-fill);
+  backdrop-filter: var(--navigation-blur);
+}
+.theme-crystal :is(.navigation-surface, .topbar-surface, [data-tour='new-tx'], .theme-month-control) {
+  box-shadow: var(--glass-edge);
+}
+.theme-crystal .theme-month-control {
+  background: var(--topbar-fill);
+}
+.theme-crystal body {
   background:
-    radial-gradient(90% 120% at 100% 100%, rgb(10 6 30 / 0.9) 0%, transparent 60%),
-    radial-gradient(70% 90% at 85% 10%, rgb(180 168 255 / 0.45) 0%, transparent 55%),
-    linear-gradient(135deg, #6E50F5 0%, #4C32C9 45%, #231670 100%);
+    radial-gradient(ellipse at 10% 5%, rgb(112 200 218 / 0.4), transparent 48%),
+    radial-gradient(ellipse at 95% 40%, rgb(156 213 240 / 0.2), transparent 45%),
+    var(--bg);
+}
+.dark.theme-crystal body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(37 110 127 / 0.4), transparent 50%),
+    radial-gradient(ellipse at 95% 40%, rgb(47 104 134 / 0.2), transparent 43%),
+    var(--bg);
+}
+.theme-soft-glass body {
+  background: radial-gradient(ellipse at 12% 0%, var(--brand-soft), transparent 40%), var(--bg);
+}
+.theme-essential .card { border-radius: 16px; }
+.theme-essential :is(.btn, .nav-pill, .field) { border-radius: 10px; }
+.theme-essential .navigation-surface { box-shadow: none; }
+.theme-mica body { font-family: 'Segoe UI Variable Text', 'Segoe UI', var(--font-sans); }
+.theme-mica .card { border-radius: 12px; }
+.theme-mica :is(.btn, .nav-pill, .field, .theme-month-control) { border-radius: 8px; }
+.theme-mica .nav-peek,
+.theme-mica .theme-month-control {
+  background: var(--mica-flyout);
+  backdrop-filter: blur(16px) saturate(115%);
 }
 
-.theme-classic .hero-surface {
-  background:
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--emerald) 28%, transparent) 0%, transparent 45%),
-    radial-gradient(80% 90% at 0% 100%, rgb(255 255 255 / 0.06) 0%, transparent 60%),
-    linear-gradient(145deg, #1D4636 0%, #0F241B 55%, #0B1A14 100%);
+.theme-preview {
+  background: var(--preview-frame);
+  border: 1px solid var(--preview-outline);
 }
-.dark.theme-classic .hero-surface {
-  background:
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--emerald) 22%, transparent) 0%, transparent 45%),
-    linear-gradient(145deg, #183A2D 0%, #0D1F17 60%, #09150F 100%);
+.theme-preview::before, .theme-preview::after {
+  content: '';
+  position: absolute;
+  border-radius: 4px;
+}
+.theme-preview::before {
+  inset: 5px auto 5px 5px;
+  width: 10px;
+  background: var(--preview-nav);
+}
+.theme-preview::after {
+  inset: 5px 5px auto 20px;
+  height: 13px;
+  background: var(--preview-balance);
+  box-shadow: 0 18px 0 var(--preview-panel);
+}
+[data-preview='crystal'] {
+  --preview-frame: #DAEEF3;
+  --preview-outline: #B9D8E1;
+  --preview-nav: linear-gradient(155deg, #FFFFFF, #8BD0DF);
+  --preview-balance: #B6E0E8;
+  --preview-panel: #F5FCFD;
+}
+.dark [data-preview='crystal'] {
+  --preview-frame: #0D2530;
+  --preview-outline: #386073;
+  --preview-nav: linear-gradient(155deg, #81C6D0, #215363);
+  --preview-balance: #2B6471;
+  --preview-panel: #294653;
+}
+[data-preview='essential'] {
+  --preview-frame: #F4F1EB;
+  --preview-outline: #D9D3C8;
+  --preview-nav: #457B82;
+  --preview-balance: #E3DFD6;
+  --preview-panel: #FFFFFF;
+}
+.dark [data-preview='essential'] {
+  --preview-frame: #202425;
+  --preview-outline: #4A5354;
+  --preview-nav: #508C90;
+  --preview-balance: #404748;
+  --preview-panel: #343A3B;
+}
+[data-preview='soft-glass'] {
+  --preview-frame: #DBEEE6;
+  --preview-outline: #B4D5C7;
+  --preview-nav: #A4CDBD;
+  --preview-balance: linear-gradient(105deg, #84C9B6, #D7EFE5);
+  --preview-panel: #FBFEFC;
+}
+.dark [data-preview='soft-glass'] {
+  --preview-frame: #162E28;
+  --preview-outline: #426555;
+  --preview-nav: #407363;
+  --preview-balance: linear-gradient(105deg, #24604E, #5AA88C);
+  --preview-panel: #2A443A;
+}
+[data-preview='mica'] {
+  --preview-frame: #E7EDF4;
+  --preview-outline: #BACADB;
+  --preview-nav: #A9C7E5;
+  --preview-balance: #CBDFF3;
+  --preview-panel: #FCFDFE;
+}
+.dark [data-preview='mica'] {
+  --preview-frame: #20262D;
+  --preview-outline: #516274;
+  --preview-nav: #5081AD;
+  --preview-balance: #355473;
+  --preview-panel: #3B4856;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .navigation-surface, .topbar-surface,
+  .theme-mica .nav-peek, .theme-mica .theme-month-control {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
 }
 
 /* Inside the phone preview frame: leave room for the simulated home indicator. */
 .phone-preview { --safe-bottom: 22px; }
-
-.theme-win11 body {
-  background:
-    radial-gradient(60% 70% at 85% 10%, rgb(153 201 242 / 0.55) 0%, transparent 60%),
-    radial-gradient(55% 60% at 10% 95%, rgb(199 184 255 / 0.40) 0%, transparent 60%),
-    var(--bg);
-}
-.dark.theme-win11 body {
-  background:
-    radial-gradient(60% 70% at 85% 10%, rgb(0 95 184 / 0.35) 0%, transparent 60%),
-    radial-gradient(55% 60% at 10% 95%, rgb(90 60 170 / 0.28) 0%, transparent 60%),
-    var(--bg);
-}
-.theme-win11 .acrylic { backdrop-filter: blur(30px) saturate(150%); }
-.theme-win11 .card { border-radius: 8px; }
-.theme-win11 .btn, .theme-win11 .nav-pill { border-radius: 4px; }
-.theme-win11 .field { border-radius: 4px; }
-.theme-win11 .hero-surface { background: radial-gradient(80% 120% at 90% 0%, rgb(255 255 255 / 0.22) 0%, transparent 55%), linear-gradient(135deg, #0067C0 0%, #004A99 55%, #003070 100%); }
-.dark.theme-win11 .hero-surface { background: radial-gradient(80% 120% at 90% 0%, rgb(96 205 255 / 0.25) 0%, transparent 55%), linear-gradient(135deg, #0F5A9C 0%, #0B3E70 55%, #082848 100%); }
 
 /* Guided tour spotlight */
 .tour-hole { box-shadow: 0 0 0 9999px rgb(12 10 24 / 0.62); border-radius: 18px; transition: all .35s cubic-bezier(.22,1,.36,1); }
@@ -226,110 +453,3 @@ input[type='date']::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: p
 /* A field the receipt photo did not fill in: amber, so the user knows to type it. */
 .field-warn :is(input, select) { border-color: var(--color-amber); background-color: color-mix(in srgb, var(--color-amber) 8%, transparent); }
 .field-warn > span:last-child { color: var(--color-amber); }
-
-/* Windows 11 Mica (desktop app): the page lets the system material through, tinted with the theme so text stays readable. */
-html.mica, html.mica body { background: color-mix(in srgb, var(--bg) 62%, transparent) !important; }
-
-/* ===================================================================== Glass (base design since 0.8 RC 3)
-   Frosted panels over a soft colour mesh: translucent surfaces, blur, and a thin light edge. */
-.theme-glass {
-  --bg: #EEF0FA; --surface: rgb(255 255 255 / 0.58); --surface-2: rgb(255 255 255 / 0.44); --surface-3: rgb(40 34 110 / 0.07); --border: rgb(255 255 255 / 0.7);
-  --ink: #16142A; --ink-2: #48455F; --muted: #7D7996;
-  --brand: #6C5CE7; --brand-2: #5A4AD6; --brand-ink: #FFFFFF; --brand-soft: rgb(108 92 231 / 0.14); --lavender: #C9C2FF;
-  --emerald-soft: rgb(31 169 113 / 0.14); --coral-soft: rgb(229 84 107 / 0.13); --amber-soft: rgb(217 146 15 / 0.15); --blue-soft: rgb(63 142 219 / 0.14); --sage-soft: rgb(108 92 231 / 0.10);
-  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 10px 30px -14px rgb(60 45 140 / 0.28);
-  --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 30px 70px -24px rgb(40 28 110 / 0.45);
-}
-.dark.theme-glass {
-  --bg: #0C0B18; --surface: rgb(34 31 58 / 0.55); --surface-2: rgb(44 40 74 / 0.5); --surface-3: rgb(255 255 255 / 0.07); --border: rgb(255 255 255 / 0.11);
-  --ink: #F3F2FA; --ink-2: #BDB9D2; --muted: #8783A0;
-  --brand: #8B7CFF; --brand-2: #9D90FF; --brand-soft: rgb(139 124 255 / 0.18);
-  --emerald-soft: rgb(61 214 140 / 0.14); --coral-soft: rgb(255 111 134 / 0.14); --amber-soft: rgb(255 197 61 / 0.13); --blue-soft: rgb(79 179 240 / 0.14); --sage-soft: rgb(139 124 255 / 0.12);
-  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 14px 34px -14px rgb(0 0 0 / 0.7);
-  --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 34px 80px -24px rgb(0 0 0 / 0.8);
-}
-.theme-glass body {
-  background:
-    radial-gradient(42% 52% at 12% 18%, rgb(139 124 255 / 0.42) 0%, transparent 70%),
-    radial-gradient(38% 48% at 88% 12%, rgb(94 200 242 / 0.38) 0%, transparent 70%),
-    radial-gradient(46% 55% at 78% 92%, rgb(244 166 215 / 0.38) 0%, transparent 70%),
-    radial-gradient(40% 45% at 18% 88%, rgb(120 220 190 / 0.28) 0%, transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
-}
-.dark.theme-glass body {
-  background:
-    radial-gradient(42% 52% at 12% 18%, rgb(108 80 255 / 0.32) 0%, transparent 70%),
-    radial-gradient(38% 48% at 88% 12%, rgb(30 140 210 / 0.26) 0%, transparent 70%),
-    radial-gradient(46% 55% at 78% 92%, rgb(190 60 150 / 0.24) 0%, transparent 70%),
-    radial-gradient(40% 45% at 18% 88%, rgb(20 150 120 / 0.18) 0%, transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
-}
-.theme-glass :is(.card, .acrylic, .glass) { backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); }
-.theme-glass .field { background: rgb(255 255 255 / 0.5); backdrop-filter: blur(10px); }
-.dark.theme-glass .field { background: rgb(255 255 255 / 0.06); }
-.theme-glass .hero-surface {
-  background:
-    radial-gradient(70% 90% at 85% 10%, rgb(255 255 255 / 0.35) 0%, transparent 55%),
-    linear-gradient(135deg, rgb(123 92 255 / 0.92) 0%, rgb(91 63 224 / 0.9) 50%, rgb(60 40 170 / 0.92) 100%);
-  border: 1px solid rgb(255 255 255 / 0.35);
-}
-
-/* ===================================================================== Skeuomorphic (extra theme)
-   Real materials: warm paper, leather and brass; raised buttons, recessed fields, stitched hero. */
-.theme-skeuo {
-  --bg: #E7E0D2; --surface: #FBF7EF; --surface-2: #F4EEE2; --surface-3: #E6DDCC; --border: #CDBFA6;
-  --ink: #2B2218; --ink-2: #5A4B3A; --muted: #8C7B66;
-  --brand: #8A5A2B; --brand-2: #774B21; --brand-ink: #FFF8EC; --brand-soft: #F1E2CC; --lavender: #D8B98F;
-  --emerald: #3E7D3A; --emerald-soft: #E1ECD6; --sage: #B9A27E; --sage-soft: #EFE6D6;
-  --coral: #B4432F; --coral-soft: #F6DED6; --amber: #B07A12; --amber-soft: #F6E8C6; --blue: #3B6A8F; --blue-soft: #DCE6EE;
-  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(120 95 60 / 0.25), 0 6px 14px -6px rgb(70 50 25 / 0.35);
-  --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 50px -18px rgb(60 40 20 / 0.55);
-  --font-serif: 'Instrument Serif', Georgia, serif;
-}
-.dark.theme-skeuo {
-  --bg: #1E1A16; --surface: #2E2822; --surface-2: #282320; --surface-3: #3A332B; --border: #4A4035;
-  --ink: #F2E9DA; --ink-2: #CDBFA9; --muted: #9A8B76;
-  --brand: #D49A5A; --brand-2: #E0AA6C; --brand-ink: #24180C; --brand-soft: #4A3622; --lavender: #A07A4E;
-  --emerald: #7FB86F; --emerald-soft: #24331F; --coral: #E3836C; --coral-soft: #3E241C; --amber: #E2B04A; --amber-soft: #3B2E14; --blue: #7FA9CC; --blue-soft: #1F2C38; --sage-soft: #332B22;
-  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 0 rgb(0 0 0 / 0.5), 0 8px 18px -8px rgb(0 0 0 / 0.7);
-  --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 28px 60px -18px rgb(0 0 0 / 0.8);
-}
-.theme-skeuo body {
-  /* fine paper grain made of two crossed hairline patterns */
-  background:
-    repeating-linear-gradient(0deg, rgb(120 95 60 / 0.035) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(120 95 60 / 0.03) 0 1px, transparent 1px 4px),
-    radial-gradient(120% 90% at 50% 0%, #EFE9DD 0%, var(--bg) 70%);
-}
-.dark.theme-skeuo body {
-  background:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px),
-    radial-gradient(120% 90% at 50% 0%, #2A241E 0%, var(--bg) 70%);
-}
-.theme-skeuo .card { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 40%); }
-.dark.theme-skeuo .card { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 40%); }
-.theme-skeuo .btn.bg-brand {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--brand) 78%, white) 0%, var(--brand) 55%, var(--brand-2) 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 2px 4px rgb(60 40 20 / 0.35);
-  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.25);
-}
-.theme-skeuo .btn.bg-surface { background-image: linear-gradient(180deg, #FFFDF8, #EFE7D8); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(70 50 25 / 0.3); }
-.dark.theme-skeuo .btn.bg-surface { background-image: linear-gradient(180deg, #3A332B, #2B251F); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.6); }
-.theme-skeuo .btn:active { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3); }
-.theme-skeuo .field { box-shadow: inset 0 2px 4px rgb(70 50 25 / 0.18), 0 1px 0 rgb(255 255 255 / 0.8); background: #FFFCF6; }
-.dark.theme-skeuo .field { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.05); background: #221D18; }
-.theme-skeuo .nav-pill.bg-brand, .theme-skeuo .nav-pill .bg-brand { box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.5); }
-.theme-skeuo .hero-surface {
-  background:
-    radial-gradient(90% 120% at 15% 0%, rgb(255 255 255 / 0.18) 0%, transparent 55%),
-    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.04) 0 2px, transparent 2px 5px),
-    linear-gradient(160deg, #8F5E30 0%, #6E4321 55%, #4E2E15 100%);
-  box-shadow: inset 0 0 0 6px rgb(0 0 0 / 0.0), inset 0 0 0 7px rgb(255 235 200 / 0.35), inset 0 2px 0 rgb(255 255 255 / 0.2), 0 14px 30px -12px rgb(60 35 15 / 0.6);
-  outline: 1.5px dashed rgb(255 230 190 / 0.45); outline-offset: -11px;
-}
-.theme-skeuo .acrylic { background-image: linear-gradient(90deg, rgb(0 0 0 / 0.03), transparent 30%); }
-/* Dialogs stay readable over busy pages: frosted, but almost opaque. */
-.theme-glass [role='dialog'].card { background-color: rgb(250 250 255 / 0.86); }
-.dark.theme-glass [role='dialog'].card { background-color: rgb(26 24 44 / 0.88); }

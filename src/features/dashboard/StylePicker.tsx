@@ -5,7 +5,7 @@ import type { DashboardStyle } from './Dashboard';
 const STYLES: Array<[DashboardStyle, string, string, string]> = [
   ['today', 'calendar', tr('Hoy'), tr('Una sola respuesta: cuánto puedes gastar hoy. El detalle, si lo pides.')],
   ['stories', 'sparkle', tr('Historias'), tr('Frases cortas sobre lo importante, cada una con su acción.')],
-  ['calm', 'dashboard', tr('Capas tranquilas'), tr('Tres números, un gráfico y tus pendientes.')],
+  ['calm', 'dashboard', tr('Capas tranquilas'), tr('Saldo, movimientos recientes y próximos pagos de un vistazo.')],
 ];
 
 /** How the summary page looks; chosen in the initial setup and in Settings → Appearance. */
