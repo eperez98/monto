@@ -1,6 +1,8 @@
-# Monto 1.0.3A - QL Update
+# Monto 1.0.3A — QL Update
 
 ## English
+
+- **Quote Builder.** Select the client's country and add multiple contact email addresses. The quote and receipt PDFs include these details.
 
 - **Overview.** Available balance leads a compact strip of figures. Recent transactions and upcoming payments sit just below it.
 - **Monthly expenses.** Switch between Upcoming payments and Calendar. Both views share the selected month's bills and payment status.
@@ -12,6 +14,8 @@
 ![The Monthly expenses calendar](https://raw.githubusercontent.com/eperez98/monto/v1.0.8/assets/screenshots/en/plan-calendar.png)
 
 ## Español
+
+- **El Cotizador.** Selecciona el país del cliente y agrega varios correos de contacto. Ambos datos se incluyen en la cotización y el recibo PDF.
 
 - **Resumen.** El saldo disponible encabeza una franja compacta de cifras. Debajo quedan la actividad reciente y los próximos pagos.
 - **Gastos mensuales.** Alterna entre Próximos pagos y Calendario. Las dos vistas comparten los gastos y estados de pago del mes seleccionado.

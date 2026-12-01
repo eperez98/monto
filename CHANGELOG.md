@@ -12,6 +12,10 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [1.0.3A] - 2026-12-01 · QL Update
 
+### Republicación
+
+- **El Cotizador.** Permite indicar el país del cliente y guardar varios correos de contacto. El país y los correos aparecen en el detalle, en la cotización PDF y en el recibo PDF.
+
 - **Apariencia.** Cuatro temas, Cristal, Esencial, Cristal suave y Mica. Cada uno admite Claro, Oscuro y Sistema. Mica usa superficies gris azulado, acentos azules y esquinas discretas inspiradas en Windows 11.
 - El logo adopta la paleta del tema y el modo activo. Se actualizaron el icono de Windows, el instalador y las capturas de las guías.
 - **Resumen.** El saldo disponible destaca junto a los ingresos, los gastos y el balance del período. Debajo se muestran la actividad reciente y los próximos pagos.

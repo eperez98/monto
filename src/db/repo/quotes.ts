@@ -5,8 +5,11 @@ import { assertCan } from '../../domain/permissions';
 import { getProfile, getSetting, setSetting } from './core';
 import { addDays, today } from '../../lib/dates';
 import { tr } from '../../lib/i18n';
+import { QUOTE_COUNTRIES } from '../../domain/quoteCountries';
 
 const text = z.string().trim().min(1).max(180);
+export const quoteEmail = z.string().trim().email().max(180);
+export const QUOTE_EMAIL_LIMIT = 20;
 export const BAC_INTERNATIONAL = { bank: 'BAC International Bank', swift: 'BCINPAPAXXX' } as const;
 export const QUOTE_NOTE_LIMIT = 1000;
 const line = z
@@ -23,11 +26,13 @@ const line = z
 const draft = z.object({
   company: text,
   companyId: z.string().trim().max(80).optional(),
+  clientCountry: z.enum(QUOTE_COUNTRIES).nullable().optional(),
   phone: z
     .string()
     .trim()
     .regex(/^[+\d][\d ()-]{5,29}$/),
-  email: z.string().trim().email().max(180),
+  email: quoteEmail.optional(),
+  emails: z.array(quoteEmail).min(1).max(QUOTE_EMAIL_LIMIT).optional(),
   terms: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('start') }),
     z.object({ kind: z.literal('finish') }),
@@ -42,7 +47,7 @@ const draft = z.object({
   internationalTransfer: z.object({ address: z.string().trim().min(1).max(300) }).nullish(),
   extraNote: z.string().trim().min(1).max(QUOTE_NOTE_LIMIT).nullish(),
   lines: z.array(line).min(1).max(50),
-});
+}).refine((q) => q.emails !== undefined || q.email !== undefined, { path: ['emails'] });
 export type QuoteDraft = z.infer<typeof draft>;
 type Outcome =
   | { status: 'open' }
@@ -70,6 +75,8 @@ export function installments(amount: number, terms: QuoteDraft['terms']) {
   return { initial, final: amount - initial };
 }
 export const expires = (q: Quote) => q.validUntil ?? addDays(q.date, 15);
+export const quoteEmails = (q: Pick<Quote, 'email' | 'emails'>) =>
+  q.emails ?? (q.email ? [q.email] : []);
 function key(e: Engine, actor: Actor) {
   if ((getProfile(e).country ?? 'PA') !== 'PA') throw new Error(tr('Disponible solo en Panamá'));
   return 'quotes:' + actor.id;
@@ -92,15 +99,24 @@ function openQuote(items: Quote[], id: string) {
 export function saveQuote(e: Engine, a: Actor, input: QuoteDraft, id?: string) {
   assertCan(a.role, 'income.manage');
   const data = draft.parse(input);
+  const seen = new Set<string>();
+  const emails = quoteEmails(data).filter((email) => {
+    const key = email.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  // Keep the first address readable by builds that stored only one email.
+  const contact = { email: emails[0], emails, clientCountry: data.clientCountry ?? null };
   if (data.internationalTransfer) data.bank = BAC_INTERNATIONAL.bank;
   const items = quotes(e, a);
   const date = today();
   if (id) {
     const q = openQuote(items, id);
     if (expires(q) < date) q.date = date;
-    Object.assign(q, data, { validUntil: addDays(q.date, 15) });
+    Object.assign(q, data, contact, { validUntil: addDays(q.date, 15) });
   } else
-    items.unshift({ ...data, id: uid(), date, validUntil: addDays(date, 15), outcome: { status: 'open' } });
+    items.unshift({ ...data, ...contact, id: uid(), date, validUntil: addDays(date, 15), outcome: { status: 'open' } });
   persist(e, a, items);
 }
 export function closeQuote(e: Engine, a: Actor, id: string, reason?: string) {

@@ -60,7 +60,7 @@ Reports cover income, expenses, cash flow and trends by category or period. You 
 
 ## Quotes and receipts
 
-**Quote Builder** is available for Panama profiles. Add the client’s contact details and price work by unit, hour or day. For hourly work, enter the service, hours and rate. Monto calculates the total. You can include instructions for a BAC international transfer and an additional note in the PDF.
+**Quote Builder** is available for Panama profiles. Select the client’s country, add one or more contact email addresses, and price work by unit, hour or day. For hourly work, enter the service, hours and rate. Monto calculates the total. You can include instructions for a BAC international transfer and an additional note in the PDF.
 
 A pending quote displays its approval status and 15-day validity. Export a PDF with signature spaces, attach the client’s approval and generate a receipt once payment is confirmed.
 

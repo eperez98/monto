@@ -8,6 +8,7 @@ import {
   closeQuote,
   expires,
   installments,
+  quoteEmails,
   quoteTotal,
   quotes,
   saveQuote,
@@ -37,6 +38,24 @@ it('stores and edits the optional recipient company identification', async () =>
   expect(quotes(e, actor)[0].companyId).toBe('001-ABC-2');
   saveQuote(e, actor, { ...draft, companyId: '' }, quote.id);
   expect(quotes(e, actor)[0].companyId).toBe('');
+  e.close();
+});
+
+it('stores the client country and validates, deduplicates and replaces contact emails', async () => {
+  const { e, actor } = await freshEngine();
+  const contacts = { ...draft, email: undefined, clientCountry: 'CO', emails: ['  billing@example.com ', 'owner@example.com', 'BILLING@example.com'] };
+  expect(() => saveQuote(e, actor, { ...contacts, emails: ['wrong'] })).toThrow();
+  expect(() => saveQuote(e, actor, { ...contacts, emails: [] })).toThrow();
+  expect(() => saveQuote(e, actor, { ...contacts, clientCountry: 'ZZ' })).toThrow();
+  saveQuote(e, actor, contacts);
+  const [quote] = quotes(e, actor);
+  expect(quote.clientCountry).toBe('CO');
+  expect(quote.email).toBe('billing@example.com');
+  expect(quoteEmails(quote)).toEqual(['billing@example.com', 'owner@example.com']);
+  saveQuote(e, actor, { ...draft, clientCountry: null }, quote.id);
+  const [updated] = quotes(e, actor);
+  expect(updated.clientCountry).toBeNull();
+  expect(quoteEmails(updated)).toEqual(['demo@example.com']);
   e.close();
 });
 
@@ -106,6 +125,8 @@ it('opens legacy quotes at quantity one and requires reissue after expiration', 
     ],
   });
   const [q] = quotes(e, actor);
+  expect(quoteEmails(q)).toEqual(['demo@example.com']);
+  expect(q.clientCountry).toBeUndefined();
   expect(quoteTotal(q)).toBe(5010);
   expect(expires(q)).toBe('2024-02-09');
   expect(() => approveQuote(e, actor, q.id, new TextEncoder().encode('%PDF-'))).toThrow();

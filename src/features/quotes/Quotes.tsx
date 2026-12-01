@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Field,
+  IconButton,
   Input,
   MoneyInput,
   Modal,
@@ -14,6 +15,7 @@ import {
 import { useActor, useCan, useEngine, useMutate, useProfile, useQuery } from '../../hooks/useDb';
 import {
   BAC_INTERNATIONAL,
+  QUOTE_EMAIL_LIMIT,
   QUOTE_NOTE_LIMIT,
   approveQuote,
   approvalEvidence,
@@ -21,6 +23,8 @@ import {
   expires,
   installments,
   lineAmount,
+  quoteEmail,
+  quoteEmails,
   quoteTotal,
   closeQuote,
   quotes,
@@ -29,13 +33,18 @@ import {
   type QuoteDraft,
 } from '../../db/repo/quotes';
 import { centsToInput, formatMoney, parseMoney } from '../../lib/money';
-import { tr } from '../../lib/i18n';
+import { locale, tr } from '../../lib/i18n';
+import { QUOTE_COUNTRIES } from '../../domain/quoteCountries';
 import { exportPDF, type ReportTable } from '../../services/export';
 import { useApp } from '../../store/app';
 import { Icon } from '../../icons';
 
 import { saveFile } from '../../services/files';
 import { today } from '../../lib/dates';
+
+const countryNames = new Intl.DisplayNames(locale, { type: 'region' });
+const countries = QUOTE_COUNTRIES.map((code) => ({ code, name: countryNames.of(code) ?? code }))
+  .sort((a, b) => a.name.localeCompare(b.name, locale));
 
 const basisLabels = () => ({ unit: tr('Por unidad'), hour: tr('Por hora'), day: tr('Por día') });
 const transferNotice = () => tr('La transferencia debe ser mayor a USD 40 para cubrir las comisiones de este servicio.');
@@ -62,7 +71,6 @@ const labels = () => ({
   company: tr('Empresa destinataria'),
   companyId: tr('Número de identificación de la empresa'),
   phone: tr('Teléfono de contacto'),
-  email: tr('Correo de contacto'),
   issuer: tr('Nombre del emisor'),
   cedula: tr('Cédula'),
   ruc: tr('RUC (opcional)'),
@@ -104,9 +112,10 @@ async function download(q: Quote, receipt = false) {
           [tr('Cotización'), q.id],
           ...(paid ? [[tr('Recibo'), paid.receiptId] as [string, string]] : []),
           [tr('Empresa destinataria'), q.company],
+          ...(q.clientCountry ? [[tr('País del cliente'), countryNames.of(q.clientCountry) ?? q.clientCountry] as [string, string]] : []),
           ...(q.companyId ? [[tr('Número de identificación de la empresa'), q.companyId] as [string, string]] : []),
           ...(q.phone ? [[tr('Teléfono de contacto'), q.phone] as [string, string]] : []),
-          ...(q.email ? [[tr('Correo de contacto'), q.email] as [string, string]] : []),
+          ...quoteEmails(q).map((email): [string, string] => [tr('Correo de contacto'), email]),
           ...(q.validUntil || q.outcome.status === 'open'
             ? [[tr('Válida hasta'), expires(q)] as [string, string]]
             : []),
@@ -166,12 +175,16 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
     company: quote?.company ?? '',
     companyId: quote?.companyId ?? '',
     phone: quote?.phone ?? '',
-    email: quote?.email ?? '',
     issuer: quote?.issuer ?? '',
     cedula: quote?.cedula ?? '',
     ruc: quote?.ruc ?? '',
     bank: quote?.bank ?? '',
     account: quote?.account ?? '',
+  });
+  const [clientCountry, setClientCountry] = useState(quote?.clientCountry ?? '');
+  const [emails, setEmails] = useState(() => {
+    const saved = quote ? quoteEmails(quote) : [];
+    return (saved.length ? saved : ['']).map((value) => ({ id: crypto.randomUUID(), value }));
   });
   const [accountType, setType] = useState<QuoteDraft['accountType']>(quote?.accountType ?? 'savings');
   const [international, setInternational] = useState(!!quote?.internationalTransfer);
@@ -203,7 +216,9 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
     hundredths: /^\d+(?:[.,]\d{1,2})?$/.test(l.qty) ? Math.round(Number(l.qty.replace(',', '.')) * 100) : NaN,
   }));
   const amount = entered.reduce((sum, l) => sum + lineAmount(l.cents, l.hundredths), 0);
+  const enteredEmails = emails.map(({ value }) => value.trim()).filter(Boolean);
   const valid =
+    enteredEmails.length > 0 && enteredEmails.every((email) => quoteEmail.safeParse(email).success) &&
     (!international || !!address.trim()) &&
     (!includeNote || !!extraNote.trim()) &&
     Number.isSafeInteger(amount) &&
@@ -222,7 +237,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
     <Field key={k} label={names[k]}>
       <Input
         value={fields[k]}
-        type={k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'}
+        type={k === 'phone' ? 'tel' : 'text'}
         maxLength={k === 'companyId' ? 80 : k === 'ruc' ? 60 : 180}
         onChange={(ev) => setFields({ ...fields, [k]: ev.target.value })}
       />
@@ -237,6 +252,8 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
             a,
             {
               ...fields,
+              clientCountry: clientCountry || null,
+              emails: enteredEmails,
               bank: international ? BAC_INTERNATIONAL.bank : fields.bank,
               internationalTransfer: international ? { address } : null,
               extraNote: includeNote ? extraNote : null,
@@ -267,7 +284,36 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
         {field('company')}
         {field('companyId')}
         {field('phone')}
-        {field('email')}
+        <Field label={tr('País del cliente')}>
+          <Select value={clientCountry} onChange={(ev) => setClientCountry(ev.target.value)}>
+            <option value="">{tr('Sin indicar')}</option>
+            {countries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+          </Select>
+        </Field>
+        <div className="sm:col-span-2 space-y-2">
+          {emails.map(({ id, value }, index) => (
+            <div key={id} className="flex items-start gap-2">
+              <Field label={index === 0 ? tr('Correo de contacto') : tr('Correo de contacto {n}', { n: index + 1 })} className="min-w-0 flex-1">
+                <Input
+                  type="email"
+                  value={value}
+                  maxLength={180}
+                  invalid={!!value.trim() && !quoteEmail.safeParse(value).success}
+                  onChange={(ev) => setEmails((current) => current.map((row) => row.id === id ? { ...row, value: ev.target.value } : row))}
+                />
+              </Field>
+              {emails.length > 1 && (
+                <div className="mt-5">
+                  <IconButton icon="trash" label={tr('Quitar correo {n}', { n: index + 1 })} onClick={() => setEmails((current) => current.filter((row) => row.id !== id))} />
+                </div>
+              )}
+            </div>
+          ))}
+          <Button size="sm" variant="secondary" icon="plus" disabled={emails.length >= QUOTE_EMAIL_LIMIT}
+            onClick={() => setEmails((current) => [...current, { id: crypto.randomUUID(), value: '' }])}>
+            {tr('Agregar correo')}
+          </Button>
+        </div>
         <h3 className="sm:col-span-2 mt-2 font-semibold">{tr('Datos del profesional')}</h3>
         {field('issuer')}
         {field('cedula')}
@@ -527,6 +573,8 @@ function Inventory() {
             {tr('Total')} · {formatMoney(total(q))}
           </p>
           {q.companyId && <p>{tr('Número de identificación de la empresa')} · {q.companyId}</p>}
+          {q.clientCountry && <p>{tr('País del cliente')} · {countryNames.of(q.clientCountry) ?? q.clientCountry}</p>}
+          {quoteEmails(q).map((email) => <p key={email} className="break-all">{tr('Correo de contacto')} · {email}</p>)}
           {q.terms && <p>{paymentText(total(q), q.terms)}</p>}
           <p>{tr('Método de pago')} · {paymentMethod(q)}</p>
           {q.internationalTransfer && (
