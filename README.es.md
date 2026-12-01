@@ -4,7 +4,13 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-x64-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
+[![Descargar Monto 1.0.3A — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3A%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.8)
+
+[![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
+![Compatible con Windows 10 y 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
+![Funciona sin conexión](https://img.shields.io/badge/funciona-sin%20conexi%C3%B3n-14304D)
+![Español e inglés](https://img.shields.io/badge/idiomas-Espa%C3%B1ol%20%7C%20English-14304D)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-14304D)](LICENSE)
 
 </div>
 
