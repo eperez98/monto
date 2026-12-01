@@ -8,10 +8,13 @@ import {
   Modal,
   PageHeader,
   Select,
+  Textarea,
   useConfirm,
 } from '../../components/ui';
 import { useActor, useCan, useEngine, useMutate, useProfile, useQuery } from '../../hooks/useDb';
 import {
+  BAC_INTERNATIONAL,
+  QUOTE_NOTE_LIMIT,
   approveQuote,
   approvalEvidence,
   evidenceLimit,
@@ -29,11 +32,17 @@ import { centsToInput, formatMoney, parseMoney } from '../../lib/money';
 import { tr } from '../../lib/i18n';
 import { exportPDF, type ReportTable } from '../../services/export';
 import { useApp } from '../../store/app';
+import { Icon } from '../../icons';
 
 import { saveFile } from '../../services/files';
 import { today } from '../../lib/dates';
 
 const basisLabels = () => ({ unit: tr('Por unidad'), hour: tr('Por hora'), day: tr('Por día') });
+const transferNotice = () => tr('La transferencia debe ser mayor a USD 40 para cubrir las comisiones de este servicio.');
+const quoteNotice = () => tr('Esta cotización está pendiente de aprobación por parte del cliente y puede recibir cambios. Tiene una vigencia de 15 días desde su emisión.');
+const paymentMethod = (q: Quote) => q.internationalTransfer ? tr('Transferencia internacional') : 'ACH';
+const rateLabel = (basis: QuoteDraft['lines'][number]['basis']) =>
+  basis === 'hour' ? tr('Precio por hora (PAB)') : basis === 'day' ? tr('Precio por día (PAB)') : tr('Precio por unidad (PAB)');
 const termLabels = () => ({
   start: tr('Pago único al iniciar la tarea'),
   finish: tr('Pago al finalizar la tarea, dentro de 15 días'),
@@ -75,6 +84,7 @@ const status = (q: Quote) =>
 async function download(q: Quote, receipt = false) {
   const paid = receipt && q.outcome.status === 'paid' ? q.outcome : null;
   const heading = paid ? tr('Recibo') : tr('Cotización - Servicios Profesionales');
+  const hourly = q.lines.every((line) => line.basis === 'hour');
   const table = (name: string, rows: [string, string][]): ReportTable => ({
     name,
     columns: [
@@ -98,6 +108,7 @@ async function download(q: Quote, receipt = false) {
           ...(q.validUntil || q.outcome.status === 'open'
             ? [[tr('Válida hasta'), expires(q)] as [string, string]]
             : []),
+          ...(q.outcome.status === 'open' ? [[tr('Aviso de la cotización'), quoteNotice()] as [string, string]] : []),
           ...(q.approvedOn ? [[tr('Fecha de aprobación'), q.approvedOn] as [string, string]] : []),
           ...(q.terms
             ? [[tr('Condiciones de pago'), paymentText(total(q), q.terms)] as [string, string]]
@@ -113,8 +124,8 @@ async function download(q: Quote, receipt = false) {
           columns: [
             { key: 'description', label: tr('Descripción') },
             { key: 'basis', label: tr('Tarifa') },
-            { key: 'qty', label: tr('Cantidad') },
-            { key: 'rate', label: tr('Precio (PAB)'), money: true, align: 'right' },
+            { key: 'qty', label: hourly ? tr('Horas') : tr('Cantidad') },
+            { key: 'rate', label: hourly ? rateLabel('hour') : tr('Precio (PAB)'), money: true, align: 'right' },
             { key: 'value', label: tr('Importe (PAB)'), money: true, align: 'right' },
           ],
           rows: [
@@ -129,11 +140,18 @@ async function download(q: Quote, receipt = false) {
           ],
         },
         table(tr('Información bancaria para pagos'), [
-          [tr('Método de pago'), 'ACH'],
+          [tr('Método de pago'), paymentMethod(q)],
           [tr('Nombre del banco'), q.bank],
           [tr('Tipo de cuenta'), typeLabel(q.accountType)],
           [tr('Número de cuenta'), q.account],
+          ...(q.internationalTransfer ? [
+            [tr('Nombre completo del beneficiario'), q.issuer],
+            [tr('Dirección del beneficiario'), q.internationalTransfer.address],
+            [tr('Código SWIFT'), BAC_INTERNATIONAL.swift],
+            [tr('Aviso de BAC'), transferNotice()],
+          ] as [string, string][] : []),
         ]),
+        ...(!paid && q.extraNote ? [table(tr('Nota extra'), [[tr('Nota extra'), q.extraNote]])] : []),
       ],
     },
     (paid ? 'recibo-' : 'cotizacion-') + (paid?.receiptId ?? q.id),
@@ -153,6 +171,10 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
     account: quote?.account ?? '',
   });
   const [accountType, setType] = useState<QuoteDraft['accountType']>(quote?.accountType ?? 'savings');
+  const [international, setInternational] = useState(!!quote?.internationalTransfer);
+  const [address, setAddress] = useState(quote?.internationalTransfer?.address ?? '');
+  const [includeNote, setIncludeNote] = useState(!!quote?.extraNote);
+  const [extraNote, setExtraNote] = useState(quote?.extraNote ?? '');
   const [kind, setKind] = useState<QuoteDraft['terms']['kind']>(quote?.terms?.kind ?? 'start');
   const [percent, setPercent] = useState(String(quote?.terms?.kind === 'split' ? quote.terms.percent : 50));
   const terms: QuoteDraft['terms'] = kind === 'split' ? { kind, percent: Number(percent) } : { kind };
@@ -179,6 +201,8 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
   }));
   const amount = entered.reduce((sum, l) => sum + lineAmount(l.cents, l.hundredths), 0);
   const valid =
+    (!international || !!address.trim()) &&
+    (!includeNote || !!extraNote.trim()) &&
     Number.isSafeInteger(amount) &&
     entered.every(
       (l) =>
@@ -210,6 +234,9 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
             a,
             {
               ...fields,
+              bank: international ? BAC_INTERNATIONAL.bank : fields.bank,
+              internationalTransfer: international ? { address } : null,
+              extraNote: includeNote ? extraNote : null,
               accountType,
               lines: entered,
               terms,
@@ -241,8 +268,21 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
         {field('issuer')}
         {field('cedula')}
         {field('ruc')}
-        <h3 className="sm:col-span-2 mt-2 font-semibold">{tr('Información bancaria para pagos')} · ACH</h3>
-        {field('bank')}
+        <h3 className="sm:col-span-2 mt-2 font-semibold">{tr('Información bancaria para pagos')}</h3>
+        <label className="sm:col-span-2 flex items-center gap-3 text-sm font-medium">
+          <input type="checkbox" role="switch" className="size-4 accent-brand" checked={international} onChange={(ev) => setInternational(ev.target.checked)} />
+          <Icon name="wireGlobe" size={17} />{tr('Recibir por transferencia internacional')}
+        </label>
+        {international ? (
+          <div data-tour="quote-wire" className="sm:col-span-2 space-y-2 rounded-xl border border-line p-3 text-sm">
+            <p className="font-semibold">{BAC_INTERNATIONAL.bank} · {tr('Código SWIFT')} {BAC_INTERNATIONAL.swift}</p>
+            <p className="text-muted">{tr('Usaremos el nombre del emisor como nombre completo del beneficiario.')}</p>
+            <Field label={tr('Dirección del beneficiario')}>
+              <Textarea value={address} maxLength={300} onChange={(ev) => setAddress(ev.target.value)} />
+            </Field>
+            <p className="text-ink-2">{transferNotice()}</p>
+          </div>
+        ) : field('bank')}
         {field('account')}
         <Field label={tr('Tipo de cuenta')}>
           <Select value={accountType} onChange={(ev) => setType(ev.target.value as typeof accountType)}>
@@ -251,12 +291,12 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
           </Select>
         </Field>
       </div>
-      <p className="my-4 font-semibold">
-        {tr('Servicios')} · {tr('Pago por ACH')}
+      <p className="my-4 flex items-center gap-2 font-semibold">
+        <Icon name="quoteHours" size={18} />{tr('Servicios')}
       </p>
       {lines.map((l, i) => (
-        <div key={i} className="mb-3 grid gap-2 sm:grid-cols-2 rounded-xl border border-line p-3 items-end">
-          <Field label={tr('Descripción')}>
+        <div key={i} data-tour="quote-service" className="mb-3 grid gap-2 sm:grid-cols-2 rounded-xl border border-line p-3 items-end">
+          <Field label={tr('Servicio')}>
             <Input
               value={l.description}
               maxLength={500}
@@ -281,15 +321,16 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
               ))}
             </Select>
           </Field>
-          <Field label={l.basis === 'hour' ? tr('Horas') : l.basis === 'day' ? tr('Días') : tr('Unidades')}>
+          <Field label={l.basis === 'hour' ? tr('Cantidad de horas') : l.basis === 'day' ? tr('Días') : tr('Unidades')}>
             <Input
               inputMode="decimal"
               value={l.qty}
               onChange={(ev) => setLines(lines.map((x, n) => (n === i ? { ...x, qty: ev.target.value } : x)))}
             />
           </Field>
-          <Field label={tr('Precio (PAB)')}>
+          <Field label={rateLabel(l.basis)}>
             <MoneyInput
+              aria-label={rateLabel(l.basis)}
               value={l.price}
               onChange={(price) => setLines(lines.map((x, n) => (n === i ? { ...x, price } : x)))}
             />
@@ -309,6 +350,15 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
         {tr('Agregar servicio')}
       </Button>
       <div className="grid gap-3 mt-5">
+        <label className="flex items-center gap-3 text-sm font-medium">
+          <input type="checkbox" role="switch" className="size-4 accent-brand" checked={includeNote} onChange={(ev) => setIncludeNote(ev.target.checked)} />
+          <Icon name="quoteNote" size={17} />{tr('Nota extra')}
+        </label>
+        {includeNote && (
+          <Field label={tr('Texto de la nota extra')}>
+            <Textarea value={extraNote} maxLength={QUOTE_NOTE_LIMIT} onChange={(ev) => setExtraNote(ev.target.value)} />
+          </Field>
+        )}
         <Field label={tr('Condiciones de pago')}>
           <Select value={kind} onChange={(ev) => setKind(ev.target.value as typeof kind)}>
             {Object.entries(termLabels()).map(([k, text]) => (
@@ -338,7 +388,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
             <p>{paymentText(amount, terms)}</p>
           </>
         )}
-        <p>{tr('Validez de la cotización: 15 días desde la emisión.')}</p>
+        <p className="rounded-xl border border-amber/30 bg-amber/10 p-3 text-sm text-ink-2">{quoteNotice()}</p>
       </div>
     </Modal>
   );
@@ -419,7 +469,7 @@ function Inventory() {
     <div>
       <PageHeader
         title={tr('El Cotizador')}
-        subtitle={tr('Inventario de cotizaciones y recibos ACH')}
+        subtitle={tr('Inventario de cotizaciones y recibos')}
         actions={
           manage && (
             <Button icon="plus" onClick={() => setEditor(null)}>
@@ -438,11 +488,12 @@ function Inventory() {
               className="flex w-full items-center justify-between gap-3 border-b border-line p-3 text-left"
               onClick={() => setSelected(v.id)}
             >
-              <span>
-                {v.company}
-                <small className="block text-muted">
-                  {v.date} · {status(v)}
-                </small>
+              <span className="flex min-w-0 items-center gap-3">
+                <Icon name={v.internationalTransfer ? 'wireGlobe' : 'quoteSheet'} size={19} className="shrink-0 text-brand" />
+                <span className="min-w-0">
+                  <span className="block truncate">{v.company}</span>
+                  <small className="block text-muted">{v.date} · {status(v)}</small>
+                </span>
               </span>
               <strong>{formatMoney(total(v))}</strong>
             </button>
@@ -472,11 +523,28 @@ function Inventory() {
             {tr('Total')} · {formatMoney(total(q))}
           </p>
           {q.terms && <p>{paymentText(total(q), q.terms)}</p>}
-          {(q.validUntil || q.outcome.status === 'open') && (
-            <p>
-              {tr('Válida hasta')} · {expires(q)}
-            </p>
+          <p>{tr('Método de pago')} · {paymentMethod(q)}</p>
+          {q.internationalTransfer && (
+            <div className="mt-3 rounded-xl border border-line p-3 text-sm">
+              <p>{BAC_INTERNATIONAL.bank} · {tr('Código SWIFT')} {BAC_INTERNATIONAL.swift}</p>
+              <p>{tr('Nombre completo del beneficiario')} · {q.issuer}</p>
+              <p>{tr('Número de cuenta')} · {q.account}</p>
+              <p className="whitespace-pre-wrap">{tr('Dirección del beneficiario')} · {q.internationalTransfer.address}</p>
+              <p>{transferNotice()}</p>
+            </div>
           )}
+          <div data-tour="quote-notice" className="mt-3 space-y-2 text-sm">
+            {q.extraNote && (
+              <div>
+                <p className="font-semibold">{tr('Nota extra')}</p>
+                <p className="whitespace-pre-wrap break-words">{q.extraNote}</p>
+              </div>
+            )}
+            {(q.validUntil || q.outcome.status === 'open') && <p>{tr('Válida hasta')} · {expires(q)}</p>}
+            {q.outcome.status === 'open' && (
+              <p className="rounded-xl border border-amber/30 bg-amber/10 p-3 text-ink-2">{quoteNotice()}</p>
+            )}
+          </div>
           {q.approvedOn && (
             <Button variant="secondary" onClick={() => void evidence(q)}>
               {tr('Evidencia de aprobación')}
@@ -493,15 +561,15 @@ function Inventory() {
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => pdf(q)}>
+            <Button variant="secondary" icon="download" onClick={() => pdf(q)}>
               {tr('Cotización PDF')}
             </Button>
-            {q.outcome.status === 'paid' && <Button onClick={() => pdf(q, true)}>{tr('Recibo PDF')}</Button>}
+            {q.outcome.status === 'paid' && <Button icon="download" onClick={() => pdf(q, true)}>{tr('Recibo PDF')}</Button>}
             {manage && q.outcome.status === 'approved' && (
               <Button
                 onClick={() =>
                   confirm.ask({
-                    title: tr('¿Confirmar cobro por ACH?'),
+                    title: q.internationalTransfer ? tr('¿Confirmar cobro por transferencia internacional?') : tr('¿Confirmar cobro por ACH?'),
                     body: formatMoney(total(q)) + ' · ' + q.company,
                     confirmLabel: tr('Marcar como cobrada'),
                     onConfirm: () => {

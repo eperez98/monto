@@ -8,10 +8,10 @@ import { Button, IconButton, useMotionOK, ease } from '../../components/ui';
 import { ThemePicker, ModePicker } from '../../components/ThemePicker';
 import { Icon } from '../../icons';
 import { IS_PREVIEW } from '../../lib/preview';
-import { tr } from '../../lib/i18n';
+import { lang, tr } from '../../lib/i18n';
 
 /** Bump when a release brings changes worth a tour; users who already saw this one don't see it again. */
-export const WHATS_NEW_ID = '1.0.2.2A';
+export const WHATS_NEW_ID = '1.0.2.2C';
 const KEY = 'monto:whats-new';
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, WHATS_NEW_ID); localStorage.setItem('monto:quotes-tour', 'seen'); } catch { /* private mode: it may show again, harmless */ } };
 const lastSeen = (): string | null => { try { return localStorage.getItem(KEY); } catch { return WHATS_NEW_ID; } };
@@ -23,15 +23,18 @@ const IMAGES = import.meta.glob('../../assets/whatsnew/*.{jpg,svg}', { eager: tr
 const img = (name: string) => IMAGES[`../../assets/whatsnew/${name}.jpg`] ?? IMAGES[`../../assets/whatsnew/${name}.svg`];
 
 /** Panels shown so far, oldest first. A slide's `v` is the panel that introduced it. */
-const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', WHATS_NEW_ID] as const;
+const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', '1.0.2.2A', WHATS_NEW_ID] as const;
 type Panel = (typeof PANELS)[number];
 /** Without `v` the slide is always shown (the closing one). */
 interface Slide { tools?: boolean; key: string; icon: string; title: () => string; body: () => string; image?: string; theme?: boolean; v?: Panel; panamaOnly?: boolean }
 /** Newest first: someone coming from an older version sees what they missed, in the order it came out backwards. */
 const ALL_SLIDES: Slide[] = [
+  { key: 'quote-hours', v: WHATS_NEW_ID, panamaOnly: true, icon: 'quoteHours', image: 'cotizador-hours', title: () => tr('Cotiza por horas'), body: () => tr('Agrega el servicio, la cantidad de horas y el precio por hora. Monto calcula el total de la cotización.') },
+  { key: 'bac-wires', v: WHATS_NEW_ID, panamaOnly: true, icon: 'wireGlobe', image: 'cotizador-wire', title: () => tr('Recibe transferencias internacionales'), body: () => tr('Incluye los datos del beneficiario, el SWIFT de BAC y el aviso de comisión en el PDF.') },
+  { key: 'quote-notice', v: WHATS_NEW_ID, panamaOnly: true, icon: 'quoteNote', image: 'cotizador-notice', title: () => tr('Notas y vigencia'), body: () => tr('Añade una nota y revisa el aviso de aprobación pendiente y vigencia de 15 días.') },
   { key: 'quotes', tools: true, icon: 'reports', image: 'quotes', title: () => tr('El Cotizador'), body: () => tr('Prepara cotizaciones por ACH, expórtalas a PDF y genera el recibo al confirmar un cobro.') },
   { key: 'cleanup', tools: true, icon: 'database', image: 'cleanup', title: () => tr('Limpieza de datos'), body: () => tr('En Datos y copias puedes eliminar respaldos de más de 15 días o borrar todos los perfiles para empezar de nuevo.') },
-  { key: 'payment-correction', v: WHATS_NEW_ID, icon: 'edit', title: () => tr('Corregir pago'), body: () => tr('Se actualizarán el gasto del mes, el movimiento y el saldo de la cuenta.') },
+  { key: 'payment-correction', v: '1.0.2.2A', icon: 'edit', title: () => tr('Corregir pago'), body: () => tr('Se actualizarán el gasto del mes, el movimiento y el saldo de la cuenta.') },
   { key: 'user-d', v: '1.0.2.1a', icon: 'user', image: 'user-d', title: () => tr('Administra tus perfiles'), body: () => tr('En Configuración → Perfil, pulsa Editar junto al perfil que quieras cambiar. Puedes renombrarlo, protegerlo con un PIN de seis dígitos o borrarlo con una copia de seguridad previa.') },
   { key: 'refresh-d', v: '1.0.2.1a', icon: 'refresh', image: 'refresh-d', title: () => tr('Actualizaciones estables'), body: () => tr('Monto busca versiones estables al iniciar o cuando pulsas Buscar actualizaciones. Tú decides cuándo instalar cada actualización.') },
   { key: 'salary-pa', v: '1.0.2.1c', panamaOnly: true, icon: 'salary', image: 'salary-pa', title: () => tr('Calculadora de salario y décimo'), body: () => tr('En Ingresos puedes estimar tu salario mensual y la partida del décimo en Panamá.') },
@@ -71,7 +74,11 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
   });
   const last = i === SLIDES.length - 1;
   const go = (n: number) => setI(Math.max(0, Math.min(SLIDES.length - 1, n)));
-  const picture = (s: Slide) => (s.image ? img(s.theme && prefs.palette === 'skeuo' ? 'skeuo' : s.image) : undefined);
+  const picture = (s: Slide) => {
+    if (!s.image) return undefined;
+    const name = s.theme && prefs.palette === 'skeuo' ? 'skeuo' : s.image;
+    return img(`${name}-${lang}`) ?? img(name);
+  };
 
   return (
     <motion.div className="fixed inset-0 z-[60] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -90,7 +97,17 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
             {SLIDES.map((s, k) => (
               <article key={s.key} aria-hidden={k !== i} className="w-full shrink-0 overflow-y-auto px-7 py-5 grid md:grid-cols-[1.25fr_1fr] gap-6 items-start" {...(k !== i ? { inert: '' } : {})}>
                 <figure className="rounded-[20px] overflow-hidden border border-line bg-surface-2 aspect-[16/10] grid place-items-center">
-                  {picture(s) ? <img src={picture(s)} alt={s.title()} className="w-full h-full object-cover object-left-top" loading={k === 0 ? 'eager' : 'lazy'} /> : <Icon name={s.icon} size={56} className="text-brand" />}
+                  {picture(s) ? (
+                    <motion.img
+                      src={picture(s)}
+                      alt={s.title()}
+                      className={clsx('w-full h-full', s.v === WHATS_NEW_ID ? 'object-contain' : 'object-cover object-left-top')}
+                      loading={k === i ? 'eager' : 'lazy'}
+                      initial={false}
+                      animate={ok && k !== i ? { opacity: 0.65, scale: 0.96 } : { opacity: 1, scale: 1 }}
+                      transition={{ duration: ok ? 0.28 : 0, ease }}
+                    />
+                  ) : <Icon name={s.icon} size={56} className="text-brand" />}
                 </figure>
                 <div className="min-w-0">
                   <span className="grid place-items-center size-11 rounded-[14px] bg-brand-soft text-brand mb-4"><Icon name={s.icon} size={20} /></span>
@@ -119,8 +136,8 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
           <div className="w-28 flex justify-end">
             <AnimatePresence mode="wait" initial={false}>
               {last
-                ? <motion.span key="use" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><Button onClick={onClose}>{tr('Usar Monto')}</Button></motion.span>
-                : <motion.span key="next" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><Button onClick={() => go(i + 1)}>{tr('Siguiente')}<Icon name="chevronRight" size={16} /></Button></motion.span>}
+                ? <motion.span key="use" initial={ok ? { opacity: 0 } : false} animate={{ opacity: 1 }}><Button onClick={onClose}>{tr('Usar Monto')}</Button></motion.span>
+                : <motion.span key="next" initial={ok ? { opacity: 0 } : false} animate={{ opacity: 1 }}><Button onClick={() => go(i + 1)}>{tr('Siguiente')}<Icon name="chevronRight" size={16} /></Button></motion.span>}
             </AnimatePresence>
           </div>
         </footer>

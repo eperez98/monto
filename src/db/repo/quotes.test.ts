@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { freshEngine } from '../../test/helpers';
 import { setProfile, setSetting } from './core';
 import {
+  BAC_INTERNATIONAL,
   approveQuote,
   approvalEvidence,
   closeQuote,
@@ -26,6 +27,30 @@ const draft: QuoteDraft = {
   terms: { kind: 'split', percent: 30 },
   lines: [{ description: 'Diseño', cents: 12550, basis: 'unit', hundredths: 100 }],
 };
+
+it('keeps international wire instructions and an optional note on the quote', async () => {
+  const { e, actor } = await freshEngine();
+  const hourly: QuoteDraft = {
+    ...draft,
+    internationalTransfer: { address: '  Dirección de ejemplo  ' },
+    extraNote: '  Incluye una revisión.  ',
+    lines: [{ description: 'Consultoría', basis: 'hour', hundredths: 250, cents: 4000 }],
+  };
+  expect(() => saveQuote(e, actor, { ...hourly, internationalTransfer: { address: ' ' } })).toThrow();
+  saveQuote(e, actor, hourly);
+  const [quote] = quotes(e, actor);
+  expect(quoteTotal(quote)).toBe(10000);
+  expect(quote).toMatchObject({
+    bank: BAC_INTERNATIONAL.bank,
+    account: draft.account,
+    issuer: draft.issuer,
+    internationalTransfer: { address: 'Dirección de ejemplo' },
+    extraNote: 'Incluye una revisión.',
+  });
+  saveQuote(e, actor, { ...draft, internationalTransfer: null, extraNote: null }, quote.id);
+  expect(quotes(e, actor)[0]).toMatchObject({ bank: draft.bank, internationalTransfer: null, extraNote: null });
+  e.close();
+});
 
 it('preserves the agreed amount and ACH details in a single receipt', async () => {
   const { e, actor } = await freshEngine();

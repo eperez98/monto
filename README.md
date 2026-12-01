@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-en.png" alt="Monto. Your finances, in order. A preview of the Windows app." width="100%" />
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.2.2A%20Confianza-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.2.2C%20Cotizador%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
 </div>
 
@@ -51,7 +51,13 @@ Reports cover income, expenses, cash flow and trends by category or period. You 
 
 ## Quotes and receipts
 
-**Quote Builder** is available for Panama profiles. Add the client’s contact details and price work by unit, hour or day. A quote is valid for 15 days. Choose an ACH payment upfront, a payment within 15 days of completion, or a split by percentage. Export a PDF with signature spaces, attach the client’s approval and generate a receipt once the payment is confirmed.
+**Quote Builder** is available for Panama profiles. Add the client’s contact details and price work by unit, hour or day. For hourly work, enter the service, hours and rate. Monto calculates the total. You can include instructions for a BAC international transfer and an additional note in the PDF.
+
+A pending quote displays its approval status and 15-day validity. Export a PDF with signature spaces, attach the client’s approval and generate a receipt once payment is confirmed.
+
+| Hourly service | BAC transfer instructions |
+| --- | --- |
+| <img src="src/assets/whatsnew/cotizador-hours-en.jpg" alt="Service, number of hours and hourly rate" /> | <img src="src/assets/whatsnew/cotizador-wire-en.jpg" alt="BAC SWIFT code, beneficiary address and fee notice" /> |
 
 ![Quote Builder showing an example service quote in balboas](assets/screenshots/en/quotes.png)
 
@@ -75,7 +81,7 @@ Panama profiles support balboas and US dollars, with payment methods such as Yap
 
 ## Latest release
 
-**1.0.2.2A — Confianza** adds the teal and amber Crystal logo, the option to correct a deducted bill from the monthly plan, and clearer names in update prompts. [Full release notes and download](https://github.com/eperez98/monto/releases/latest)
+**1.0.2.2C — Cotizador Update** brings clearer hourly quotes, BAC international transfer instructions, notes and a pending-approval notice. On first launch after upgrading, **What’s New** illustrates the changes. [Full release notes and download](https://github.com/eperez98/monto/releases/latest)
 
 ## About the project
 
