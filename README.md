@@ -4,10 +4,11 @@
 
 <img src="assets/brand/readme-hero-en.png" alt="Monto. Your finances, in order. A preview of the Windows app." width="100%" />
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.2.2C%20Cotizador%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-x64-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
 </div>
 
+> **Release notice.** Monto **1.0.2.2C — Cotizador Update** was removed from GitHub Releases while critical fixes are being prepared. [Available releases](https://github.com/eperez98/monto/releases)
 
 Monto is an offline desktop app for Windows 10 and 11. Use it to see what you have today, plan what you need to pay this month, and decide how much you can save. You can keep a personal profile or manage finances with a partner or household.
 
@@ -81,7 +82,7 @@ Panama profiles support balboas and US dollars, with payment methods such as Yap
 
 ## Latest release
 
-**1.0.2.2C — Cotizador Update** brings clearer hourly quotes, BAC international transfer instructions, notes and a pending-approval notice. On first launch after upgrading, **What’s New** illustrates the changes. [Full release notes and download](https://github.com/eperez98/monto/releases/latest)
+The latest available release is **1.0.2.2A — Confianza**. [Release notes and download](https://github.com/eperez98/monto/releases/latest)
 
 ## About the project
 

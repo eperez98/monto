@@ -12,6 +12,8 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [1.0.2.2C] - 2026-11-30 · Cotizador Update
 
+Publicación retirada mientras se preparan correcciones críticas.
+
 ### Republicación
 
 - El Cotizador guarda el número de identificación de la empresa destinataria y lo muestra en la cotización y el recibo PDF.

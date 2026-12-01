@@ -4,10 +4,11 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.2.2C%20Cotizador%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
+[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-x64-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
 </div>
 
+> **Aviso de versión.** Monto **1.0.2.2C — Cotizador Update** se retiró de GitHub Releases mientras se preparan correcciones críticas. [Versiones disponibles](https://github.com/eperez98/monto/releases)
 
 Monto es una app de escritorio para Windows 10 y 11. Te ayuda a ver cuánto tienes hoy, organizar lo que debes pagar este mes y decidir cuánto puedes ahorrar. Puedes llevar un perfil personal o administrar las finanzas en pareja o en familia.
 
@@ -81,7 +82,7 @@ Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y AC
 
 ## Última versión
 
-**1.0.2.2C — Cotizador Update** facilita cotizar por horas, recibir transferencias internacionales a BAC e incluir notas y el aviso de aprobación. **Novedades** muestra los cambios al abrir la app después de actualizar. [Notas completas y descarga](https://github.com/eperez98/monto/releases/latest)
+La última versión disponible es **1.0.2.2A — Confianza**. [Notas y descarga](https://github.com/eperez98/monto/releases/latest)
 
 ## Sobre el proyecto
 
