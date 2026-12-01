@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.2.2A%20Confianza-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
+[![Descargar para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.2.2C%20Cotizador%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/latest)
 
 </div>
 
@@ -51,7 +51,13 @@ Los informes muestran ingresos, gastos, flujo de caja y tendencias por categorí
 
 ## Cotizaciones y recibos
 
-**El Cotizador** está disponible en los perfiles de Panamá. Agrega los datos de contacto del cliente y cobra por unidad, hora o día. La cotización tiene 15 días de validez. Puedes pactar un pago por ACH al iniciar, hasta 15 días después de terminar, o dividirlo por porcentajes. Exporta un PDF con espacios para las firmas, adjunta la aprobación y genera un recibo cuando confirmes el pago.
+**El Cotizador** está disponible en los perfiles de Panamá. Agrega los datos de contacto del cliente y cobra por unidad, hora o día. Si cotizas por horas, indica el servicio, la cantidad y el precio por hora. Monto calcula el total. Puedes incluir en el PDF los datos para una transferencia internacional a BAC y una nota extra.
+
+Una cotización pendiente muestra el aviso de aprobación y la vigencia de 15 días. Exporta un PDF con espacios para las firmas, adjunta la aprobación y genera un recibo cuando confirmes el pago.
+
+| Servicio por horas | Datos para girar a BAC |
+| --- | --- |
+| <img src="src/assets/whatsnew/cotizador-hours-es.jpg" alt="Servicio, cantidad de horas y precio por hora" /> | <img src="src/assets/whatsnew/cotizador-wire-es.jpg" alt="SWIFT de BAC, dirección del beneficiario y aviso de comisión" /> |
 
 ![El Cotizador con una cotización de ejemplo en balboas](assets/screenshots/es/quotes.png)
 
@@ -75,7 +81,7 @@ Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y AC
 
 ## Última versión
 
-**1.0.2.2A — Confianza** incorpora el logo Cristal verde petróleo y ámbar, la opción de corregir un pago descontado desde el plan mensual y nombres más claros en los avisos de actualización. [Notas completas y descarga](https://github.com/eperez98/monto/releases/latest)
+**1.0.2.2C — Cotizador Update** facilita cotizar por horas, recibir transferencias internacionales a BAC e incluir notas y el aviso de aprobación. **Novedades** muestra los cambios al abrir la app después de actualizar. [Notas completas y descarga](https://github.com/eperez98/monto/releases/latest)
 
 ## Sobre el proyecto
 

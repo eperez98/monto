@@ -7,7 +7,7 @@ export interface NavItem { key: RouteKey; label: string; icon: string; hint: str
 export const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   { title: '', items: [
     { key: 'dashboard', label: tr('Resumen'), icon: 'dashboard', hint: tr('Tu dinero de un vistazo: saldo, gastos y próximos pagos.') },
-    { key: 'quotes', label: tr('El Cotizador'), icon: 'quoteSheet', hint: tr('Inventario de cotizaciones y recibos ACH') },
+    { key: 'quotes', label: tr('El Cotizador'), icon: 'quoteSheet', hint: tr('Inventario de cotizaciones y recibos') },
   ] },
   { title: tr('Dinero'), items: [
     { key: 'accounts', label: tr('Cuentas y tarjetas'), icon: 'bank', hint: tr('Bancos, efectivo y tarjetas. El saldo se actualiza con cada movimiento.') },

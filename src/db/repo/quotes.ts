@@ -7,6 +7,8 @@ import { addDays, today } from '../../lib/dates';
 import { tr } from '../../lib/i18n';
 
 const text = z.string().trim().min(1).max(180);
+export const BAC_INTERNATIONAL = { bank: 'BAC International Bank', swift: 'BCINPAPAXXX' } as const;
+export const QUOTE_NOTE_LIMIT = 1000;
 const line = z
   .object({
     description: z.string().trim().min(1).max(500),
@@ -36,6 +38,8 @@ const draft = z.object({
   bank: text,
   accountType: z.enum(['savings', 'checking']),
   account: text,
+  internationalTransfer: z.object({ address: z.string().trim().min(1).max(300) }).nullish(),
+  extraNote: z.string().trim().min(1).max(QUOTE_NOTE_LIMIT).nullish(),
   lines: z.array(line).min(1).max(50),
 });
 export type QuoteDraft = z.infer<typeof draft>;
@@ -87,6 +91,7 @@ function openQuote(items: Quote[], id: string) {
 export function saveQuote(e: Engine, a: Actor, input: QuoteDraft, id?: string) {
   assertCan(a.role, 'income.manage');
   const data = draft.parse(input);
+  if (data.internationalTransfer) data.bank = BAC_INTERNATIONAL.bank;
   const items = quotes(e, a);
   const date = today();
   if (id) {
