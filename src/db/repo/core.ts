@@ -3,7 +3,7 @@ import { Engine, nowISO, uid } from '../engine';
 import { camel } from '../map';
 import { assertCan, type Role } from '../../domain/permissions';
 import { hashSecret, sha256Hex, verifySecret } from '../crypto';
-import type { Activity, Actor, Member, Preferences, Profile, Scope } from '../types';
+import { DEFAULT_PALETTE, type Activity, type Actor, type Member, type Palette, type Preferences, type Profile, type Scope } from '../types';
 import { tr } from '../../lib/i18n';
 
 // ---------------------------------------------------------------- settings
@@ -17,9 +17,30 @@ export function setSetting(e: Engine, key: string, value: unknown) {
 }
 
 export const DEFAULT_PROFILE: Profile = { name: '', mode: 'individual', primaryCurrency: 'PAB', onboarded: false };
-export const DEFAULT_PREFS: Preferences = { theme: 'light', reducedMotion: 'system', autoLockMinutes: 5, showBothCurrencies: true };
+export const DEFAULT_PREFS: Preferences = { theme: 'light', palette: DEFAULT_PALETTE, reducedMotion: 'system', autoLockMinutes: 5, showBothCurrencies: true };
 export const getProfile = (e: Engine) => getSetting<Profile>(e, 'profile', DEFAULT_PROFILE);
-export const getPrefs = (e: Engine) => getSetting<Preferences>(e, 'preferences', DEFAULT_PREFS);
+export function getPrefs(e: Engine): Preferences {
+  const prefs = getSetting<Omit<Preferences, 'palette'> & { palette?: unknown }>(e, 'preferences', DEFAULT_PREFS);
+  // Old databases and imported backups can still contain a retired style identifier.
+  let palette: Palette;
+  switch (prefs.palette) {
+    case 'glass':
+    case 'crystal':
+      palette = 'crystal';
+      break;
+    case 'skeuo':
+    case 'essential':
+      palette = 'essential';
+      break;
+    case 'win11':
+    case 'mica':
+      palette = 'mica';
+      break;
+    default:
+      palette = DEFAULT_PALETTE;
+  }
+  return { ...prefs, palette };
+}
 export const setPrefs = (e: Engine, p: Partial<Preferences>) => setSetting(e, 'preferences', { ...getPrefs(e), ...p });
 export const setProfile = (e: Engine, p: Partial<Profile>) => setSetting(e, 'profile', { ...getProfile(e), ...p });
 

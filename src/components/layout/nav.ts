@@ -13,9 +13,9 @@ export const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     { key: 'accounts', label: tr('Cuentas y tarjetas'), icon: 'bank', hint: tr('Bancos, efectivo y tarjetas. El saldo se actualiza con cada movimiento.') },
     { key: 'transactions', label: tr('Movimientos'), icon: 'transactions', hint: tr('Cada ingreso, gasto y transferencia. Pulsa + Movimiento para registrar uno.') },
     { key: 'income', label: tr('Ingresos y salario'), icon: 'salary', hint: tr('Tu salario y otros ingresos, con la fecha del próximo cobro.') },
+    { key: 'plan', label: tr('Gastos mensuales'), icon: 'planMonth', hint: tr('Anota tus gastos fijos y descubre cuánto puedes ahorrar cada mes.') },
   ] },
   { title: tr('Planificación'), items: [
-    { key: 'plan', label: tr('Plan mensual'), icon: 'planMonth', hint: tr('Anota tus gastos fijos y descubre cuánto puedes ahorrar cada mes.') },
     { key: 'budgets', label: tr('Presupuestos'), icon: 'budget', hint: tr('Pon un límite por categoría y Monto te avisa antes de pasarte.') },
     { key: 'goals', label: tr('Objetivos'), icon: 'goal', hint: tr('Ahorra para algo concreto y sigue tu avance.') },
     { key: 'debts', label: tr('Préstamos y deudas'), icon: 'loan', hint: tr('Lo que debes y lo que te deben, con sus cuotas.') },

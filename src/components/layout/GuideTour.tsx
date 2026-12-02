@@ -17,7 +17,7 @@ const STEPS: Step[] = [
   { target: 'period', title: tr('Elige el periodo'), body: tr('Cambia entre día, semana, mes, trimestre o año. Los totales y gráficos se ajustan solos.') },
   { target: 'scope', title: tr('Personal u hogar'), body: tr('Alterna entre tus finanzas y las de toda la familia.') },
   { target: 'nav', title: tr('Las secciones'), body: tr('Están agrupadas por tarea: el día a día, planificar y el hogar. Pasa el cursor sobre una para ver para qué sirve.') },
-  { target: 'nav-plan', title: tr('Empieza por el plan mensual'), body: tr('Anota tus gastos fijos uno por uno y Monto te dice cuánto te queda y cuánto puedes ahorrar.') },
+  { target: 'nav-plan', title: tr('Empieza por tus gastos mensuales'), body: tr('Anota tus gastos fijos uno por uno y Monto te dice cuánto te queda y cuánto puedes ahorrar.') },
   { target: 'prefs', title: tr('Idioma y tema'), body: tr('Cambia entre español e inglés y entre modo claro y oscuro.') },
   { target: 'guide', title: tr('¿Quieres repasar?'), body: tr('Abre esta guía cuando quieras. ¡Listo, ya puedes empezar!') },
 ];

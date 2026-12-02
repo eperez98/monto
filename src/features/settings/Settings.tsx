@@ -12,7 +12,7 @@ import { Button, Card, CardHeader, ChoiceCard, Field, Input, Modal, PageHeader, 
 import { Icon, IconTile, ICON_NAMES } from '../../icons';
 import { LogoMark } from '../../brand/Logo';
 import type { ProfileMode } from '../../db/types';
-import { APP_VERSION_LABEL, IS_PRERELEASE, updateVersionLabel } from '../../lib/version';
+import { APP_RELEASE_NAME, updateVersionLabel } from '../../lib/version';
 import { ThemePicker, ModePicker } from '../../components/ThemePicker';
 import { bootSoundOn, playBootChime, setBootSound } from '../../lib/bootSound';
 import { countryOf } from '../../domain/countries';
@@ -221,8 +221,8 @@ function AppearanceTab() {
         <ModePicker value={prefs.theme} onChange={(v) => mutate((e) => setPrefs(e, { theme: v }))} />
       </div>
       <div>
-        <p className="text-[13.5px] font-semibold mb-1">{tr('Tema de color')}</p>
-        <p className="text-[12px] text-muted mb-3">{tr('Elige el estilo de color. Funciona tanto en modo claro como oscuro.')}</p>
+        <p className="text-[13.5px] font-semibold mb-1">{tr('Estilo visual')}</p>
+        <p className="text-[12px] text-muted mb-3">{tr('Cada estilo está disponible en modo claro y oscuro.')}</p>
         <ThemePicker value={prefs.palette} onChange={(v) => mutate((e) => setPrefs(e, { palette: v }))} />
       </div>
       <div>
@@ -541,7 +541,7 @@ function UpdatesTab() {
     setReinstall(allowCurrent);
     setState('checking'); setErr('');
     try {
-      const u = await checkForUpdate();
+      const u = await checkForUpdate(allowCurrent);
       setInfo(u); setCheckedAt(new Date()); setState(u ? 'available' : 'none');
     } catch (x) { setErr(errorMessage(x)); setState('error'); }
   };
@@ -566,7 +566,7 @@ function UpdatesTab() {
           <LogoMark size={56} />
           <div className="flex-1">
             <p className="text-[12px] text-muted">{tr('Versión instalada')}</p>
-            <p className="text-[20px] font-semibold tracking-[-0.03em] flex items-center gap-2">Monto{' '}{APP_VERSION_LABEL} {IS_PRERELEASE && <Badge tone="amber">{tr('Beta')}</Badge>}</p>
+            <p className="text-[20px] font-semibold tracking-[-0.03em]">Monto {APP_RELEASE_NAME}</p>
             {checkedAt && <p className="text-[11.5px] text-muted">{tr('Última comprobación:')}{' '}{checkedAt.toLocaleTimeString(locale)}</p>}
           </div>
           <div className="flex flex-wrap gap-2">

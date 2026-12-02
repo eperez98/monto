@@ -57,9 +57,9 @@ export interface Activity { id: number; memberId: string | null; action: string;
 
 /** `country`: where the accounts are ('PA' Panamá, 'CO' Colombia); missing on profiles made before 1.0.1, which are Panama. */
 export interface Profile { name: string; mode: ProfileMode; primaryCurrency: Currency; onboarded: boolean; householdName?: string; country?: 'PA' | 'CO' }
-/** Colour themes. `glass` is the base design; the rest are chosen in Settings → Appearance. */
-export type Palette = 'glass' | 'skeuo' | 'violet' | 'classic' | 'win11';
-export const DEFAULT_PALETTE: Palette = 'glass';
+export const PALETTES = ['crystal', 'essential', 'soft-glass', 'mica'] as const;
+export type Palette = (typeof PALETTES)[number];
+export const DEFAULT_PALETTE: Palette = 'soft-glass';
 export interface Preferences { theme: 'system' | 'light' | 'dark'; palette?: Palette; dashboardStyle?: 'today' | 'stories' | 'calm'; billAlerts?: boolean; reducedMotion: 'system' | 'on' | 'off'; autoLockMinutes: number; showBothCurrencies: boolean; recentAutoBackup?: string; autoCheckUpdates?: boolean; betaUpdates?: boolean; density?: 'comfortable' | 'compact'; dashboardCards?: Array<{ key: string; on: boolean }> }
 
 export interface Actor { id: string; role: Role }

@@ -3,6 +3,18 @@
 import { readFileSync } from 'node:fs';
 const tag = process.argv[2] ?? '';
 const version = tag.replace(/^v/, '');
+if (version === '1.0.10') {
+  console.log(readFileSync(new URL('../docs/release-1.0.3C.md', import.meta.url), 'utf8'));
+  process.exit(0);
+}
+if (version === '1.0.9') {
+  console.log(readFileSync(new URL('../docs/release-1.0.3B.md', import.meta.url), 'utf8'));
+  process.exit(0);
+}
+if (version === '1.0.8') {
+  console.log(readFileSync(new URL('../docs/release-1.0.3A.md', import.meta.url), 'utf8'));
+  process.exit(0);
+}
 if (version === '1.0.6' || version === '1.0.7') {
   console.log(readFileSync(new URL('../docs/release-1.0.2.2C.md', import.meta.url), 'utf8'));
   process.exit(0);
@@ -16,10 +28,12 @@ if (version === '1.0.2.1a') {
   process.exit(0);
 }
 const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
-const re = new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\][^\\n]*\\n([\\s\\S]*?)(?=^## \\[|^\\[[^\\]]+\\]:|$(?![\\s\\S]))`, 'm');
+const heading = version.replace(/\./g, '\\.');
+const re = new RegExp(`^## \\[${heading}\\][^\\n]*\\n([\\s\\S]*?)(?=^## \\[|^\\[[^\\]]+\\]:|$(?![\\s\\S]))`, 'm');
 const section = changelog.match(re)?.[1]?.trim() ?? '_Consulta CHANGELOG.md para el detalle de cambios._';
-const codename = changelog.match(new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\][^\\n]*·\\s*(.+)$`, 'm'))?.[1]?.trim();
-console.log(`# Monto ${tag}${codename ? ` — ${codename}` : ''}
+const codename = changelog.match(new RegExp(`^## \\[${heading}\\][^\\n]*·\\s*(.+)$`, 'm'))?.[1]?.trim();
+const title = `${tag}${codename ? ` — ${codename}` : ''}`;
+console.log(`# Monto ${title}
 
 ${section}
 

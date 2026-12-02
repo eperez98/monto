@@ -5,7 +5,7 @@ import { locale, tr } from '../lib/i18n';
 
 export interface ReportColumn { key: string; label: string; money?: boolean; align?: 'left' | 'right' }
 export interface ReportTable { name: string; columns: ReportColumn[]; rows: Array<Record<string, string | number | null>> }
-export interface Report { signatures?: [string,string]; title: string; subtitle: string; tables: ReportTable[]; summary?: Array<{ label: string; value: string }> }
+export interface Report { signatures?: [string,string]; professionalSignature?: string; statusStamp?: string; logo?: { data: string; width: number; height: number }; title: string; subtitle: string; tables: ReportTable[]; summary?: Array<{ label: string; value: string }> }
 
 // Brand palette (midnight + gold) for exported documents.
 const INK = [20, 48, 77] as const; // #14304D
@@ -134,9 +134,14 @@ export async function buildPDF(r: Report): Promise<Uint8Array> {
   const W = doc.internal.pageSize.getWidth();
   const M = 48;
 
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK);
-  doc.text('monto', M, 52);
-  doc.setFillColor(...GOLD); doc.circle(M + doc.getTextWidth('monto') + 4, 49.5, 2.2, 'F');
+  if (r.logo) {
+    const scale = Math.min(128 / r.logo.width, 35 / r.logo.height);
+    doc.addImage(r.logo.data, 'PNG', M, 22, r.logo.width * scale, r.logo.height * scale);
+  } else {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK);
+    doc.text('monto', M, 52);
+    doc.setFillColor(...GOLD); doc.circle(M + doc.getTextWidth('monto') + 4, 49.5, 2.2, 'F');
+  }
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
   doc.text(r.subtitle, W - M, 52, { align: 'right' });
   doc.setDrawColor(...RULE); doc.setLineWidth(0.6); doc.line(M, 64, W - M, 64);
@@ -144,6 +149,15 @@ export async function buildPDF(r: Report): Promise<Uint8Array> {
   doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.setTextColor(...INK);
   doc.text(r.title, M, 104);
   doc.setFillColor(...GOLD); doc.rect(M, 114, 28, 2, 'F');
+  if (r.statusStamp) {
+    const ink = [23, 101, 65] as const;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...ink);
+    const width = doc.getTextWidth(r.statusStamp) + 24;
+    const x = W - M - width;
+    doc.setDrawColor(...ink); doc.setLineWidth(0.9);
+    doc.roundedRect(x, 109, width, 21, 3, 3);
+    doc.text(r.statusStamp, x + width / 2, 123, { align: 'center' });
+  }
   let y = 140;
 
   if (r.summary?.length) {
@@ -189,14 +203,25 @@ export async function buildPDF(r: Report): Promise<Uint8Array> {
     const column = (W - 2*M - 24)/2;
     r.signatures.forEach((label,index)=>{
       const x=M+index*(column+24);
+      if (index === 1 && r.professionalSignature) {
+        doc.setFont('times', 'italic'); doc.setFontSize(25); doc.setTextColor(...INK);
+        doc.text(r.professionalSignature, x + 10, y + 53);
+      }
       doc.setDrawColor(...MUTED); doc.line(x,y+66,x+column,y+66);
-      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(label,x,y+81);
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);doc.text(label,x,y+81);
     });
   }
   const pages = doc.getNumberOfPages();
   const H = doc.internal.pageSize.getHeight();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
+    if (r.statusStamp) {
+      doc.saveGraphicsState();
+      doc.setGState(doc.GState({ opacity: 0.12 }));
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(42); doc.setTextColor(23, 101, 65);
+      doc.text(r.statusStamp, W / 2, H * 0.56, { align: 'center', angle: 28 });
+      doc.restoreGraphicsState();
+    }
     doc.setDrawColor(...RULE); doc.setLineWidth(0.6); doc.line(M, H - 40, W - M, H - 40);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
     doc.text(generated(), M, H - 26);

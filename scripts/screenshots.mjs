@@ -3,11 +3,14 @@
 // Pass --hero-only to rebuild the banners from the saved dashboards.
 // Writes assets/screenshots/{es,en}/*.png and assets/brand/readme-hero-{es,en}.png. No real data is used.
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const URL = process.env.E2E_URL ?? 'http://127.0.0.1:1420/';
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL });
+const staging = mkdtempSync(join(tmpdir(), 'monto-readme-'));
 
 const T = {
   es: { start: 'Comenzar', cont: 'Continuar', next: 'Siguiente', skip: 'No tengo este gasto', result: 'Ver resultado', go: 'Ir a mi panel', name: 'Ej. Carlos', family: 'Familia', household: 'Ej. Familia Rodríguez', other: 'Nombre 1', employer: 'Ej. Empresa Ejemplo, S.A.', first: 'Primera quincena', housing: 'Vivienda (alquiler o hipoteca)', balance: 'Saldo inicial', ready: 'Saldo disponible',
@@ -19,18 +22,33 @@ const T = {
 const captureLanguages = process.argv.includes('--hero-only') ? [] : ['es', 'en'];
 for (const lang of captureLanguages) {
   const t = T[lang];
-  const out = `assets/screenshots/${lang}`;
+  const out = join(staging, lang);
   mkdirSync(out, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: lang === 'es' ? 'es-PA' : 'en-US' });
-  await ctx.addInitScript(() => localStorage.setItem('monto:tour-done', '1'));
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 980 }, locale: lang === 'es' ? 'es-PA' : 'en-US', reducedMotion: 'reduce' });
+  await ctx.addInitScript((language) => {
+    localStorage.setItem('monto:lang', language);
+    localStorage.setItem('monto:tour-done', '1');
+    localStorage.setItem('monto:nav-pinned', '1');
+  }, lang);
   const page = await ctx.newPage();
-  const shot = async (name, wait = 1200) => { await page.waitForTimeout(wait); await page.screenshot({ path: `${out}/${name}.png` }); };
+  const shot = async (name, wait = 1200) => {
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(wait);
+    await page.screenshot({ path: join(out, `${name}.png`) });
+  };
   const btn = (name) => page.getByRole('button', { name, exact: true }).first().click();
+  const reportFailure = async (error) => {
+    await page.screenshot({ path: join(out, 'error.png') });
+    console.error((await page.locator('body').innerText()).slice(-2200));
+    await browser.close();
+    throw error;
+  };
 
-  await page.goto(URL);
-  await page.getByRole('button', { name: t.start }).waitFor({ timeout: 20000 });
-  await shot('onboarding-welcome');
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.getByRole('button', { name: t.start }).waitFor({ timeout: 60_000 }).catch(reportFailure);
+  if (lang === 'es') await shot('onboarding-welcome');
   await btn(t.start);
+  await btn(t.cont);
   await page.getByPlaceholder(t.name).fill('Carlos Rodríguez');
   await page.getByText(t.family, { exact: true }).first().click();
   await page.getByPlaceholder(t.household).fill(lang === 'es' ? 'Familia Rodríguez' : 'The Rodríguez Family');
@@ -39,7 +57,7 @@ for (const lang of captureLanguages) {
   await btn(t.cont);
   await page.getByPlaceholder(t.employer).fill(lang === 'es' ? 'Empresa Ejemplo, S.A.' : 'Example Company Inc.');
   await page.getByRole('textbox', { name: t.first }).fill('1250');
-  await shot('onboarding-salary');
+  if (lang === 'es') await shot('onboarding-salary');
   await btn(t.cont);
   await page.getByRole('textbox', { name: t.housing }).fill('650');
   await btn(t.next);
@@ -49,19 +67,20 @@ for (const lang of captureLanguages) {
   await page.waitForTimeout(450);
   await btn(t.next); // subscriptions: none
   await btn(t.result);
-  await shot('onboarding-expenses');
+  if (lang === 'es') await shot('onboarding-expenses');
   await btn(t.cont);
   await page.getByRole('textbox', { name: t.balance }).fill('3480');
   await btn(t.cont);
   await btn(t.cont);
   await btn(t.go);
-  await page.getByText(t.ready).waitFor({ timeout: 15000 });
+  await page.getByText(t.ready).waitFor({ timeout: 30_000 }).catch(reportFailure);
 
   // Seed months of fictional activity through the app's own data layer.
-  await page.evaluate(async (d) => {
+  await page.evaluate(async ({ lang, d }) => {
     const { useApp } = await import('/src/store/app.ts');
     const fin = await import('/src/db/repo/finance.ts');
     const pl = await import('/src/db/repo/planning.ts');
+    const { saveQuote } = await import('/src/db/repo/quotes.ts');
     const { payOccurrences } = await import('/src/domain/salary.ts');
     const { addMonths, addDays, today } = await import('/src/lib/dates.ts');
     const { engine: e, actor: a } = useApp.getState();
@@ -109,22 +128,58 @@ for (const lang of captureLanguages) {
     for (let m = 13; m >= 0; m--) { const x = addDays(addMonths(`${now.slice(0, 7)}-01`, -m), 9); if (x <= now) pl.payDebt(e, a, car.id, { amount: 29055, date: x, accountId: main.id }); }
     pl.createRecurring(e, a, { kind: 'expense', description: d.netflix, amount: 1599, currency: 'PAB', categoryId: cat('fun'), accountId: card.id, paymentMethod: 'credit', frequency: 'monthly', startDate: addDays(now, 3), autoPost: true, scope: 'family' });
     pl.createRecurring(e, a, { kind: 'expense', description: d.rent, amount: 65000, currency: 'PAB', categoryId: cat('home'), accountId: main.id, paymentMethod: 'ach', frequency: 'monthly', startDate: addMonths(`${now.slice(0, 7)}-01`, 1), autoPost: false, scope: 'family' });
+    pl.createReminder(e, a, { title: d.net, amount: 5499, currency: 'PAB', date: addDays(now, 7) });
+    const plan = [
+      { name: d.rent, amount: 65000, dueDay: 14 },
+      { name: d.net, amount: 5499, dueDay: 16 },
+      { name: d.power, amount: 8500, dueDay: 22 },
+      { name: lang === 'es' ? 'Seguro del hogar' : 'Home insurance', amount: 12500, dueDay: 4 },
+    ];
+    const month = now.slice(0, 7);
+    pl.saveExpensePlan(e, a, plan, a.id, month);
+    pl.setPlanPaid(e, a, plan[3], { paid: true, deduct: false, month });
+    saveQuote(e, a, {
+      company: lang === 'es' ? 'Estudio Ejemplo, S.A.' : 'Example Studio Inc.',
+      companyId: 'DEMO-2026-01', phone: '+507 0000-0000', email: 'studio@example.com',
+      terms: { kind: 'split', percent: 50 }, issuer: 'Carlos Rodríguez', cedula: 'DEMO-001', ruc: '',
+      bank: lang === 'es' ? 'Banco Ejemplo' : 'Example Bank', accountType: 'savings', account: '000-000000-0',
+      lines: [{ description: d.freelance, cents: 7500, basis: 'hour', hundredths: 800 }],
+    });
     await e.flush();
-  }, t.d);
+  }, { lang, d: t.d });
 
   const go = (route) => page.evaluate(async (r) => { const { useApp } = await import('/src/store/app.ts'); useApp.getState().go(r); }, route);
-  for (const r of ['dashboard', 'transactions', 'accounts', 'income', 'plan', 'budgets', 'goals', 'debts', 'family', 'calendar', 'reports', 'insights']) { await go(r); await shot(r, 1600); }
-  await go('dashboard');
-  await page.evaluate(async () => { const { useApp } = await import('/src/store/app.ts'); const { setPrefs } = await import('/src/db/repo/core.ts'); setPrefs(useApp.getState().engine, { theme: 'dark' }); });
-  await shot('dashboard-dark', 1800);
+  const routes = ['dashboard', 'transactions', 'income', 'budgets', 'goals', 'family', 'reports', 'quotes'];
+  if (lang === 'es') routes.push('accounts', 'debts', 'calendar', 'insights');
+  for (const r of routes) { await go(r); await shot(r, 1100); }
   await go('plan');
-  await shot('plan-dark', 1600);
+  await page.getByRole('tab', { name: lang === 'es' ? 'Próximos pagos' : 'Upcoming payments', exact: true }).waitFor();
+  await shot('plan');
+  await page.getByRole('tab', { name: lang === 'es' ? 'Calendario' : 'Calendar', exact: true }).click();
+  await shot('plan-calendar');
+  const appearance = (theme, palette) => page.evaluate(async (prefs) => {
+    const { useApp } = await import('/src/store/app.ts');
+    const { setPrefs } = await import('/src/db/repo/core.ts');
+    setPrefs(useApp.getState().engine, prefs);
+  }, { theme, palette });
+  await go('settings');
+  await btn(lang === 'es' ? 'Apariencia' : 'Appearance');
+  await shot('appearance');
+  await appearance('dark', 'mica');
+  await page.waitForFunction(() => document.documentElement.matches('.dark.theme-mica'));
+  await go('dashboard');
+  await shot('dashboard-dark');
+  if (lang === 'es') {
+    await go('plan');
+    await shot('plan-dark');
+  }
   await ctx.close();
+  console.log(`Capturas preparadas: ${lang}`);
 }
 
-// README banner with the localized dashboard captured above.
+// Stage images outside Vite's watched files until both browser sessions are done.
 const logo = readFileSync('assets/brand/app-icon.svg', 'utf8');
-const shotB64 = (lang, n) => readFileSync(`assets/screenshots/${lang}/${n}.png`).toString('base64');
+const shotB64 = (lang, n) => readFileSync(captureLanguages.length ? join(staging, lang, `${n}.png`) : `assets/screenshots/${lang}/${n}.png`).toString('base64');
 const heroFont = readFileSync('node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2').toString('base64');
 for (const lang of ['es', 'en']) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 560 } });
@@ -146,8 +201,10 @@ for (const lang of ['es', 'en']) {
     <div class="shot"><div class="bar"><span>Monto</span><span class="controls">− □ ×</span></div><img src="data:image/png;base64,${shotB64(lang, 'dashboard')}"></div>
   </body></html>`);
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: `assets/brand/readme-hero-${lang}.png` });
+  await page.screenshot({ path: join(staging, `readme-hero-${lang}.png`) });
   await page.close();
 }
 await browser.close();
+for (const lang of captureLanguages) cpSync(join(staging, lang), `assets/screenshots/${lang}`, { recursive: true });
+for (const lang of ['es', 'en']) cpSync(join(staging, `readme-hero-${lang}.png`), `assets/brand/readme-hero-${lang}.png`);
 console.log('Capturas listas');

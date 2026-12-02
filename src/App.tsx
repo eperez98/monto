@@ -9,6 +9,7 @@ import { endSession, getMember, getPrefs, getProfile, listMembers, seedCategorie
 import { runAutoPost } from './db/repo/planning';
 import { autoBackup, protectOldBackups } from './services/backup';
 import { notifyBillsDue } from './services/billAlerts';
+import { notifyQuoteDeadlines } from './services/quoteAlerts';
 import { checkForUpdate, updatesSupported, type UpdateInfo } from './services/updates';
 import { UpdatePrompt } from './components/layout/UpdatePrompt';
 import { ProfilePinGate } from './features/shell/ProfilePinGate';
@@ -31,7 +32,7 @@ import { PartnerSetupHost } from './features/family/PartnerWizard';
 import { TxEditor } from './features/transactions/TxEditor';
 import { Toaster, Button, useMotionOK, ease } from './components/ui';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { DEFAULT_PALETTE, type Member, type Palette } from './db/types';
+import { DEFAULT_PALETTE, PALETTES, type Member } from './db/types';
 import { tr } from './lib/i18n';
 import { IS_PREVIEW } from './lib/preview';
 
@@ -74,23 +75,19 @@ export default function App() {
 
   // ------------------------------------------------------------ theme & motion
   const applyVisual = useCallback((e: Engine | null) => {
-    const prefs: { theme: string; reducedMotion: string; palette?: Palette; density?: string } = e ? getPrefs(e) : { theme: 'system', reducedMotion: 'system' };
+    const prefs = e ? getPrefs(e) : { theme: 'system', reducedMotion: 'system', palette: DEFAULT_PALETTE, density: undefined };
     const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && sysDark);
     const sysReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const reduce = prefs.reducedMotion === 'on' || (prefs.reducedMotion === 'system' && sysReduce);
     document.documentElement.classList.toggle('dark', dark);
     const palette = prefs.palette ?? DEFAULT_PALETTE;
-    for (const p of ['glass', 'skeuo', 'classic', 'win11'] as const) document.documentElement.classList.toggle(`theme-${p}`, palette === p);
+    for (const p of PALETTES) document.documentElement.classList.toggle(`theme-${p}`, palette === p);
     document.documentElement.classList.toggle('reduce-motion', reduce);
     // Compact mode: the whole page 10 % smaller, like Ctrl + minus, so layouts that fill the window still fit.
     const compact = prefs.density === 'compact';
     if (isTauri() && !IS_PREVIEW) void import('@tauri-apps/api/webview').then(({ getCurrentWebview }) => getCurrentWebview().setZoom(compact ? 0.9 : 1)).catch(() => undefined);
     else document.documentElement.style.zoom = compact ? '0.9' : '';
-    // Windows 11 theme in the desktop app: the real Mica material of the system shows through the page background.
-    const mica = isTauri() && !IS_PREVIEW && palette === 'win11';
-    document.documentElement.classList.toggle('mica', mica);
-    void import('@tauri-apps/api/window').then(({ getCurrentWindow, Effect }) => (mica ? getCurrentWindow().setEffects({ effects: [Effect.Mica] }) : getCurrentWindow().clearEffects())).catch(() => document.documentElement.classList.remove('mica'));
     useApp.getState().setVisual({ dark, reducedMotion: reduce });
   }, []);
 
@@ -116,11 +113,12 @@ export default function App() {
     if (posted) useApp.getState().toast({ kind: 'info', title: tr('{posted} movimiento(s) programado(s) registrado(s)', { posted }), body: tr('Se registraron automáticamente los pagos recurrentes vencidos.') });
     // Daily copy, then encrypt any backup still saved in the clear by a version before 1.0.1.
     void autoBackup(e).then(() => protectOldBackups(e)).catch(() => undefined);
-    void notifyBillsDue(e, m.id).catch(() => undefined);
+    void notifyBillsDue(e, m.id).catch(() => undefined)
+      .then(() => notifyQuoteDeadlines(e, { id: m.id, role: m.role })).catch(() => undefined);
     const prefs = getPrefs(e);
     // On by default; the user can turn it off in Settings → Updates. Nothing installs without their OK.
     if (prefs.autoCheckUpdates !== false && updatesSupported()) {
-      void checkForUpdate().then((u) => { if (u) setUpdate(u); }).catch(() => undefined);
+      void checkForUpdate(false).then((u) => { if (u) setUpdate(u); }).catch(() => undefined);
     }
     setPhase('app');
   }, []);

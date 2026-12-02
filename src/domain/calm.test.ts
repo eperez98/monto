@@ -14,6 +14,12 @@ describe('dashboard cards', () => {
     expect(moveCard(list, 1, -1).map((c) => c.key).slice(0, 2)).toEqual([list[1].key, list[0].key]);
     expect(moveCard(list, 0, -1)).toBe(list);
   });
+  it('places new activity before pending payments without changing saved preferences', () => {
+    const cards = resolveCards([{ key: 'quick', on: false }, { key: 'pending', on: true }, { key: 'balances', on: true }]);
+    expect(cards.slice(0, 4)).toEqual([
+      { key: 'quick', on: false }, { key: 'recent', on: true }, { key: 'pending', on: true }, { key: 'balances', on: true },
+    ]);
+  });
 });
 
 describe('month recap', () => {

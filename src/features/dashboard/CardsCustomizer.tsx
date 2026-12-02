@@ -6,6 +6,7 @@ export const CARD_LABEL: Record<DashCard, () => string> = {
   balances: () => tr('Saldo, gasto y balance del período'),
   recap: () => tr('Tu mes en resumen (primeros días del mes)'),
   quick: () => tr('Accesos rápidos'),
+  recent: () => tr('Actividad reciente'),
   chart: () => tr('Gráfico de ingresos y gastos'),
   pending: () => tr('Pagos pendientes'),
   goals: () => tr('Objetivos de ahorro'),

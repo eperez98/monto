@@ -258,6 +258,39 @@ mod tests {
     }
 
     #[test]
+    fn ql_update_is_stable_and_newer_than_the_design_candidate() {
+        let name = "Monto_1.0.8_x64.zip";
+        let mut release = rel("v1.0.8", false, &[name]);
+        release.name = Some("Monto 1.0.3A - QL Update".into());
+        release.assets[0].browser_download_url =
+            format!("https://github.com/{REPO}/releases/download/v1.0.8/{name}");
+        let releases = [release];
+        for current in ["1.0.7", "1.0.8-rc.1"] {
+            let update = pick_update(&releases, current, false, false).unwrap();
+            assert_eq!(update.version, "1.0.8");
+            assert_eq!(update.name, "Monto 1.0.3A - QL Update");
+            assert!(!update.prerelease);
+            assert!(is_official_package(&update));
+        }
+    }
+
+    #[test]
+    fn ql_patch_is_available_to_1_0_3a_via_a_normal_update() {
+        let name = "Monto_1.0.9_x64.zip";
+        let mut release = rel("v1.0.9", false, &[name]);
+        release.name = Some("Monto 1.0.3B — QL Update".into());
+        release.assets[0].browser_download_url =
+            format!("https://github.com/{REPO}/releases/download/v1.0.9/{name}");
+        let releases = [rel("v1.0.8", false, &["Monto_1.0.8_x64.zip"]), release];
+        let update = pick_update(&releases, "1.0.8", false, false).unwrap();
+        assert_eq!(update.version, "1.0.9");
+        assert_eq!(update.name, "Monto 1.0.3B — QL Update");
+        assert!(is_official_package(&update));
+        assert!(pick_update(&releases, "1.0.9", false, false).is_none());
+        assert_eq!(pick_update(&releases, "1.0.9", false, true).unwrap().version, "1.0.9");
+    }
+
+    #[test]
     fn accepts_the_numeric_package_for_revision_1_0_2_2a() {
         let name = "Monto_1.0.5_x64.zip";
         let mut release = rel("v1.0.5", false, &[name]);
