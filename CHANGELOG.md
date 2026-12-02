@@ -12,22 +12,26 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [1.0.3C] - 2026-12-02 · QL Update
 
-- Las cotizaciones se abren y editan en el inventario. Puedes retirar la evidencia de aprobación, ajustar la vigencia y añadir un logo al PDF.
-- PayPal y Yappy pueden aparecer como instrucciones de pago. Al cobrar, puedes registrar el ingreso en Movimientos. En ACH internacional, la comisión bancaria se resta del importe registrado.
+Esta publicación reúne los cambios de la serie 1.0.3 y sustituye a 1.0.3A y 1.0.3B en GitHub Releases.
 
-- El Cotizador muestra los precios, totales, cobros y PDF en dólares estadounidenses (USD). Los importes guardados conservan su valor numérico.
+### El Cotizador
 
-- Al registrar un cobro, Monto genera una copia de la cotización PDF con el sello y la marca de agua «COBRADO / PAGADO». Puedes descargarla otra vez desde el inventario.
-
-- **El Cotizador.** Registra cobros por ACH, Yappy, PayPal o ACH internacional, con comprobante opcional. Puedes revertir el cobro y conservar la aprobación.
-- **Plazos.** Avisa cuando se acercan o vencen los 10 días para confirmar y los 15 días para cobrar, contados desde la emisión.
-- **Cotización PDF.** El archivo incluye la fecha de emisión, la relación y la razón. Si el emisor es Erick A. Perez, su nombre aparece con estilo de firma.
+- Abre y edita las cotizaciones en el inventario. Retira la evidencia de una aprobación para editar y solicitar aprobación de nuevo.
+- Configura la vigencia, el país del cliente, varios correos de contacto y un logo propio. Los precios, totales y PDF usan dólares estadounidenses (USD).
+- Ofrece ACH, ACH internacional, PayPal con correo de pago o Yappy con teléfono o usuario. Al cobrar, puedes adjuntar un comprobante o guardar el cobro sin archivo.
+- Agrega el ingreso neto a Movimientos en la cuenta elegida. En ACH internacional se resta la comisión bancaria. Al deshacer el cobro se conserva la aprobación y se retira el movimiento vinculado.
+- El inventario muestra los avisos de confirmación y cobro. Los plazos de referencia son 10 días para confirmar y 15 para cobrar desde la emisión. Windows puede avisar al iniciar Monto.
+- La cotización cobrada genera un PDF con sello y marca de agua, además del recibo. El nombre del archivo usa fecha, relación y razón. Si el emisor es Erick A. Perez, su nombre aparece con estilo de firma.
 
 ## [1.0.3B] - 2026-12-01 · QL Update
+
+Publicación sustituida por 1.0.3C.
 
 - **Actualizaciones.** «Volver a descargar la última versión» permite reinstalar la versión actual. La búsqueda normal sigue ofreciendo solo versiones posteriores.
 
 ## [1.0.3A] - 2026-12-01 · QL Update
+
+Publicación sustituida por 1.0.3C.
 
 ### Republicación
 

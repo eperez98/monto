@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-en.png" alt="Monto. Your finances, in order. A preview of the Windows app." width="100%" />
 
-[![Download Monto 1.0.3B — QL Update for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.3B%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.9)
+[![Download Monto 1.0.3C — QL Update for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.3C%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.10)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible with Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -60,15 +60,11 @@ Reports cover income, expenses, cash flow and trends by category or period. You 
 
 ## Quotes and receipts
 
-**Quote Builder** is available for Panama profiles. Select the client’s country, add one or more contact email addresses, and price work by unit, hour or day. For hourly work, enter the service, hours and rate. Monto calculates the total. You can include instructions for a BAC international transfer and an additional note in the PDF.
+**Quote Builder** is available for Panama profiles. Price work in USD by unit, hour or day. Set the quote’s expiration date, add the client’s country and contact emails, and include your logo, payment instructions and an optional note in the PDF. Payment instructions can use ACH, international ACH, PayPal or Yappy.
 
-A pending quote displays its approval status and 15-day validity. Export a PDF with signature spaces, attach the client’s approval and generate a receipt once payment is confirmed.
+Open and edit quotes in the inventory. Attach the client’s approval, or remove it to edit and request approval again. When a payment arrives, you can attach proof and add the net income to Transactions. Monto deducts any international ACH fee you enter. The paid-stamped quote and the receipt are available as separate PDFs.
 
-| Hourly service | BAC transfer instructions |
-| --- | --- |
-| <img src="src/assets/whatsnew/cotizador-hours-en.jpg" alt="Service, number of hours and hourly rate" /> | <img src="src/assets/whatsnew/cotizador-wire-en.jpg" alt="BAC SWIFT code, beneficiary address and fee notice" /> |
-
-![Quote Builder showing an example service quote in balboas](assets/screenshots/en/quotes.png)
+![A paid service quote expanded in the inventory, with amounts in USD](assets/screenshots/en/quotes.png)
 
 ## Privacy and appearance
 
@@ -96,7 +92,7 @@ Panama profiles support balboas and US dollars, with payment methods such as Yap
 
 ## QL Update
 
-**1.0.3B — QL Update** fixes reinstalling the current version from Settings. It includes the redesigned Overview, calendar and list views for Monthly expenses, and four visual styles. [Changelog](CHANGELOG.md#103b---2026-12-01--ql-update) · [Published releases](https://github.com/eperez98/monto/releases)
+**1.0.3C — QL Update** includes the entire 1.0.3 series. It brings the redesigned Overview and Monthly expenses, four themes and an adaptive logo, the reinstall fix, and the updated USD Quote Builder. [Changelog](CHANGELOG.md#103c---2026-12-02--ql-update) · [Release notes](https://github.com/eperez98/monto/releases/tag/v1.0.10)
 
 ## About the project
 
