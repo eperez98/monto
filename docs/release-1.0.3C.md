@@ -2,11 +2,15 @@
 
 ## English
 
+- Recording payment generates a copy of the quote PDF with a paid stamp and watermark. Download it again from the quote inventory.
+
 - Record payment by ACH, Yappy, PayPal or international ACH, with an optional attachment. Mark a quote as unpaid to restore its Approved status.
 - Quote Builder tracks confirmation within 10 days and payment within 15 days of issue. It shows deadlines in the inventory and sends reminders on Windows when enabled.
 - Quote PDF names use the issue date, relationship and purpose. The professional signature line displays the styled name Erick A. Perez when he is the issuer.
 
 ## Español
+
+- Al registrar un cobro, Monto genera una copia de la cotización PDF con el sello y la marca de agua «COBRADO / PAGADO». Puedes volver a descargarla desde el inventario.
 
 - Registra cobros por ACH, Yappy, PayPal o ACH internacional con comprobante opcional. Usa **Marcar como no cobrada** para volver al estado **Aprobada**.
 - El Cotizador muestra los plazos de 10 días para confirmar y 15 días para cobrar desde la emisión. Si los recordatorios están activos, también avisa en Windows.

@@ -107,7 +107,9 @@ const status = (q: Quote) =>
           : tr('Pendiente');
 
 async function download(q: Quote, receipt = false) {
-  const paid = receipt && q.outcome.status === 'paid' ? q.outcome : null;
+  const payment = q.outcome.status === 'paid' ? q.outcome : null;
+  const paid = receipt ? payment : null;
+  const stamped = !!payment && !paid;
   const heading = paid ? tr('Recibo') : tr('Cotización - Servicios Profesionales');
   const hourly = q.lines.every((line) => line.basis === 'hour');
   const table = (name: string, rows: [string, string][]): ReportTable => ({
@@ -120,6 +122,7 @@ async function download(q: Quote, receipt = false) {
   });
   const report: Report = {
       title: heading,
+      statusStamp: stamped ? tr('COBRADO / PAGADO') : undefined,
       signatures: paid ? undefined : [tr('Firma de aprobación del cliente'), tr('Firma del profesional')],
       professionalSignature: paid ? undefined : issuerSignature(q.issuer),
       subtitle: q.company + ' · ' + (paid?.paidOn ?? q.date),
@@ -128,7 +131,8 @@ async function download(q: Quote, receipt = false) {
           [tr('Cotización'), q.id],
           ...(paid ? [[tr('Recibo'), paid.receiptId] as [string, string]] : []),
           [tr('Empresa destinataria'), q.company],
-          ...(paid?.method ? [[tr('Método de pago'), paymentLabels()[paid.method]] as [string, string]] : []),
+          ...(stamped ? [[tr('Fecha de cobro'), formatDate(payment.paidOn)] as [string, string]] : []),
+          ...(payment?.method ? [[tr('Método de pago'), paymentLabels()[payment.method]] as [string, string]] : []),
           ...(q.relationship ? [[tr('Relación'), q.relationship] as [string, string]] : []),
           ...(q.purpose ? [[tr('Razón'), q.purpose] as [string, string]] : []),
           ...(q.clientCountry ? [[tr('País del cliente'), countryNames.of(q.clientCountry) ?? q.clientCountry] as [string, string]] : []),
@@ -171,7 +175,7 @@ async function download(q: Quote, receipt = false) {
             { description: tr('Total'), value: total(q) },
           ],
         },
-        ...(!paid?.method ? [table(tr('Información bancaria para pagos'), [
+        ...(!payment?.method ? [table(tr('Información bancaria para pagos'), [
           [tr('Método de pago'), paymentMethod(q)],
           [tr('Nombre del banco'), q.bank],
           [tr('Tipo de cuenta'), typeLabel(q.accountType)],
@@ -189,7 +193,7 @@ async function download(q: Quote, receipt = false) {
   if (paid) return exportPDF(report, 'recibo-' + paid.receiptId);
   const relationship = filePart(q.relationship || q.company, 'cliente');
   const purpose = filePart(q.purpose || q.lines[0]?.description || '', 'servicio');
-  return saveFile(`cotizacion-${q.date}-${relationship}-${purpose}.pdf`, await buildPDF(report),
+  return saveFile(`cotizacion-${q.date}-${relationship}-${purpose}${stamped ? '-pagado' : ''}.pdf`, await buildPDF(report),
     [{ name: 'PDF', extensions: ['pdf'] }], 'application/pdf');
 }
 
@@ -522,7 +526,14 @@ function CollectionForm({ quote, onClose }: { quote: Quote; onClose: () => void 
     try {
       if (attach && file && file.size > evidenceLimit) throw new Error(tr('La evidencia debe pesar como máximo 8 MB.'));
       const bytes = attach && file ? new Uint8Array(await file.arrayBuffer()) : undefined;
-      if (mutate((e, a) => collectQuote(e, a, quote.id, method, bytes), tr('Recibo generado'))) onClose();
+      const collected = mutate((e, a) => collectQuote(e, a, quote.id, method, bytes), tr('Recibo generado'));
+      if (!collected) return;
+      onClose();
+      try {
+        await download(collected);
+      } catch (err) {
+        toast({ kind: 'error', title: tr('Cobro registrado. No se pudo guardar el PDF.'), body: (err as Error).message });
+      }
     } catch (err) {
       toast({ kind: 'error', title: tr('Operación fallida'), body: (err as Error).message });
     } finally {
@@ -714,7 +725,7 @@ function Inventory() {
           )}
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="secondary" icon="download" onClick={() => pdf(q)}>
-              {tr('Cotización PDF')}
+              {q.outcome.status === 'paid' ? tr('Cotización pagada PDF') : tr('Cotización PDF')}
             </Button>
             {q.outcome.status === 'paid' && <Button icon="download" onClick={() => pdf(q, true)}>{tr('Recibo PDF')}</Button>}
             {q.outcome.status === 'paid' && q.outcome.hasProof && (

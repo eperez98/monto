@@ -180,6 +180,7 @@ export function collectQuote(e: Engine, a: Actor, id: string, method: QuotePayme
     q.outcome = { status: 'paid', paidOn: today(), receiptId: uid(), method: paymentMethod, hasProof: !!proof };
     persist(e, a, items);
   });
+  return q;
 }
 
 export function undoQuoteCollection(e: Engine, a: Actor, id: string) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toCSV, toMarkdown, type Report } from './export';
+import { buildPDF, toCSV, toMarkdown, type Report } from './export';
 
 const report: Report = {
   title: 'Informe', subtitle: 'Noviembre 2026',
@@ -8,6 +8,16 @@ const report: Report = {
 };
 
 describe('exports', () => {
+  it('adds one visible paid stamp and a watermark to every page of a paid PDF', async () => {
+    const table = { ...report.tables[0], rows: Array.from({ length: 120 }, (_, i) => ({ d: `Servicio ${i + 1}`, a: 1000 })) };
+    const pdf = new TextDecoder().decode(await buildPDF({ ...report, tables: [table], statusStamp: 'COBRADO / PAGADO' }));
+    const pages = pdf.match(/\/Type \/Page\b/g)?.length ?? 0;
+    expect(pages).toBeGreaterThan(1);
+    expect(pdf.match(/\(COBRADO \/ PAGADO\)/g)).toHaveLength(pages + 1);
+    const ordinary = new TextDecoder().decode(await buildPDF(report));
+    expect(ordinary).not.toContain('COBRADO / PAGADO');
+  });
+
   it('builds Notion-ready Markdown tables with right-aligned money and escaped pipes', () => {
     const md = toMarkdown(report);
     expect(md).toContain('# Informe');
