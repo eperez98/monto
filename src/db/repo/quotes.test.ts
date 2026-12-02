@@ -6,6 +6,12 @@ import {
   approveQuote,
   approvalEvidence,
   closeQuote,
+  collectQuote,
+  quoteDeadline,
+  quotePaymentProof,
+  undoQuoteCollection,
+  confirmationDue,
+  collectionDue,
   expires,
   installments,
   quoteEmails,
@@ -93,13 +99,13 @@ it('preserves the agreed amount and ACH details in a single receipt', async () =
     { ...draft, lines: [{ description: 'Diseño final', cents: 15550, basis: 'hour', hundredths: 125 }] },
     id,
   );
-  expect(() => closeQuote(e, actor, id)).toThrow();
+  expect(() => collectQuote(e, actor, id, 'ach')).toThrow();
   expect(() => approveQuote(e, actor, id, new Uint8Array([0]))).toThrow();
   const proof = new TextEncoder().encode('%PDF-1.4\nsample');
   approveQuote(e, actor, id, proof);
   expect(approvalEvidence(e, actor, id).bytes).toEqual(proof);
   expect(() => saveQuote(e, actor, draft, id)).toThrow();
-  closeQuote(e, actor, id);
+  collectQuote(e, actor, id, 'ach');
   const [paid] = quotes(e, actor);
   expect(paid.outcome).toMatchObject({ status: 'paid', receiptId: expect.any(String) });
   expect(paid.account).toBe('00001234');
@@ -107,7 +113,34 @@ it('preserves the agreed amount and ACH details in a single receipt', async () =
   expect(quoteTotal(paid)).toBe(19438);
   expect(installments(quoteTotal(paid), draft.terms)).toEqual({ initial: 5831, final: 13607 });
   expect(() => saveQuote(e, actor, draft, id)).toThrow();
-  expect(() => closeQuote(e, actor, id)).toThrow();
+  expect(() => collectQuote(e, actor, id, 'ach')).toThrow();
+  e.close();
+});
+
+it('reverts a collection without losing approval and allows recording a new payment without proof', async () => {
+  const { e, actor } = await freshEngine();
+  saveQuote(e, actor, { ...draft, relationship: 'Cliente', purpose: 'Servicio profesional' });
+  const [initial] = quotes(e, actor);
+  const evidence = new TextEncoder().encode('%PDF-1.4\napproval');
+  const proof = new TextEncoder().encode('%PDF-1.4\npayment');
+  expect(quoteDeadline(initial)).toEqual({ kind: 'confirmation', date: confirmationDue(initial.date) });
+  approveQuote(e, actor, initial.id, evidence);
+  expect(quoteDeadline(quotes(e, actor)[0])).toEqual({ kind: 'collection', date: collectionDue(initial.date) });
+  expect(() => collectQuote(e, actor, initial.id, 'yappy', new Uint8Array([1]))).toThrow();
+  collectQuote(e, actor, initial.id, 'yappy', proof);
+  const [paid] = quotes(e, actor);
+  expect(paid.outcome).toMatchObject({ status: 'paid', method: 'yappy', hasProof: true, receiptId: expect.any(String) });
+  expect(quotePaymentProof(e, actor, initial.id).bytes).toEqual(proof);
+  expect(quoteDeadline(paid)).toBeNull();
+  undoQuoteCollection(e, actor, initial.id);
+  const [restored] = quotes(e, actor);
+  expect(restored).toMatchObject({ approvedOn: paid.approvedOn, outcome: { status: 'approved' }, relationship: 'Cliente', purpose: 'Servicio profesional' });
+  expect(approvalEvidence(e, actor, initial.id).bytes).toEqual(evidence);
+  expect(() => quotePaymentProof(e, actor, initial.id)).toThrow();
+  collectQuote(e, actor, initial.id, 'paypal');
+  const [repaid] = quotes(e, actor);
+  expect(repaid.outcome).toMatchObject({ status: 'paid', method: 'paypal', hasProof: false });
+  if (paid.outcome.status === 'paid' && repaid.outcome.status === 'paid') expect(repaid.outcome.receiptId).not.toBe(paid.outcome.receiptId);
   e.close();
 });
 
@@ -142,7 +175,7 @@ it('requires a cancellation reason and isolates the issuer and country', async (
   expect(() => closeQuote(e, actor, id, ' ')).toThrow();
   closeQuote(e, actor, id, 'Cambio de alcance');
   expect(quotes(e, actor)[0].outcome).toEqual({ status: 'cancelled', reason: 'Cambio de alcance' });
-  expect(() => closeQuote(e, actor, id)).toThrow();
+  expect(() => collectQuote(e, actor, id, 'ach')).toThrow();
   expect(quotes(e, { ...actor, id: 'otro' })).toEqual([]);
   setProfile(e, { country: 'CO' });
   expect(() => saveQuote(e, actor, draft)).toThrow();

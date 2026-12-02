@@ -17,10 +17,17 @@ import {
   BAC_INTERNATIONAL,
   QUOTE_EMAIL_LIMIT,
   QUOTE_NOTE_LIMIT,
+  QUOTE_PAYMENT_METHODS,
   approveQuote,
   approvalEvidence,
   evidenceLimit,
   expires,
+  confirmationDue,
+  collectionDue,
+  quoteDeadline,
+  collectQuote,
+  undoQuoteCollection,
+  quotePaymentProof,
   installments,
   lineAmount,
   quoteEmail,
@@ -31,16 +38,17 @@ import {
   saveQuote,
   type Quote,
   type QuoteDraft,
+  type QuotePaymentMethod,
 } from '../../db/repo/quotes';
 import { centsToInput, formatMoney, parseMoney } from '../../lib/money';
 import { locale, tr } from '../../lib/i18n';
 import { QUOTE_COUNTRIES } from '../../domain/quoteCountries';
-import { exportPDF, type ReportTable } from '../../services/export';
+import { buildPDF, exportPDF, type Report, type ReportTable } from '../../services/export';
 import { useApp } from '../../store/app';
 import { Icon } from '../../icons';
 
 import { saveFile } from '../../services/files';
-import { today } from '../../lib/dates';
+import { formatDate, today } from '../../lib/dates';
 
 const countryNames = new Intl.DisplayNames(locale, { type: 'region' });
 const countries = QUOTE_COUNTRIES.map((code) => ({ code, name: countryNames.of(code) ?? code }))
@@ -48,8 +56,14 @@ const countries = QUOTE_COUNTRIES.map((code) => ({ code, name: countryNames.of(c
 
 const basisLabels = () => ({ unit: tr('Por unidad'), hour: tr('Por hora'), day: tr('Por día') });
 const transferNotice = () => tr('La transferencia debe ser mayor a USD 40 para cubrir las comisiones de este servicio.');
-const quoteNotice = () => tr('Esta cotización está pendiente de aprobación por parte del cliente y puede recibir cambios. Tiene una vigencia de 15 días desde su emisión.');
+const quoteNotice = () => tr('Confirma la cotización dentro de 10 días. El plazo máximo de cobro es de 15 días desde su emisión.');
 const paymentMethod = (q: Quote) => q.internationalTransfer ? tr('Transferencia internacional') : 'ACH';
+const paymentLabels = () => ({ ach: 'ACH', yappy: 'Yappy', paypal: 'PayPal', 'international-ach': tr('ACH internacional') });
+const filePart = (value: string, fallback: string) =>
+  value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 48).replace(/^-|-$/g, '') || fallback;
+const issuerSignature = (issuer: string) =>
+  /^erick (?:a\.?|arturo) perez(?: cazorla)?$/i.test(issuer.normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' '))
+    ? 'Erick A. Perez' : undefined;
 const rateLabel = (basis: QuoteDraft['lines'][number]['basis']) =>
   basis === 'hour' ? tr('Precio por hora (PAB)') : basis === 'day' ? tr('Precio por día (PAB)') : tr('Precio por unidad (PAB)');
 const termLabels = () => ({
@@ -70,6 +84,8 @@ function paymentText(amount: number, terms: QuoteDraft['terms']) {
 const labels = () => ({
   company: tr('Empresa destinataria'),
   companyId: tr('Número de identificación de la empresa'),
+  relationship: tr('Relación'),
+  purpose: tr('Razón'),
   phone: tr('Teléfono de contacto'),
   issuer: tr('Nombre del emisor'),
   cedula: tr('Cédula'),
@@ -102,16 +118,19 @@ async function download(q: Quote, receipt = false) {
     ],
     rows: rows.map(([field, value]) => ({ field, value })),
   });
-  return exportPDF(
-    {
+  const report: Report = {
       title: heading,
       signatures: paid ? undefined : [tr('Firma de aprobación del cliente'), tr('Firma del profesional')],
+      professionalSignature: paid ? undefined : issuerSignature(q.issuer),
       subtitle: q.company + ' · ' + (paid?.paidOn ?? q.date),
       tables: [
         table(tr('Datos del documento'), [
           [tr('Cotización'), q.id],
           ...(paid ? [[tr('Recibo'), paid.receiptId] as [string, string]] : []),
           [tr('Empresa destinataria'), q.company],
+          ...(paid?.method ? [[tr('Método de pago'), paymentLabels()[paid.method]] as [string, string]] : []),
+          ...(q.relationship ? [[tr('Relación'), q.relationship] as [string, string]] : []),
+          ...(q.purpose ? [[tr('Razón'), q.purpose] as [string, string]] : []),
           ...(q.clientCountry ? [[tr('País del cliente'), countryNames.of(q.clientCountry) ?? q.clientCountry] as [string, string]] : []),
           ...(q.companyId ? [[tr('Número de identificación de la empresa'), q.companyId] as [string, string]] : []),
           ...(q.phone ? [[tr('Teléfono de contacto'), q.phone] as [string, string]] : []),
@@ -120,6 +139,8 @@ async function download(q: Quote, receipt = false) {
             ? [[tr('Válida hasta'), expires(q)] as [string, string]]
             : []),
           ...(q.outcome.status === 'open' ? [[tr('Aviso de la cotización'), quoteNotice()] as [string, string]] : []),
+          [tr('Confirmar antes del'), formatDate(confirmationDue(q.date))],
+          [tr('Cobrar a más tardar el'), formatDate(collectionDue(q.date))],
           ...(q.approvedOn ? [[tr('Fecha de aprobación'), q.approvedOn] as [string, string]] : []),
           ...(q.terms
             ? [[tr('Condiciones de pago'), paymentText(total(q), q.terms)] as [string, string]]
@@ -150,7 +171,7 @@ async function download(q: Quote, receipt = false) {
             { description: tr('Total'), value: total(q) },
           ],
         },
-        table(tr('Información bancaria para pagos'), [
+        ...(!paid?.method ? [table(tr('Información bancaria para pagos'), [
           [tr('Método de pago'), paymentMethod(q)],
           [tr('Nombre del banco'), q.bank],
           [tr('Tipo de cuenta'), typeLabel(q.accountType)],
@@ -161,12 +182,15 @@ async function download(q: Quote, receipt = false) {
             [tr('Código SWIFT'), BAC_INTERNATIONAL.swift],
             [tr('Aviso de BAC'), transferNotice()],
           ] as [string, string][] : []),
-        ]),
+        ])] : []),
         ...(!paid && q.extraNote ? [table(tr('Nota extra'), [[tr('Nota extra'), q.extraNote]])] : []),
       ],
-    },
-    (paid ? 'recibo-' : 'cotizacion-') + (paid?.receiptId ?? q.id),
-  );
+  };
+  if (paid) return exportPDF(report, 'recibo-' + paid.receiptId);
+  const relationship = filePart(q.relationship || q.company, 'cliente');
+  const purpose = filePart(q.purpose || q.lines[0]?.description || '', 'servicio');
+  return saveFile(`cotizacion-${q.date}-${relationship}-${purpose}.pdf`, await buildPDF(report),
+    [{ name: 'PDF', extensions: ['pdf'] }], 'application/pdf');
 }
 
 function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
@@ -174,6 +198,8 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
   const [fields, setFields] = useState({
     company: quote?.company ?? '',
     companyId: quote?.companyId ?? '',
+    relationship: quote?.relationship ?? '',
+    purpose: quote?.purpose ?? '',
     phone: quote?.phone ?? '',
     issuer: quote?.issuer ?? '',
     cedula: quote?.cedula ?? '',
@@ -238,7 +264,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
       <Input
         value={fields[k]}
         type={k === 'phone' ? 'tel' : 'text'}
-        maxLength={k === 'companyId' ? 80 : k === 'ruc' ? 60 : 180}
+        maxLength={k === 'companyId' || k === 'relationship' ? 80 : k === 'purpose' ? 120 : k === 'ruc' ? 60 : 180}
         onChange={(ev) => setFields({ ...fields, [k]: ev.target.value })}
       />
     </Field>
@@ -263,7 +289,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
             },
             quote?.id,
           ),
-        tr('Cotización guardada'),
+        quote ? tr('Cotización guardada') : { title: tr('Cotización guardada'), body: quoteNotice() },
       )
     )
       onClose();
@@ -283,6 +309,8 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
       <div className="grid gap-4 sm:grid-cols-2">
         {field('company')}
         {field('companyId')}
+        {field('relationship')}
+        {field('purpose')}
         {field('phone')}
         <Field label={tr('País del cliente')}>
           <Select value={clientCountry} onChange={(ev) => setClientCountry(ev.target.value)}>
@@ -479,6 +507,62 @@ function ApprovalForm({ onApprove }: { onApprove: (file: File) => Promise<void> 
     </div>
   );
 }
+
+function CollectionForm({ quote, onClose }: { quote: Quote; onClose: () => void }) {
+  const mutate = useMutate();
+  const toast = useApp((s) => s.toast);
+  const [method, setMethod] = useState<QuotePaymentMethod | ''>('');
+  const [attach, setAttach] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const labels = paymentLabels();
+  const submit = async () => {
+    if (!method || (attach && !file)) return;
+    setBusy(true);
+    try {
+      if (attach && file && file.size > evidenceLimit) throw new Error(tr('La evidencia debe pesar como máximo 8 MB.'));
+      const bytes = attach && file ? new Uint8Array(await file.arrayBuffer()) : undefined;
+      if (mutate((e, a) => collectQuote(e, a, quote.id, method, bytes), tr('Recibo generado'))) onClose();
+    } catch (err) {
+      toast({ kind: 'error', title: tr('Operación fallida'), body: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal open title={tr('Registrar cobro')} subtitle={quote.company + ' · ' + formatMoney(total(quote))}
+      onClose={() => { if (!busy) onClose(); }} width={480}
+      footer={<Button disabled={!method || (attach && !file)} loading={busy} onClick={() => void submit()}>{tr('Marcar como cobrada')}</Button>}>
+      <div className="space-y-4">
+        <Field label={tr('Método de pago')}>
+          <Select value={method} onChange={(ev) => setMethod(ev.target.value as QuotePaymentMethod | '')}>
+            <option value="">{tr('Selecciona un método de pago')}</option>
+            {QUOTE_PAYMENT_METHODS.map((option) => <option value={option} key={option}>{labels[option]}</option>)}
+          </Select>
+        </Field>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={attach} onChange={(ev) => { setAttach(ev.target.checked); setFile(null); }} />
+          {tr('Adjuntar comprobante de pago')}
+        </label>
+        {attach ? <Field label={tr('Comprobante de pago')} hint={tr('PDF, PNG o JPG · máximo 8 MB')}>
+          <Input type="file" accept="application/pdf,image/png,image/jpeg" onChange={(ev) => setFile(ev.target.files?.[0] ?? null)} />
+        </Field> : <p className="text-sm text-muted">{tr('El cobro se guardará sin comprobante.')}</p>}
+      </div>
+    </Modal>
+  );
+}
+
+function deadlineText(quote: Quote) {
+  const deadline = quoteDeadline(quote);
+  if (!deadline) return null;
+  const date = formatDate(deadline.date);
+  const late = deadline.date < today();
+  const title = deadline.kind === 'confirmation'
+    ? tr('Confirmar antes del {date}', { date })
+    : tr('Cobrar a más tardar el {date}', { date });
+  return late ? tr('Plazo vencido · {deadline}', { deadline: title }) : title;
+}
+
 function Inventory() {
   const engine = useEngine();
   const a = useActor(),
@@ -490,7 +574,8 @@ function Inventory() {
   const [editor, setEditor] = useState<Quote | null | undefined>(undefined),
     [selected, setSelected] = useState(''),
     [cancel, setCancel] = useState(false),
-    [reason, setReason] = useState('');
+    [reason, setReason] = useState(''),
+    [collect, setCollect] = useState(false);
   const q = list.find((v) => v.id === selected);
   const upload = async (item: Quote, file: File) => {
     try {
@@ -515,6 +600,16 @@ function Inventory() {
     void download(item, receipt).catch((err: Error) =>
       toast({ kind: 'error', title: tr('Operación fallida'), body: err.message }),
     );
+  const paymentProof = async (item: Quote) => {
+    try {
+      const { bytes, extension } = quotePaymentProof(engine, a, item.id);
+      await saveFile('comprobante-' + item.id + '.' + extension, bytes, [
+        { name: tr('Comprobante de pago'), extensions: [extension] },
+      ]);
+    } catch (err) {
+      toast({ kind: 'error', title: tr('Operación fallida'), body: (err as Error).message });
+    }
+  };
   return (
     <div>
       <PageHeader
@@ -543,6 +638,7 @@ function Inventory() {
                 <span className="min-w-0">
                   <span className="block truncate">{v.company}</span>
                   <small className="block text-muted">{v.date} · {status(v)}</small>
+                  <small className="block text-muted">{deadlineText(v)}</small>
                 </span>
               </span>
               <strong>{formatMoney(total(v))}</strong>
@@ -550,7 +646,7 @@ function Inventory() {
           ))
         )}
       </Card>
-      {q && editor === undefined && !cancel && (
+      {q && editor === undefined && !cancel && !collect && (
         <Modal
           open
           onClose={() => setSelected('')}
@@ -573,11 +669,13 @@ function Inventory() {
             {tr('Total')} · {formatMoney(total(q))}
           </p>
           {q.companyId && <p>{tr('Número de identificación de la empresa')} · {q.companyId}</p>}
+          {q.relationship && <p>{tr('Relación')} · {q.relationship}</p>}
+          {q.purpose && <p>{tr('Razón')} · {q.purpose}</p>}
           {q.clientCountry && <p>{tr('País del cliente')} · {countryNames.of(q.clientCountry) ?? q.clientCountry}</p>}
           {quoteEmails(q).map((email) => <p key={email} className="break-all">{tr('Correo de contacto')} · {email}</p>)}
           {q.terms && <p>{paymentText(total(q), q.terms)}</p>}
-          <p>{tr('Método de pago')} · {paymentMethod(q)}</p>
-          {q.internationalTransfer && (
+          <p>{tr('Método de pago')} · {q.outcome.status === 'paid' && q.outcome.method ? paymentLabels()[q.outcome.method] : paymentMethod(q)}</p>
+          {q.internationalTransfer && q.outcome.status !== 'paid' && (
             <div className="mt-3 rounded-xl border border-line p-3 text-sm">
               <p>{BAC_INTERNATIONAL.bank} · {tr('Código SWIFT')} {BAC_INTERNATIONAL.swift}</p>
               <p>{tr('Nombre completo del beneficiario')} · {q.issuer}</p>
@@ -594,6 +692,7 @@ function Inventory() {
               </div>
             )}
             {(q.validUntil || q.outcome.status === 'open') && <p>{tr('Válida hasta')} · {expires(q)}</p>}
+            {deadlineText(q) && <p className="font-medium">{deadlineText(q)}</p>}
             {q.outcome.status === 'open' && (
               <p className="rounded-xl border border-amber/30 bg-amber/10 p-3 text-ink-2">{quoteNotice()}</p>
             )}
@@ -618,19 +717,19 @@ function Inventory() {
               {tr('Cotización PDF')}
             </Button>
             {q.outcome.status === 'paid' && <Button icon="download" onClick={() => pdf(q, true)}>{tr('Recibo PDF')}</Button>}
+            {q.outcome.status === 'paid' && q.outcome.hasProof && (
+              <Button variant="secondary" icon="download" onClick={() => void paymentProof(q)}>{tr('Descargar comprobante de pago')}</Button>
+            )}
+            {manage && q.outcome.status === 'paid' && (
+              <Button variant="secondary" onClick={() => confirm.ask({
+                title: tr('¿Marcar como no cobrada?'),
+                body: tr('La cotización volverá a Aprobada. Se quitarán el recibo y el comprobante del cobro actual.'),
+                confirmLabel: tr('Marcar como no cobrada'),
+                onConfirm: () => mutate((e, a) => undoQuoteCollection(e, a, q.id), tr('Cobro revertido')),
+              })}>{tr('Marcar como no cobrada')}</Button>
+            )}
             {manage && q.outcome.status === 'approved' && (
-              <Button
-                onClick={() =>
-                  confirm.ask({
-                    title: q.internationalTransfer ? tr('¿Confirmar cobro por transferencia internacional?') : tr('¿Confirmar cobro por ACH?'),
-                    body: formatMoney(total(q)) + ' · ' + q.company,
-                    confirmLabel: tr('Marcar como cobrada'),
-                    onConfirm: () => {
-                      mutate((e, a) => closeQuote(e, a, q.id), tr('Recibo generado'));
-                    },
-                  })
-                }
-              >
+              <Button onClick={() => setCollect(true)}>
                 {tr('Marcar como cobrada')}
               </Button>
             )}
@@ -658,6 +757,7 @@ function Inventory() {
           </div>
         </Modal>
       )}
+      {q?.outcome.status === 'approved' && collect && <CollectionForm quote={q} onClose={() => setCollect(false)} />}
       {editor !== undefined && <Editor quote={editor ?? undefined} onClose={() => setEditor(undefined)} />}
       {q && cancel && (
         <Modal

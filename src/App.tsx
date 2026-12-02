@@ -9,6 +9,7 @@ import { endSession, getMember, getPrefs, getProfile, listMembers, seedCategorie
 import { runAutoPost } from './db/repo/planning';
 import { autoBackup, protectOldBackups } from './services/backup';
 import { notifyBillsDue } from './services/billAlerts';
+import { notifyQuoteDeadlines } from './services/quoteAlerts';
 import { checkForUpdate, updatesSupported, type UpdateInfo } from './services/updates';
 import { UpdatePrompt } from './components/layout/UpdatePrompt';
 import { ProfilePinGate } from './features/shell/ProfilePinGate';
@@ -112,7 +113,8 @@ export default function App() {
     if (posted) useApp.getState().toast({ kind: 'info', title: tr('{posted} movimiento(s) programado(s) registrado(s)', { posted }), body: tr('Se registraron automáticamente los pagos recurrentes vencidos.') });
     // Daily copy, then encrypt any backup still saved in the clear by a version before 1.0.1.
     void autoBackup(e).then(() => protectOldBackups(e)).catch(() => undefined);
-    void notifyBillsDue(e, m.id).catch(() => undefined);
+    void notifyBillsDue(e, m.id).catch(() => undefined)
+      .then(() => notifyQuoteDeadlines(e, { id: m.id, role: m.role })).catch(() => undefined);
     const prefs = getPrefs(e);
     // On by default; the user can turn it off in Settings → Updates. Nothing installs without their OK.
     if (prefs.autoCheckUpdates !== false && updatesSupported()) {

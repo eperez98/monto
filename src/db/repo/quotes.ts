@@ -12,6 +12,8 @@ export const quoteEmail = z.string().trim().email().max(180);
 export const QUOTE_EMAIL_LIMIT = 20;
 export const BAC_INTERNATIONAL = { bank: 'BAC International Bank', swift: 'BCINPAPAXXX' } as const;
 export const QUOTE_NOTE_LIMIT = 1000;
+export const QUOTE_PAYMENT_METHODS = ['ach', 'yappy', 'paypal', 'international-ach'] as const;
+export type QuotePaymentMethod = typeof QUOTE_PAYMENT_METHODS[number];
 const line = z
   .object({
     description: z.string().trim().min(1).max(500),
@@ -25,6 +27,8 @@ const line = z
   );
 const draft = z.object({
   company: text,
+  relationship: z.string().trim().max(80).optional(),
+  purpose: z.string().trim().max(120).optional(),
   companyId: z.string().trim().max(80).optional(),
   clientCountry: z.enum(QUOTE_COUNTRIES).nullable().optional(),
   phone: z
@@ -53,7 +57,7 @@ type Outcome =
   | { status: 'open' }
   | { status: 'approved' }
   | { status: 'cancelled'; reason: string }
-  | { status: 'paid'; paidOn: string; receiptId: string };
+  | { status: 'paid'; paidOn: string; receiptId: string; method?: QuotePaymentMethod; hasProof?: boolean };
 export type Quote = Omit<QuoteDraft, 'phone' | 'email' | 'terms'> &
   Partial<Pick<QuoteDraft, 'phone' | 'email' | 'terms'>> & {
     id: string;
@@ -75,6 +79,13 @@ export function installments(amount: number, terms: QuoteDraft['terms']) {
   return { initial, final: amount - initial };
 }
 export const expires = (q: Quote) => q.validUntil ?? addDays(q.date, 15);
+export const confirmationDue = (date: string) => addDays(date, 10);
+export const collectionDue = (date: string) => addDays(date, 15);
+export function quoteDeadline(q: Quote) {
+  if (q.outcome.status === 'open') return { kind: 'confirmation' as const, date: confirmationDue(q.date) };
+  if (q.outcome.status === 'approved') return { kind: 'collection' as const, date: collectionDue(q.date) };
+  return null;
+}
 export const quoteEmails = (q: Pick<Quote, 'email' | 'emails'>) =>
   q.emails ?? (q.email ? [q.email] : []);
 function key(e: Engine, actor: Actor) {
@@ -107,7 +118,7 @@ export function saveQuote(e: Engine, a: Actor, input: QuoteDraft, id?: string) {
     return true;
   });
   // Keep the first address readable by builds that stored only one email.
-  const contact = { email: emails[0], emails, clientCountry: data.clientCountry ?? null };
+  const contact = { email: emails[0], emails, clientCountry: data.clientCountry ?? null, relationship: data.relationship ?? '', purpose: data.purpose ?? '' };
   if (data.internationalTransfer) data.bank = BAC_INTERNATIONAL.bank;
   const items = quotes(e, a);
   const date = today();
@@ -119,37 +130,33 @@ export function saveQuote(e: Engine, a: Actor, input: QuoteDraft, id?: string) {
     items.unshift({ ...data, ...contact, id: uid(), date, validUntil: addDays(date, 15), outcome: { status: 'open' } });
   persist(e, a, items);
 }
-export function closeQuote(e: Engine, a: Actor, id: string, reason?: string) {
+export function closeQuote(e: Engine, a: Actor, id: string, reason: string) {
   assertCan(a.role, 'income.manage');
   const items = quotes(e, a);
-  if (reason === undefined) {
-    const q = items.find((item) => item.id === id);
-    if (q?.outcome.status !== 'approved') throw new Error(tr('Primero debes aprobar la cotización.'));
-    q.outcome = { status: 'paid', paidOn: today(), receiptId: uid() };
-  } else openQuote(items, id).outcome = { status: 'cancelled', reason: text.parse(reason) };
+  openQuote(items, id).outcome = { status: 'cancelled', reason: text.parse(reason) };
   persist(e, a, items);
 }
 
 export const evidenceLimit = 8 * 1024 * 1024;
-function evidenceType(bytes: Uint8Array) {
+function attachment(bytes: Uint8Array, invalid: string) {
   if (bytes.length > evidenceLimit) throw new Error(tr('La evidencia debe pesar como máximo 8 MB.'));
   const starts = (signature: number[]) => signature.every((b, i) => bytes[i] === b);
-  if (starts([37, 80, 68, 70, 45])) return 'pdf';
-  if (starts([137, 80, 78, 71, 13, 10, 26, 10])) return 'png';
-  if (starts([255, 216, 255])) return 'jpg';
-  throw new Error(tr('Selecciona una captura PNG o JPG, o un PDF firmado.'));
+  const extension = starts([37, 80, 68, 70, 45]) ? 'pdf'
+    : starts([137, 80, 78, 71, 13, 10, 26, 10]) ? 'png' : starts([255, 216, 255]) ? 'jpg' : null;
+  if (!extension) throw new Error(invalid);
+  const chunks: string[] = [];
+  for (let i = 0; i < bytes.length; i += 32768)
+    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 32768)));
+  return { extension, data: btoa(chunks.join('')) };
 }
 export function approveQuote(e: Engine, a: Actor, id: string, bytes: Uint8Array) {
   assertCan(a.role, 'income.manage');
   const items = quotes(e, a),
     q = openQuote(items, id);
   if (expires(q) < today()) throw new Error(tr('Cotización vencida. Edítala para renovar su vigencia.'));
-  const extension = evidenceType(bytes);
-  const chunks: string[] = [];
-  for (let i = 0; i < bytes.length; i += 32768)
-    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 32768)));
+  const proof = attachment(bytes, tr('Selecciona una captura PNG o JPG, o un PDF firmado.'));
   e.transaction(() => {
-    setSetting(e, key(e, a) + ':evidence:' + id, { extension, data: btoa(chunks.join('')) });
+    setSetting(e, key(e, a) + ':evidence:' + id, proof);
     q.outcome = { status: 'approved' };
     q.approvedOn = today();
     persist(e, a, items);
@@ -158,5 +165,37 @@ export function approveQuote(e: Engine, a: Actor, id: string, bytes: Uint8Array)
 export function approvalEvidence(e: Engine, a: Actor, id: string) {
   const { data, extension } = getSetting(e, key(e, a) + ':evidence:' + id, { data: '', extension: '' });
   if (!data) throw new Error(tr('Falta la evidencia de aprobación.'));
+  return { extension, bytes: Uint8Array.from(atob(data), (c) => c.charCodeAt(0)) };
+}
+
+export function collectQuote(e: Engine, a: Actor, id: string, method: QuotePaymentMethod, bytes?: Uint8Array) {
+  assertCan(a.role, 'income.manage');
+  const items = quotes(e, a);
+  const q = items.find((item) => item.id === id);
+  if (q?.outcome.status !== 'approved') throw new Error(tr('Primero debes aprobar la cotización.'));
+  const paymentMethod = z.enum(QUOTE_PAYMENT_METHODS).parse(method);
+  const proof = bytes ? attachment(bytes, tr('Selecciona un comprobante en PDF, PNG o JPG.')) : null;
+  e.transaction(() => {
+    if (proof) setSetting(e, key(e, a) + ':payment-proof:' + id, proof);
+    q.outcome = { status: 'paid', paidOn: today(), receiptId: uid(), method: paymentMethod, hasProof: !!proof };
+    persist(e, a, items);
+  });
+}
+
+export function undoQuoteCollection(e: Engine, a: Actor, id: string) {
+  assertCan(a.role, 'income.manage');
+  const items = quotes(e, a);
+  const q = items.find((item) => item.id === id);
+  if (q?.outcome.status !== 'paid') throw new Error(tr('La cotización debe estar cobrada.'));
+  e.transaction(() => {
+    e.run('DELETE FROM settings WHERE key = ?', [key(e, a) + ':payment-proof:' + id]);
+    q.outcome = { status: 'approved' };
+    persist(e, a, items);
+  });
+}
+
+export function quotePaymentProof(e: Engine, a: Actor, id: string) {
+  const { data, extension } = getSetting(e, key(e, a) + ':payment-proof:' + id, { data: '', extension: '' });
+  if (!data) throw new Error(tr('Esta cotización no tiene comprobante de pago.'));
   return { extension, bytes: Uint8Array.from(atob(data), (c) => c.charCodeAt(0)) };
 }
