@@ -2,6 +2,8 @@
 
 ## English
 
+- Quote Builder displays rates, totals, payments and PDF amounts in US dollars (USD).
+
 - Recording payment generates a copy of the quote PDF with a paid stamp and watermark. Download it again from the quote inventory.
 
 - Record payment by ACH, Yappy, PayPal or international ACH, with an optional attachment. Mark a quote as unpaid to restore its Approved status.
@@ -9,6 +11,8 @@
 - Quote PDF names use the issue date, relationship and purpose. The professional signature line displays the styled name Erick A. Perez when he is the issuer.
 
 ## Español
+
+- El Cotizador muestra las tarifas, los totales, los cobros y los importes de los PDF en dólares estadounidenses (USD).
 
 - Al registrar un cobro, Monto genera una copia de la cotización PDF con el sello y la marca de agua «COBRADO / PAGADO». Puedes volver a descargarla desde el inventario.
 

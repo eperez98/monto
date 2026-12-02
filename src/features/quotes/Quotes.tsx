@@ -53,6 +53,8 @@ import { formatDate, today } from '../../lib/dates';
 const countryNames = new Intl.DisplayNames(locale, { type: 'region' });
 const countries = QUOTE_COUNTRIES.map((code) => ({ code, name: countryNames.of(code) ?? code }))
   .sort((a, b) => a.name.localeCompare(b.name, locale));
+const QUOTE_CURRENCY = 'USD';
+const quoteMoney = (cents: number) => formatMoney(cents, QUOTE_CURRENCY);
 
 const basisLabels = () => ({ unit: tr('Por unidad'), hour: tr('Por hora'), day: tr('Por día') });
 const transferNotice = () => tr('La transferencia debe ser mayor a USD 40 para cubrir las comisiones de este servicio.');
@@ -65,7 +67,7 @@ const issuerSignature = (issuer: string) =>
   /^erick (?:a\.?|arturo) perez(?: cazorla)?$/i.test(issuer.normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' '))
     ? 'Erick A. Perez' : undefined;
 const rateLabel = (basis: QuoteDraft['lines'][number]['basis']) =>
-  basis === 'hour' ? tr('Precio por hora (PAB)') : basis === 'day' ? tr('Precio por día (PAB)') : tr('Precio por unidad (PAB)');
+  basis === 'hour' ? tr('Precio por hora (USD)') : basis === 'day' ? tr('Precio por día (USD)') : tr('Precio por unidad (USD)');
 const termLabels = () => ({
   start: tr('Pago único al iniciar la tarea'),
   finish: tr('Pago al finalizar la tarea, dentro de 15 días'),
@@ -76,9 +78,9 @@ function paymentText(amount: number, terms: QuoteDraft['terms']) {
   const { initial, final } = installments(amount, terms);
   return tr('Al iniciar: {p}% ({a}). Al finalizar: {f}% ({b}).', {
     p: terms.percent,
-    a: formatMoney(initial),
+    a: quoteMoney(initial),
     f: Number((100 - terms.percent).toFixed(2)),
-    b: formatMoney(final),
+    b: quoteMoney(final),
   });
 }
 const labels = () => ({
@@ -161,18 +163,18 @@ async function download(q: Quote, receipt = false) {
             { key: 'description', label: tr('Descripción') },
             { key: 'basis', label: tr('Tarifa') },
             { key: 'qty', label: hourly ? tr('Horas') : tr('Cantidad') },
-            { key: 'rate', label: hourly ? rateLabel('hour') : tr('Precio (PAB)'), money: true, align: 'right' },
-            { key: 'value', label: tr('Importe (PAB)'), money: true, align: 'right' },
+            { key: 'rate', label: hourly ? rateLabel('hour') : tr('Precio (USD)'), align: 'right' },
+            { key: 'value', label: tr('Importe (USD)'), align: 'right' },
           ],
           rows: [
             ...q.lines.map((l) => ({
               description: l.description,
               basis: basisLabels()[l.basis],
               qty: l.hundredths / 100,
-              rate: l.cents,
-              value: lineAmount(l.cents, l.hundredths),
+              rate: quoteMoney(l.cents),
+              value: quoteMoney(lineAmount(l.cents, l.hundredths)),
             })),
-            { description: tr('Total'), value: total(q) },
+            { description: tr('Total (USD)'), value: quoteMoney(total(q)) },
           ],
         },
         ...(!payment?.method ? [table(tr('Información bancaria para pagos'), [
@@ -413,6 +415,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
           <Field label={rateLabel(l.basis)}>
             <MoneyInput
               aria-label={rateLabel(l.basis)}
+              currency={QUOTE_CURRENCY}
               value={l.price}
               onChange={(price) => setLines(lines.map((x, n) => (n === i ? { ...x, price } : x)))}
             />
@@ -465,7 +468,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
         {valid && (
           <>
             <strong>
-              {tr('Total')} · {formatMoney(amount)}
+              {tr('Total (USD)')} · {quoteMoney(amount)}
             </strong>
             <p>{paymentText(amount, terms)}</p>
           </>
@@ -541,7 +544,7 @@ function CollectionForm({ quote, onClose }: { quote: Quote; onClose: () => void 
     }
   };
   return (
-    <Modal open title={tr('Registrar cobro')} subtitle={quote.company + ' · ' + formatMoney(total(quote))}
+    <Modal open title={tr('Registrar cobro')} subtitle={quote.company + ' · ' + quoteMoney(total(quote)) + ' USD'}
       onClose={() => { if (!busy) onClose(); }} width={480}
       footer={<Button disabled={!method || (attach && !file)} loading={busy} onClick={() => void submit()}>{tr('Marcar como cobrada')}</Button>}>
       <div className="space-y-4">
@@ -652,7 +655,7 @@ function Inventory() {
                   <small className="block text-muted">{deadlineText(v)}</small>
                 </span>
               </span>
-              <strong>{formatMoney(total(v))}</strong>
+              <strong>{quoteMoney(total(v))}</strong>
             </button>
           ))
         )}
@@ -670,14 +673,14 @@ function Inventory() {
               <div className="flex justify-between gap-3" key={i}>
                 <dt>{l.description}</dt>
                 <dd>
-                  {l.hundredths / 100} × {formatMoney(l.cents)} ({basisLabels()[l.basis]}) ={' '}
-                  {formatMoney(lineAmount(l.cents, l.hundredths))}
+                  {l.hundredths / 100} × {quoteMoney(l.cents)} ({basisLabels()[l.basis]}) ={' '}
+                  {quoteMoney(lineAmount(l.cents, l.hundredths))}
                 </dd>
               </div>
             ))}
           </dl>
           <p className="my-4 font-semibold">
-            {tr('Total')} · {formatMoney(total(q))}
+            {tr('Total (USD)')} · {quoteMoney(total(q))}
           </p>
           {q.companyId && <p>{tr('Número de identificación de la empresa')} · {q.companyId}</p>}
           {q.relationship && <p>{tr('Relación')} · {q.relationship}</p>}

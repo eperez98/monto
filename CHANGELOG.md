@@ -12,6 +12,8 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [1.0.3C] - 2026-12-02 · QL Update
 
+- El Cotizador muestra los precios, totales, cobros y PDF en dólares estadounidenses (USD). Los importes guardados conservan su valor numérico.
+
 - Al registrar un cobro, Monto genera una copia de la cotización PDF con el sello y la marca de agua «COBRADO / PAGADO». Puedes descargarla otra vez desde el inventario.
 
 - **El Cotizador.** Registra cobros por ACH, Yappy, PayPal o ACH internacional, con comprobante opcional. Puedes revertir el cobro y conservar la aprobación.
