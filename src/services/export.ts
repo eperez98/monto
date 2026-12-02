@@ -5,7 +5,7 @@ import { locale, tr } from '../lib/i18n';
 
 export interface ReportColumn { key: string; label: string; money?: boolean; align?: 'left' | 'right' }
 export interface ReportTable { name: string; columns: ReportColumn[]; rows: Array<Record<string, string | number | null>> }
-export interface Report { signatures?: [string,string]; professionalSignature?: string; statusStamp?: string; title: string; subtitle: string; tables: ReportTable[]; summary?: Array<{ label: string; value: string }> }
+export interface Report { signatures?: [string,string]; professionalSignature?: string; statusStamp?: string; logo?: { data: string; width: number; height: number }; title: string; subtitle: string; tables: ReportTable[]; summary?: Array<{ label: string; value: string }> }
 
 // Brand palette (midnight + gold) for exported documents.
 const INK = [20, 48, 77] as const; // #14304D
@@ -134,9 +134,14 @@ export async function buildPDF(r: Report): Promise<Uint8Array> {
   const W = doc.internal.pageSize.getWidth();
   const M = 48;
 
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK);
-  doc.text('monto', M, 52);
-  doc.setFillColor(...GOLD); doc.circle(M + doc.getTextWidth('monto') + 4, 49.5, 2.2, 'F');
+  if (r.logo) {
+    const scale = Math.min(128 / r.logo.width, 35 / r.logo.height);
+    doc.addImage(r.logo.data, 'PNG', M, 22, r.logo.width * scale, r.logo.height * scale);
+  } else {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK);
+    doc.text('monto', M, 52);
+    doc.setFillColor(...GOLD); doc.circle(M + doc.getTextWidth('monto') + 4, 49.5, 2.2, 'F');
+  }
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
   doc.text(r.subtitle, W - M, 52, { align: 'right' });
   doc.setDrawColor(...RULE); doc.setLineWidth(0.6); doc.line(M, 64, W - M, 64);

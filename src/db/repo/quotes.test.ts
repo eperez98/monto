@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { freshEngine } from '../../test/helpers';
 import { setProfile, setSetting } from './core';
+import { createAccount, getAccount, listTransactions } from './finance';
+import { addDays, today } from '../../lib/dates';
 import {
   BAC_INTERNATIONAL,
   approveQuote,
@@ -9,6 +11,7 @@ import {
   collectQuote,
   quoteDeadline,
   quotePaymentProof,
+  removeQuoteApproval,
   undoQuoteCollection,
   confirmationDue,
   collectionDue,
@@ -141,6 +144,57 @@ it('reverts a collection without losing approval and allows recording a new paym
   const [repaid] = quotes(e, actor);
   expect(repaid.outcome).toMatchObject({ status: 'paid', method: 'paypal', hasProof: false });
   if (paid.outcome.status === 'paid' && repaid.outcome.status === 'paid') expect(repaid.outcome.receiptId).not.toBe(paid.outcome.receiptId);
+  e.close();
+});
+
+it('removes approval evidence so custom validity and payment instructions can be edited', async () => {
+  const { e, actor } = await freshEngine();
+  const logo = {
+    data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB2UAAAAASUVORK5CYII=',
+    width: 1,
+    height: 1,
+  };
+  const validUntil = addDays(today(), 4);
+  const paypal = { ...draft, bank: '', account: '', logo, validUntil,
+    paymentDestination: { kind: 'paypal', email: 'payments@example.com' } } satisfies QuoteDraft;
+  expect(() => saveQuote(e, actor, { ...paypal, validUntil: addDays(today(), -1) })).toThrow();
+  expect(() => saveQuote(e, actor, { ...paypal, paymentDestination: { kind: 'paypal', email: 'invalid' } })).toThrow();
+  expect(() => saveQuote(e, actor, { ...paypal, logo: { ...logo, data: 'https://example.com/logo.png' } })).toThrow();
+  saveQuote(e, actor, paypal);
+  const [quote] = quotes(e, actor);
+  expect(quoteDeadline(quote)?.date).toBe(validUntil);
+  expect(quote).toMatchObject({ logo, paymentDestination: paypal.paymentDestination });
+  approveQuote(e, actor, quote.id, new TextEncoder().encode('%PDF-1.4\napproval'));
+  const pending = removeQuoteApproval(e, actor, quote.id);
+  expect(pending.outcome.status).toBe('open');
+  expect(pending.approvedOn).toBeUndefined();
+  expect(() => approvalEvidence(e, actor, quote.id)).toThrow();
+  const newDate = addDays(today(), 19);
+  saveQuote(e, actor, { ...paypal, logo: null, validUntil: newDate, paymentDestination: { kind: 'yappy', destination: '+507 6000-0000' } }, quote.id);
+  expect(quotes(e, actor)[0]).toMatchObject({ validUntil: newDate, logo: null, paymentDestination: { kind: 'yappy' } });
+  e.close();
+});
+
+it('posts optional net ACH income once and reverses the linked movement with the collection', async () => {
+  const { e, actor } = await freshEngine();
+  const account = createAccount(e, actor, { name: 'Cuenta de ejemplo', type: 'checking', currency: 'USD', initialBalance: 10000 });
+  saveQuote(e, actor, draft);
+  const [{ id }] = quotes(e, actor);
+  approveQuote(e, actor, id, new TextEncoder().encode('%PDF-1.4\napproval'));
+  expect(() => collectQuote(e, actor, id, 'international-ach', undefined, { accountId: account.id, bankFee: 15000 })).toThrow();
+  expect(() => collectQuote(e, actor, id, 'international-ach', undefined, { accountId: 'not-an-account', bankFee: 1250 })).toThrow();
+  expect(quotes(e, actor)[0].outcome.status).toBe('approved');
+  expect(listTransactions(e)).toHaveLength(0);
+  const paid = collectQuote(e, actor, id, 'international-ach', undefined, { accountId: account.id, bankFee: 1250 });
+  expect(paid.outcome).toMatchObject({ status: 'paid', bankFee: 1250, transactionId: expect.any(String) });
+  expect(listTransactions(e)).toMatchObject([{ type: 'income', amount: 11300, currency: 'USD', accountId: account.id }]);
+  expect(getAccount(e, account.id)?.balance).toBe(21300);
+  expect(() => collectQuote(e, actor, id, 'international-ach', undefined, { accountId: account.id, bankFee: 1250 })).toThrow();
+  undoQuoteCollection(e, actor, id);
+  expect(getAccount(e, account.id)?.balance).toBe(10000);
+  expect(listTransactions(e)).toHaveLength(0);
+  collectQuote(e, actor, id, 'international-ach', undefined, { bankFee: 1250 });
+  expect(listTransactions(e)).toHaveLength(0);
   e.close();
 });
 

@@ -2,6 +2,9 @@
 
 ## English
 
+- Expand and edit quotes from the inventory. Remove approval evidence, customize the expiration date, and add a logo to the PDF.
+- Offer PayPal or Yappy as payment instructions. When recording payment, optionally add the net income to Transactions. International ACH fees are deducted from the recorded income.
+
 - Quote Builder displays rates, totals, payments and PDF amounts in US dollars (USD).
 
 - Recording payment generates a copy of the quote PDF with a paid stamp and watermark. Download it again from the quote inventory.
@@ -11,6 +14,9 @@
 - Quote PDF names use the issue date, relationship and purpose. The professional signature line displays the styled name Erick A. Perez when he is the issuer.
 
 ## Español
+
+- Abre y edita las cotizaciones en el inventario. Retira la evidencia de aprobación, ajusta la vigencia y agrega un logo al PDF.
+- Ofrece PayPal o Yappy como medio de pago. Al cobrar, decide si agregas el ingreso neto a Movimientos. Si el cobro es por ACH internacional, se descuenta la comisión bancaria.
 
 - El Cotizador muestra las tarifas, los totales, los cobros y los importes de los PDF en dólares estadounidenses (USD).
 

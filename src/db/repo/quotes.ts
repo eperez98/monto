@@ -6,6 +6,7 @@ import { getProfile, getSetting, setSetting } from './core';
 import { addDays, today } from '../../lib/dates';
 import { tr } from '../../lib/i18n';
 import { QUOTE_COUNTRIES } from '../../domain/quoteCountries';
+import { createTransaction, deleteTransaction, getTransaction, listAccounts } from './finance';
 
 const text = z.string().trim().min(1).max(180);
 export const quoteEmail = z.string().trim().email().max(180);
@@ -14,6 +15,16 @@ export const BAC_INTERNATIONAL = { bank: 'BAC International Bank', swift: 'BCINP
 export const QUOTE_NOTE_LIMIT = 1000;
 export const QUOTE_PAYMENT_METHODS = ['ach', 'yappy', 'paypal', 'international-ach'] as const;
 export type QuotePaymentMethod = typeof QUOTE_PAYMENT_METHODS[number];
+export const quoteLogo = z.object({
+  data: z.string().max(700_000).regex(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/),
+  width: z.number().int().min(1).max(480),
+  height: z.number().int().min(1).max(480),
+});
+const paymentDestination = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('paypal'), email: quoteEmail }),
+  z.object({ kind: z.literal('yappy'), destination: z.string().trim().min(3).max(80) }),
+]);
+export type QuoteLogo = z.infer<typeof quoteLogo>;
 const line = z
   .object({
     description: z.string().trim().min(1).max(500),
@@ -29,6 +40,8 @@ const draft = z.object({
   company: text,
   relationship: z.string().trim().max(80).optional(),
   purpose: z.string().trim().max(120).optional(),
+  validUntil: z.iso.date().optional(),
+  logo: quoteLogo.nullish(),
   companyId: z.string().trim().max(80).optional(),
   clientCountry: z.enum(QUOTE_COUNTRIES).nullable().optional(),
   phone: z
@@ -45,19 +58,23 @@ const draft = z.object({
   issuer: text,
   cedula: text,
   ruc: z.string().trim().max(60),
-  bank: text,
+  bank: z.string().trim().max(180),
   accountType: z.enum(['savings', 'checking']),
-  account: text,
+  account: z.string().trim().max(180),
+  paymentDestination: paymentDestination.nullish(),
   internationalTransfer: z.object({ address: z.string().trim().min(1).max(300) }).nullish(),
   extraNote: z.string().trim().min(1).max(QUOTE_NOTE_LIMIT).nullish(),
   lines: z.array(line).min(1).max(50),
-}).refine((q) => q.emails !== undefined || q.email !== undefined, { path: ['emails'] });
+}).refine((q) => q.emails !== undefined || q.email !== undefined, { path: ['emails'] })
+  .refine((q) => q.paymentDestination ? !q.internationalTransfer : !!q.account && (!!q.internationalTransfer || !!q.bank), {
+    path: ['bank'], message: tr('Completa las instrucciones de pago de la cotización.'),
+  });
 export type QuoteDraft = z.infer<typeof draft>;
 type Outcome =
   | { status: 'open' }
   | { status: 'approved' }
   | { status: 'cancelled'; reason: string }
-  | { status: 'paid'; paidOn: string; receiptId: string; method?: QuotePaymentMethod; hasProof?: boolean };
+  | { status: 'paid'; paidOn: string; receiptId: string; method?: QuotePaymentMethod; hasProof?: boolean; bankFee?: number; transactionId?: string };
 export type Quote = Omit<QuoteDraft, 'phone' | 'email' | 'terms'> &
   Partial<Pick<QuoteDraft, 'phone' | 'email' | 'terms'>> & {
     id: string;
@@ -82,7 +99,10 @@ export const expires = (q: Quote) => q.validUntil ?? addDays(q.date, 15);
 export const confirmationDue = (date: string) => addDays(date, 10);
 export const collectionDue = (date: string) => addDays(date, 15);
 export function quoteDeadline(q: Quote) {
-  if (q.outcome.status === 'open') return { kind: 'confirmation' as const, date: confirmationDue(q.date) };
+  if (q.outcome.status === 'open') {
+    const confirmation = confirmationDue(q.date);
+    return { kind: 'confirmation' as const, date: expires(q) < confirmation ? expires(q) : confirmation };
+  }
   if (q.outcome.status === 'approved') return { kind: 'collection' as const, date: collectionDue(q.date) };
   return null;
 }
@@ -122,12 +142,16 @@ export function saveQuote(e: Engine, a: Actor, input: QuoteDraft, id?: string) {
   if (data.internationalTransfer) data.bank = BAC_INTERNATIONAL.bank;
   const items = quotes(e, a);
   const date = today();
+  if (data.validUntil && data.validUntil < date) throw new Error(tr('Elige una vigencia igual o posterior a hoy.'));
+  const options = { paymentDestination: data.paymentDestination ?? null, logo: data.logo ?? null };
   if (id) {
     const q = openQuote(items, id);
-    if (expires(q) < date) q.date = date;
-    Object.assign(q, data, contact, { validUntil: addDays(q.date, 15) });
+    const renew = expires(q) < date;
+    if (renew) q.date = date;
+    const validUntil = data.validUntil ?? (renew ? addDays(date, 15) : expires(q));
+    Object.assign(q, data, contact, options, { validUntil });
   } else
-    items.unshift({ ...data, ...contact, id: uid(), date, validUntil: addDays(date, 15), outcome: { status: 'open' } });
+    items.unshift({ ...data, ...contact, ...options, id: uid(), date, validUntil: data.validUntil ?? addDays(date, 15), outcome: { status: 'open' } });
   persist(e, a, items);
 }
 export function closeQuote(e: Engine, a: Actor, id: string, reason: string) {
@@ -168,16 +192,51 @@ export function approvalEvidence(e: Engine, a: Actor, id: string) {
   return { extension, bytes: Uint8Array.from(atob(data), (c) => c.charCodeAt(0)) };
 }
 
-export function collectQuote(e: Engine, a: Actor, id: string, method: QuotePaymentMethod, bytes?: Uint8Array) {
+export function removeQuoteApproval(e: Engine, a: Actor, id: string) {
+  assertCan(a.role, 'income.manage');
+  const items = quotes(e, a);
+  const quote = items.find((item) => item.id === id);
+  if (quote?.outcome.status !== 'approved') throw new Error(tr('Solo puedes retirar la aprobación de una cotización aprobada.'));
+  e.transaction(() => {
+    e.run('DELETE FROM settings WHERE key = ?', [key(e, a) + ':evidence:' + id]);
+    delete quote.approvedOn;
+    quote.outcome = { status: 'open' };
+    persist(e, a, items);
+  });
+  return quote;
+}
+
+export function quoteIncomeAccounts(e: Engine, memberId: string) {
+  return listAccounts(e, { visibleTo: memberId }).filter((account) =>
+    (account.currency === 'USD' || account.currency === 'PAB') && account.type !== 'credit_card');
+}
+
+export function collectQuote(e: Engine, a: Actor, id: string, method: QuotePaymentMethod, bytes?: Uint8Array, options?: { bankFee?: number; accountId?: string }) {
   assertCan(a.role, 'income.manage');
   const items = quotes(e, a);
   const q = items.find((item) => item.id === id);
   if (q?.outcome.status !== 'approved') throw new Error(tr('Primero debes aprobar la cotización.'));
   const paymentMethod = z.enum(QUOTE_PAYMENT_METHODS).parse(method);
   const proof = bytes ? attachment(bytes, tr('Selecciona un comprobante en PDF, PNG o JPG.')) : null;
+  const gross = quoteTotal(q);
+  const bankFee = paymentMethod === 'international-ach' ? options?.bankFee ?? 0 : 0;
+  if (!Number.isSafeInteger(bankFee) || bankFee < 0 || bankFee > gross) throw new Error(tr('La comisión debe estar entre cero y el total cobrado.'));
+  const account = options?.accountId ? quoteIncomeAccounts(e, a.id).find((entry) => entry.id === options.accountId) : undefined;
+  if (options?.accountId && !account) throw new Error(tr('Selecciona una cuenta de destino válida.'));
+  if (account && gross === bankFee) throw new Error(tr('El ingreso neto debe ser mayor que cero para agregarlo a Movimientos.'));
+  const paidOn = today();
   e.transaction(() => {
     if (proof) setSetting(e, key(e, a) + ':payment-proof:' + id, proof);
-    q.outcome = { status: 'paid', paidOn: today(), receiptId: uid(), method: paymentMethod, hasProof: !!proof };
+    const transaction = account && createTransaction(e, a, {
+      type: 'income',
+      description: tr('Cobro de cotización · {company}', { company: q.company }).slice(0, 120),
+      accountId: account.id,
+      amount: gross - bankFee,
+      currency: account.currency,
+      date: paidOn,
+      paymentMethod: paymentMethod === 'yappy' || paymentMethod === 'ach' ? paymentMethod : paymentMethod === 'international-ach' ? 'transfer' : 'other',
+    });
+    q.outcome = { status: 'paid', paidOn, receiptId: uid(), method: paymentMethod, hasProof: !!proof, bankFee, transactionId: transaction?.id };
     persist(e, a, items);
   });
   return q;
@@ -188,7 +247,9 @@ export function undoQuoteCollection(e: Engine, a: Actor, id: string) {
   const items = quotes(e, a);
   const q = items.find((item) => item.id === id);
   if (q?.outcome.status !== 'paid') throw new Error(tr('La cotización debe estar cobrada.'));
+  const transactionId = q.outcome.transactionId;
   e.transaction(() => {
+    if (transactionId && getTransaction(e, transactionId)) deleteTransaction(e, a, transactionId);
     e.run('DELETE FROM settings WHERE key = ?', [key(e, a) + ':payment-proof:' + id]);
     q.outcome = { status: 'approved' };
     persist(e, a, items);

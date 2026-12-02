@@ -12,6 +12,9 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [1.0.3C] - 2026-12-02 · QL Update
 
+- Las cotizaciones se abren y editan en el inventario. Puedes retirar la evidencia de aprobación, ajustar la vigencia y añadir un logo al PDF.
+- PayPal y Yappy pueden aparecer como instrucciones de pago. Al cobrar, puedes registrar el ingreso en Movimientos. En ACH internacional, la comisión bancaria se resta del importe registrado.
+
 - El Cotizador muestra los precios, totales, cobros y PDF en dólares estadounidenses (USD). Los importes guardados conservan su valor numérico.
 
 - Al registrar un cobro, Monto genera una copia de la cotización PDF con el sello y la marca de agua «COBRADO / PAGADO». Puedes descargarla otra vez desde el inventario.
