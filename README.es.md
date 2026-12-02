@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar Monto 1.0.3B — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3B%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.9)
+[![Descargar Monto 1.0.3C — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3C%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.10)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible con Windows 10 y 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -60,15 +60,11 @@ Los informes muestran ingresos, gastos, flujo de caja y tendencias por categorí
 
 ## Cotizaciones y recibos
 
-**El Cotizador** está disponible en los perfiles de Panamá. Selecciona el país del cliente, agrega uno o varios correos de contacto y cobra por unidad, hora o día. Si cotizas por horas, indica el servicio, la cantidad y el precio por hora. Monto calcula el total. Puedes incluir en el PDF los datos para una transferencia internacional a BAC y una nota extra.
+**El Cotizador** está disponible en los perfiles de Panamá. Cotiza en USD por unidad, hora o día. Configura la vigencia, agrega el país y los correos del cliente e incluye tu logo, instrucciones de pago y una nota opcional en el PDF. Puedes indicar ACH, ACH internacional, PayPal o Yappy.
 
-Una cotización pendiente muestra el aviso de aprobación y la vigencia de 15 días. Exporta un PDF con espacios para las firmas, adjunta la aprobación y genera un recibo cuando confirmes el pago.
+Abre y edita las cotizaciones en el inventario. Adjunta la aprobación del cliente o retírala si necesitas editar y solicitar otra aprobación. Al cobrar, puedes adjuntar un comprobante y registrar el ingreso neto en Movimientos. Monto descuenta la comisión de ACH internacional que ingreses. La cotización sellada y el recibo se descargan como PDF separados.
 
-| Servicio por horas | Datos para girar a BAC |
-| --- | --- |
-| <img src="src/assets/whatsnew/cotizador-hours-es.jpg" alt="Servicio, cantidad de horas y precio por hora" /> | <img src="src/assets/whatsnew/cotizador-wire-es.jpg" alt="SWIFT de BAC, dirección del beneficiario y aviso de comisión" /> |
-
-![El Cotizador con una cotización de ejemplo en balboas](assets/screenshots/es/quotes.png)
+![Cotización de servicios cobrada, desplegada en el inventario y con importes en USD](assets/screenshots/es/quotes.png)
 
 ## Privacidad y apariencia
 
@@ -96,7 +92,7 @@ Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y AC
 
 ## QL Update
 
-**1.0.3B — QL Update** corrige la reinstalación de la versión actual desde Configuración. Incluye el nuevo Resumen, las vistas de lista y calendario de Gastos mensuales y cuatro estilos visuales. [Registro de cambios](CHANGELOG.md#103b---2026-12-01--ql-update) · [Versiones publicadas](https://github.com/eperez98/monto/releases)
+**1.0.3C — QL Update** reúne toda la serie 1.0.3. Incluye el rediseño de Resumen y Gastos mensuales, cuatro temas y el logo adaptable, la corrección de reinstalación y El Cotizador actualizado en USD. [Registro de cambios](CHANGELOG.md#103c---2026-12-02--ql-update) · [Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.0.10)
 
 ## Sobre el proyecto
 

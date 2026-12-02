@@ -10,11 +10,28 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.3C] - 2026-12-02 · QL Update
+
+Esta publicación reúne los cambios de la serie 1.0.3 y sustituye a 1.0.3A y 1.0.3B en GitHub Releases.
+
+### El Cotizador
+
+- Abre y edita las cotizaciones en el inventario. Retira la evidencia de una aprobación para editar y solicitar aprobación de nuevo.
+- Configura la vigencia, el país del cliente, varios correos de contacto y un logo propio. Los precios, totales y PDF usan dólares estadounidenses (USD).
+- Ofrece ACH, ACH internacional, PayPal con correo de pago o Yappy con teléfono o usuario. Al cobrar, puedes adjuntar un comprobante o guardar el cobro sin archivo.
+- Agrega el ingreso neto a Movimientos en la cuenta elegida. En ACH internacional se resta la comisión bancaria. Al deshacer el cobro se conserva la aprobación y se retira el movimiento vinculado.
+- El inventario muestra los avisos de confirmación y cobro. Los plazos de referencia son 10 días para confirmar y 15 para cobrar desde la emisión. Windows puede avisar al iniciar Monto.
+- La cotización cobrada genera un PDF con sello y marca de agua, además del recibo. El nombre del archivo usa fecha, relación y razón. Si el emisor es Erick A. Perez, su nombre aparece con estilo de firma.
+
 ## [1.0.3B] - 2026-12-01 · QL Update
+
+Publicación sustituida por 1.0.3C.
 
 - **Actualizaciones.** «Volver a descargar la última versión» permite reinstalar la versión actual. La búsqueda normal sigue ofreciendo solo versiones posteriores.
 
 ## [1.0.3A] - 2026-12-01 · QL Update
+
+Publicación sustituida por 1.0.3C.
 
 ### Republicación
 
