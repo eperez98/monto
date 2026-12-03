@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar Monto 1.0.3C — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3C%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.10)
+[![Descargar Monto 1.0.3D — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3D%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.11)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible con Windows 10 y 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -66,6 +66,10 @@ Abre y edita las cotizaciones en el inventario. Adjunta la aprobación del clien
 
 ![Cotización de servicios cobrada, desplegada en el inventario y con importes en USD](assets/screenshots/es/quotes.png)
 
+Al crear una cotización, Monto prepara el PDF de la cotización y una factura de servicios pendiente de cobro. Al registrar el pago, prepara la factura con la misma referencia, los datos del cobro y el sello de pagado. Desde el inventario también puedes descargar la cotización y el recibo.
+
+[Ver una factura cobrada con datos ficticios](assets/screenshots/es/paid-service-invoice.png)
+
 ## Privacidad y apariencia
 
 La app de Windows guarda tus registros financieros en tu computadora. Monto admite almacenamiento cifrado, PIN de perfil, bloqueo automático y copias de seguridad. Guarda la clave de recuperación para abrir un respaldo cifrado en otro equipo. Las funciones financieras principales trabajan sin conexión. Monto consulta GitHub cuando busca actualizaciones.
@@ -92,7 +96,7 @@ Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y AC
 
 ## QL Update
 
-**1.0.3C — QL Update** reúne toda la serie 1.0.3. Incluye el rediseño de Resumen y Gastos mensuales, cuatro temas y el logo adaptable, la corrección de reinstalación y El Cotizador actualizado en USD. [Registro de cambios](CHANGELOG.md#103c---2026-12-02--ql-update) · [Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.0.10)
+**1.0.3D — QL Update** reúne toda la serie 1.0.3. Incluye el rediseño de Resumen y Gastos mensuales, cuatro temas y el logo adaptable, la corrección de reinstalación y El Cotizador en USD con facturas antes y después del cobro. [Registro de cambios](CHANGELOG.md#103d---2026-12-03--ql-update) · [Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.0.11)
 
 ## Sobre el proyecto
 
