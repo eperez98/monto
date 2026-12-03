@@ -149,11 +149,14 @@ const status = (q: Quote) =>
           ? tr('Vencida')
           : tr('Pendiente');
 
-async function download(q: Quote, receipt = false) {
+type QuoteDocument = 'quote' | 'invoice' | 'receipt';
+
+async function download(q: Quote, kind: QuoteDocument = 'quote') {
   const payment = q.outcome.status === 'paid' ? q.outcome : null;
-  const paid = receipt ? payment : null;
-  const stamped = !!payment && !paid;
-  const heading = paid ? tr('Recibo') : tr('Cotización - Servicios Profesionales');
+  const receipt = kind === 'receipt' ? payment : null;
+  const invoice = kind === 'invoice';
+  const stamped = !!payment && !receipt;
+  const heading = invoice ? tr('Factura de servicios') : receipt ? tr('Recibo') : tr('Cotización - Servicios Profesionales');
   const hourly = q.lines.every((line) => line.basis === 'hour');
   const table = (name: string, rows: [string, string][]): ReportTable => ({
     name,
@@ -167,13 +170,17 @@ async function download(q: Quote, receipt = false) {
       title: heading,
       logo: q.logo ?? undefined,
       statusStamp: stamped ? tr('COBRADO / PAGADO') : undefined,
-      signatures: paid ? undefined : [tr('Firma de aprobación del cliente'), tr('Firma del profesional')],
-      professionalSignature: paid ? undefined : issuerSignature(q.issuer),
-      subtitle: q.company + ' · ' + (paid?.paidOn ?? q.date),
+      signatures: kind === 'quote' ? [tr('Firma de aprobación del cliente'), tr('Firma del profesional')] : undefined,
+      professionalSignature: kind === 'quote' ? issuerSignature(q.issuer) : undefined,
+      subtitle: q.company + ' · ' + (receipt?.paidOn ?? q.date),
       tables: [
         table(tr('Datos del documento'), [
           [tr('Cotización'), q.id],
-          ...(paid ? [[tr('Recibo'), paid.receiptId] as [string, string]] : []),
+          ...(invoice ? [
+            [tr('Referencia de factura'), 'FS-' + q.id],
+            [tr('Saldo pendiente (USD)'), quoteMoney(payment ? 0 : total(q))],
+          ] as [string, string][] : []),
+          ...(receipt ? [[tr('Recibo'), receipt.receiptId] as [string, string]] : []),
           [tr('Empresa destinataria'), q.company],
           ...(stamped ? [[tr('Fecha de cobro'), formatDate(payment.paidOn)] as [string, string]] : []),
           ...(payment?.method ? [[tr('Método de pago'), paymentLabels()[payment.method]] as [string, string]] : []),
@@ -187,12 +194,12 @@ async function download(q: Quote, receipt = false) {
           ...(q.companyId ? [[tr('Número de identificación de la empresa'), q.companyId] as [string, string]] : []),
           ...(q.phone ? [[tr('Teléfono de contacto'), q.phone] as [string, string]] : []),
           ...quoteEmails(q).map((email): [string, string] => [tr('Correo de contacto'), email]),
-          ...(q.validUntil || q.outcome.status === 'open'
+          ...(kind === 'quote' && (q.validUntil || q.outcome.status === 'open')
             ? [[tr('Válida hasta'), expires(q)] as [string, string]]
             : []),
-          ...(q.outcome.status === 'open' ? [[tr('Aviso de la cotización'), quoteNotice()] as [string, string]] : []),
-          [tr('Confirmar antes del'), formatDate(expires(q) < confirmationDue(q.date) ? expires(q) : confirmationDue(q.date))],
-          [tr('Cobrar a más tardar el'), formatDate(collectionDue(q.date))],
+          ...(kind === 'quote' && q.outcome.status === 'open' ? [[tr('Aviso de la cotización'), quoteNotice()] as [string, string]] : []),
+          ...(kind === 'quote' ? [[tr('Confirmar antes del'), formatDate(expires(q) < confirmationDue(q.date) ? expires(q) : confirmationDue(q.date))] as [string, string]] : []),
+          ...(kind === 'quote' || (invoice && !payment) ? [[tr('Cobrar a más tardar el'), formatDate(collectionDue(q.date))] as [string, string]] : []),
           ...(q.approvedOn ? [[tr('Fecha de aprobación'), q.approvedOn] as [string, string]] : []),
           ...(q.terms
             ? [[tr('Condiciones de pago'), paymentText(total(q), q.terms)] as [string, string]]
@@ -200,7 +207,7 @@ async function download(q: Quote, receipt = false) {
           [tr('Nombre del emisor'), q.issuer],
           [tr('Cédula'), q.cedula],
           ...(q.ruc ? [['RUC', q.ruc] as [string, string]] : []),
-          [tr('Estado'), status(q)],
+          [tr('Estado'), invoice ? (payment ? tr('Cobro recibido') : tr('Pendiente de cobro')) : status(q)],
           ...(q.outcome.status === 'cancelled' ? [[tr('Motivo'), q.outcome.reason] as [string, string]] : []),
         ]),
         {
@@ -227,13 +234,15 @@ async function download(q: Quote, receipt = false) {
           [tr('Método de pago'), paymentMethod(q)],
           ...destinationRows(q),
         ])] : []),
-        ...(!paid && q.extraNote ? [table(tr('Nota extra'), [[tr('Nota extra'), q.extraNote]])] : []),
+        ...(!receipt && q.extraNote ? [table(tr('Nota extra'), [[tr('Nota extra'), q.extraNote]])] : []),
       ],
   };
-  if (paid) return exportPDF(report, 'recibo-' + paid.receiptId);
+  if (receipt) return exportPDF(report, 'recibo-' + receipt.receiptId);
   const relationship = filePart(q.relationship || q.company, 'cliente');
   const purpose = filePart(q.purpose || q.lines[0]?.description || '', 'servicio');
-  return saveFile(`cotizacion-${q.date}-${relationship}-${purpose}${stamped ? '-pagado' : ''}.pdf`, await buildPDF(report),
+  const prefix = invoice ? 'factura-servicios' : 'cotizacion';
+  const suffix = invoice ? (payment ? '-cobro-recibido' : '-pendiente') : stamped ? '-pagado' : '';
+  return saveFile(`${prefix}-${q.date}-${relationship}-${purpose}${suffix}.pdf`, await buildPDF(report),
     [{ name: 'PDF', extensions: ['pdf'] }], 'application/pdf');
 }
 
@@ -327,9 +336,8 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
       />
     </Field>
   );
-  const save = () => {
-    if (
-      mutate(
+  const save = async () => {
+    const saved = mutate(
         (e, a) =>
           saveQuote(
             e,
@@ -352,9 +360,16 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
             quote?.id,
           ),
         quote ? tr('Cotización guardada') : { title: tr('Cotización guardada'), body: quoteNotice() },
-      )
-    )
-      onClose();
+    );
+    if (!saved) return;
+    onClose();
+    if (quote) return;
+    const failures: string[] = [];
+    for (const kind of ['quote', 'invoice'] as const) {
+      try { await download(saved, kind); }
+      catch (error) { failures.push((error as Error).message); }
+    }
+    if (failures.length) toast({ kind: 'error', title: tr('Cotización guardada. Algunos PDF no se pudieron guardar.'), body: failures.join('\n') });
   };
   return (
     <section aria-label={quote ? tr('Editar cotización') : tr('Nueva cotización')} className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
@@ -539,7 +554,7 @@ function Editor({ quote, onClose }: { quote?: Quote; onClose: () => void }) {
       </div>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>{tr('Cancelar')}</Button>
-        <Button disabled={!valid} onClick={save}>{tr('Guardar')}</Button>
+        <Button disabled={!valid} onClick={() => void save()}>{tr('Guardar')}</Button>
       </div>
     </section>
   );
@@ -612,7 +627,7 @@ function CollectionForm({ quote, onClose }: { quote: Quote; onClose: () => void 
       if (!collected) return;
       onClose();
       try {
-        await download(collected);
+        await download(collected, 'invoice');
       } catch (err) {
         toast({ kind: 'error', title: tr('Cobro registrado. No se pudo guardar el PDF.'), body: (err as Error).message });
       }
@@ -712,8 +727,8 @@ function Inventory() {
       toast({ kind: 'error', title: tr('Operación fallida'), body: (err as Error).message });
     }
   };
-  const pdf = (item: Quote, receipt = false) =>
-    void download(item, receipt).catch((err: Error) =>
+  const pdf = (item: Quote, kind: QuoteDocument = 'quote') =>
+    void download(item, kind).catch((err: Error) =>
       toast({ kind: 'error', title: tr('Operación fallida'), body: err.message }),
     );
   const paymentProof = async (item: Quote) => {
@@ -810,7 +825,12 @@ function Inventory() {
             <Button variant="secondary" icon="download" onClick={() => pdf(q)}>
               {q.outcome.status === 'paid' ? tr('Cotización pagada PDF') : tr('Cotización PDF')}
             </Button>
-            {q.outcome.status === 'paid' && <Button icon="download" onClick={() => pdf(q, true)}>{tr('Recibo PDF')}</Button>}
+            {q.outcome.status !== 'cancelled' && (
+              <Button variant="secondary" icon="download" onClick={() => pdf(q, 'invoice')}>
+                {q.outcome.status === 'paid' ? tr('Factura de cobro recibido PDF') : tr('Factura de servicios PDF')}
+              </Button>
+            )}
+            {q.outcome.status === 'paid' && <Button icon="download" onClick={() => pdf(q, 'receipt')}>{tr('Recibo PDF')}</Button>}
             {q.outcome.status === 'paid' && q.outcome.hasProof && (
               <Button variant="secondary" icon="download" onClick={() => void paymentProof(q)}>{tr('Descargar comprobante de pago')}</Button>
             )}

@@ -144,15 +144,20 @@ export function saveQuote(e: Engine, a: Actor, input: QuoteDraft, id?: string) {
   const date = today();
   if (data.validUntil && data.validUntil < date) throw new Error(tr('Elige una vigencia igual o posterior a hoy.'));
   const options = { paymentDestination: data.paymentDestination ?? null, logo: data.logo ?? null };
+  let saved: Quote;
   if (id) {
     const q = openQuote(items, id);
     const renew = expires(q) < date;
     if (renew) q.date = date;
     const validUntil = data.validUntil ?? (renew ? addDays(date, 15) : expires(q));
     Object.assign(q, data, contact, options, { validUntil });
-  } else
-    items.unshift({ ...data, ...contact, ...options, id: uid(), date, validUntil: data.validUntil ?? addDays(date, 15), outcome: { status: 'open' } });
+    saved = q;
+  } else {
+    saved = { ...data, ...contact, ...options, id: uid(), date, validUntil: data.validUntil ?? addDays(date, 15), outcome: { status: 'open' } };
+    items.unshift(saved);
+  }
   persist(e, a, items);
+  return saved;
 }
 export function closeQuote(e: Engine, a: Actor, id: string, reason: string) {
   assertCan(a.role, 'income.manage');

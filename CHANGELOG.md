@@ -10,6 +10,11 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.3D] - 2026-12-03 · QL Update
+
+- Al crear una cotización, Monto genera el PDF de la cotización y el de la factura de servicios pendiente de cobro.
+- Al registrar el pago, genera la factura con el estado «Cobro recibido», la fecha y el método de pago. Ambas facturas comparten la referencia y se pueden volver a exportar según el estado de la cotización.
+
 ## [1.0.3C] - 2026-12-02 · QL Update
 
 Esta publicación reúne los cambios de la serie 1.0.3 y sustituye a 1.0.3A y 1.0.3B en GitHub Releases.
