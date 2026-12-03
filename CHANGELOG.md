@@ -10,9 +10,25 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.3D] - 2026-12-03 · QL Update
+
+Esta versión reúne los cambios de toda la serie 1.0.3 y sustituye la publicación 1.0.3C en GitHub Releases.
+
+### Facturas de servicios
+
+- Al crear una cotización, Monto genera el PDF de la cotización y el de la factura de servicios pendiente de cobro.
+- Al registrar el pago, genera la factura con el estado «Cobro recibido», la fecha y el método de pago. Ambas facturas comparten la referencia y se pueden volver a exportar según el estado de la cotización.
+
+### Cambios acumulados de la serie 1.0.3
+
+- **Interfaz.** Resumen muestra el saldo disponible, la actividad reciente y los próximos pagos. Gastos mensuales ofrece una lista y un calendario. Cristal, Esencial, Cristal suave y Mica tienen modo claro y oscuro y un logo adaptable.
+- **Actualizador.** «Volver a descargar la última versión» permite reinstalar la compilación actual. Ingresos y salario conserva sus estimaciones y cobros confirmados tras el retiro de la calculadora independiente.
+- **El Cotizador en USD.** Edición dentro del inventario, vigencia ajustable, logo, país del cliente y varios correos. Permite volver a editar al quitar la evidencia de aprobación. Los PDF admiten instrucciones de ACH, PayPal y Yappy.
+- **Cobros.** Plazos de confirmación y cobro con avisos, comprobantes opcionales, estado reversible, ingreso neto opcional en Movimientos y descuento de la comisión en ACH internacional. La cotización pagada conserva su sello y marca de agua.
+
 ## [1.0.3C] - 2026-12-02 · QL Update
 
-Esta publicación reúne los cambios de la serie 1.0.3 y sustituye a 1.0.3A y 1.0.3B en GitHub Releases.
+Publicación sustituida por 1.0.3D. En su momento reunió los cambios de 1.0.3A y 1.0.3B.
 
 ### El Cotizador
 

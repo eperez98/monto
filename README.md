@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-en.png" alt="Monto. Your finances, in order. A preview of the Windows app." width="100%" />
 
-[![Download Monto 1.0.3C — QL Update for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.3C%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.10)
+[![Download Monto 1.0.3D — QL Update for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.3D%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.11)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible with Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -66,6 +66,10 @@ Open and edit quotes in the inventory. Attach the client’s approval, or remove
 
 ![A paid service quote expanded in the inventory, with amounts in USD](assets/screenshots/en/quotes.png)
 
+On creation, Monto prepares the quote and a separate service invoice awaiting payment. When you record payment, Monto prepares an updated invoice with the same reference, the payment details, and a paid stamp. The inventory also keeps the quote and receipt available for download.
+
+[See a paid invoice with sample data](assets/screenshots/es/paid-service-invoice.png)
+
 ## Privacy and appearance
 
 The Windows app stores your financial records locally. Monto supports encrypted storage, profile PINs, automatic locking and backups. Save the recovery key so you can restore an encrypted backup on another computer. Core financial features work offline. Monto contacts GitHub when checking for updates.
@@ -92,7 +96,7 @@ Panama profiles support balboas and US dollars, with payment methods such as Yap
 
 ## QL Update
 
-**1.0.3C — QL Update** includes the entire 1.0.3 series. It brings the redesigned Overview and Monthly expenses, four themes and an adaptive logo, the reinstall fix, and the updated USD Quote Builder. [Changelog](CHANGELOG.md#103c---2026-12-02--ql-update) · [Release notes](https://github.com/eperez98/monto/releases/tag/v1.0.10)
+**1.0.3D — QL Update** brings together the 1.0.3 series. It includes the redesigned Overview and Monthly expenses, four themes and an adaptive logo, the reinstall fix, and the USD Quote Builder with separate invoices before and after payment. [Changelog](CHANGELOG.md#103d---2026-12-03--ql-update) · [Release notes](https://github.com/eperez98/monto/releases/tag/v1.0.11)
 
 ## About the project
 
