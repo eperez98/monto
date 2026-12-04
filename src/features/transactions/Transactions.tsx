@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../../store/app';
-import { useActor, useCan, useMutate, useProfile, useQuery, useScope, accountsVisibleTo } from '../../hooks/useDb';
+import { useActor, useCan, useEngine, useMutate, useProfile, useQuery, useScope, accountsVisibleTo, errorMessage } from '../../hooks/useDb';
 import { useRange } from '../../hooks/useRange';
 import { listTransactions, listCategories, listAccounts, countTransactions, TX_TYPE_LABEL, PAYMENT_METHOD_LABEL } from '../../db/repo/finance';
 import { listMembers } from '../../db/repo/core';
@@ -9,16 +9,18 @@ import { Button, Card, EmptyState, Input, Money, PageHeader, Select, Modal, Fiel
 import { TxRow } from './TxRow';
 import { Icon } from '../../icons';
 import { formatDate } from '../../lib/dates';
-import { exportCSV, exportXLSX } from '../../services/export';
+import { exportCSV, exportPDF, exportXLSX, type Report } from '../../services/export';
 import { importTransactionsCSV } from '../../services/backup';
 import { openFile } from '../../services/files';
 import type { TxType } from '../../db/types';
 import { tr } from '../../lib/i18n';
+import logo from '../../../assets/brand/logo-mark.png?inline';
 
 const PAGE = 60;
 
 export default function Transactions() {
   const profile = useProfile();
+  const engine = useEngine();
   const actor = useActor();
   const sf = useScope();
   const { range, label } = useRange();
@@ -35,6 +37,7 @@ export default function Transactions() {
   const [limit, setLimit] = useState(PAGE);
   const [importOpen, setImportOpen] = useState(false);
   const [importAcc, setImportAcc] = useState('');
+  const [exporting, setExporting] = useState<'csv' | 'pdf' | 'xlsx' | null>(null);
 
   const filter = useMemo(() => ({ from: range.from, to: range.to, search: search.trim() || undefined, types: type ? [type] : undefined, accountId: accountId || undefined, categoryId: categoryId || undefined, memberId: memberId || undefined, scope: sf }), [range, search, type, accountId, categoryId, memberId, sf]);
   const txs = useQuery((e) => listTransactions(e, { ...filter, limit }), [filter, limit]);
@@ -51,15 +54,63 @@ export default function Transactions() {
     return [...m];
   }, [txs]);
 
-  const doExport = async (fmt: 'csv' | 'xlsx') => {
-    const all = useApp.getState().engine ? listTransactions(useApp.getState().engine!, { ...filter, limit: 100000 }) : [];
-    const report = {
-      title: tr('Movimientos'), subtitle: label,
-      tables: [{ name: tr('Movimientos'), columns: [{ key: 'date', label: tr('Fecha') }, { key: 'type', label: tr('Tipo') }, { key: 'description', label: tr('Descripción') }, { key: 'category', label: tr('Categoría') }, { key: 'account', label: tr('Cuenta') }, { key: 'method', label: tr('Método') }, { key: 'member', label: tr('Responsable') }, { key: 'currency', label: tr('Moneda') }, { key: 'amount', label: tr('Importe'), money: true }, { key: 'notes', label: tr('Notas') }],
-        rows: all.map((x) => ({ date: x.date, type: TX_TYPE_LABEL[x.type], description: x.description, category: cats.find((c) => c.id === x.categoryId)?.name ?? '', account: accounts.find((a) => a.id === x.accountId)?.name ?? '', method: x.paymentMethod ? PAYMENT_METHOD_LABEL[x.paymentMethod] : '', member: members.find((m) => m.id === x.memberId)?.name ?? '', currency: x.currency, amount: ['expense', 'loan_payment'].includes(x.type) ? -x.amount : x.amount, notes: x.notes ?? '' })) }],
-    };
-    const r = fmt === 'csv' ? await exportCSV(report, 'movimientos') : await exportXLSX(report, 'movimientos');
-    if (r) toast({ kind: 'success', title: tr('Exportación completada'), body: r });
+  const doExport = async (fmt: 'csv' | 'pdf' | 'xlsx') => {
+    if (exporting) return;
+    setExporting(fmt);
+    try {
+      const all = listTransactions(engine, { ...filter, limit: countTransactions(engine, filter) });
+      const accountNames = new Map(accounts.map((a) => [a.id, a.name]));
+      const categoryNames = new Map(cats.map((c) => [c.id, c.name]));
+      const memberNames = new Map(members.map((m) => [m.id, m.name]));
+      const report: Report = {
+        title: tr('Movimientos'),
+        subtitle: label,
+        logo: { data: logo, width: 512, height: 512 },
+        filters: [
+          { label: tr('Periodo'), value: `${formatDate(range.from)} – ${formatDate(range.to)}` },
+          { label: tr('Ámbito'), value: sf.scope === 'family' ? tr('Hogar') : tr('Personal') },
+          ...(type ? [{ label: tr('Tipo'), value: TX_TYPE_LABEL[type] }] : []),
+          ...(accountId ? [{ label: tr('Cuenta'), value: accountNames.get(accountId) ?? accountId }] : []),
+          ...(categoryId ? [{ label: tr('Categoría'), value: categoryNames.get(categoryId) ?? categoryId }] : []),
+          ...(memberId ? [{ label: tr('Responsable'), value: memberNames.get(memberId) ?? memberId }] : []),
+          ...(filter.search ? [{ label: tr('Buscar'), value: filter.search.length > 200 ? filter.search.slice(0, 200) + '…' : filter.search }] : []),
+        ],
+        tables: [{
+          name: tr('Movimientos'),
+          columns: [
+            { key: 'date', label: tr('Fecha') },
+            { key: 'type', label: tr('Tipo') },
+            { key: 'description', label: tr('Descripción') },
+            { key: 'category', label: tr('Categoría') },
+            { key: 'account', label: tr('Cuenta') },
+            { key: 'method', label: tr('Método') },
+            { key: 'member', label: tr('Responsable') },
+            { key: 'currency', label: tr('Moneda') },
+            { key: 'amount', label: tr('Importe'), money: true },
+            { key: 'notes', label: tr('Notas') },
+          ],
+          rows: all.map((tx) => ({
+            date: tx.date,
+            type: TX_TYPE_LABEL[tx.type],
+            description: tx.description,
+            category: categoryNames.get(tx.categoryId ?? '') ?? '',
+            account: accountNames.get(tx.accountId ?? '') ?? '',
+            method: tx.paymentMethod ? PAYMENT_METHOD_LABEL[tx.paymentMethod] : '',
+            member: memberNames.get(tx.memberId ?? '') ?? '',
+            currency: tx.currency,
+            amount: tx.type === 'expense' || tx.type === 'loan_payment' ? -tx.amount : tx.amount,
+            notes: tx.notes ?? '',
+          })),
+        }],
+      };
+      const exporter = { csv: exportCSV, pdf: exportPDF, xlsx: exportXLSX }[fmt];
+      const path = await exporter(report, 'movimientos');
+      if (path) toast({ kind: 'success', title: tr('Exportación completada'), body: path });
+    } catch (error) {
+      toast({ kind: 'error', title: tr('No se pudo exportar'), body: errorMessage(error) });
+    } finally {
+      setExporting(null);
+    }
   };
 
   const doImport = async () => {
@@ -75,7 +126,11 @@ export default function Transactions() {
     <div>
       <PageHeader title={tr('Movimientos')} subtitle={`${label} · ${count} registros`} actions={<>
         {canCreate && <Button variant="secondary" icon="upload" onClick={() => { setImportAcc(accounts[0]?.id ?? ''); setImportOpen(true); }}>{tr('Importar CSV')}</Button>}
-        {canExport && <><Button variant="secondary" icon="download" onClick={() => doExport('csv')}>{tr('CSV')}</Button><Button variant="secondary" icon="download" onClick={() => doExport('xlsx')}>{tr('Excel')}</Button></>}
+        {canExport && <>
+          <Button variant="secondary" icon="download" disabled={!!exporting} loading={exporting === 'csv'} onClick={() => void doExport('csv')}>{tr('CSV')}</Button>
+          <Button variant="secondary" icon="download" disabled={!!exporting} loading={exporting === 'pdf'} onClick={() => void doExport('pdf')}>{tr('PDF')}</Button>
+          <Button variant="secondary" icon="download" disabled={!!exporting} loading={exporting === 'xlsx'} onClick={() => void doExport('xlsx')}>{tr('Excel')}</Button>
+        </>}
         {canCreate && <Button icon="plus" onClick={() => openTx()}>{tr('Nuevo')}</Button>}
       </>} />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5 mb-5">

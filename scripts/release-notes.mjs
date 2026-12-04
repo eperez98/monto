@@ -3,6 +3,10 @@
 import { readFileSync } from 'node:fs';
 const tag = process.argv[2] ?? '';
 const version = tag.replace(/^v/, '');
+if (version === '1.0.12') {
+  console.log(readFileSync(new URL('../docs/release-1.0.4A.md', import.meta.url), 'utf8'));
+  process.exit(0);
+}
 if (version === '1.0.11') {
   console.log(readFileSync(new URL('../docs/release-1.0.3D.md', import.meta.url), 'utf8'));
   process.exit(0);

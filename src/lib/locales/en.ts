@@ -1223,6 +1223,8 @@ export const EN: Record<string, string> = {
   'Método de pago': 'Payment method',
   'Préstamo o deuda': 'Loan or debt',
   'Ámbito': 'Scope',
+  'Filtros aplicados': 'Applied filters',
+  'Periodo': 'Period',
   'Personal (solo tú)': 'Personal (just you)',
   'Hogar (compartido)': 'Household (shared)',
   'Repartir entre integrantes': 'Split between members',

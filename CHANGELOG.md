@@ -10,6 +10,12 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.4A] - 2026-12-03 · Movimientos
+
+- Movimientos exporta en CSV, PDF o Excel todos los registros del periodo y los filtros activos, en el mismo orden del inventario.
+- El PDF y Excel incluyen el logo de Monto y un resumen de los filtros. Excel conserva los importes como números, fija el encabezado y permite ordenar y filtrar por columna.
+- El CSV conserva una sola tabla con fechas, moneda e importes listos para importar.
+
 ## [1.0.3D] - 2026-12-03 · QL Update
 
 Esta versión reúne los cambios de toda la serie 1.0.3 y sustituye la publicación 1.0.3C en GitHub Releases.
