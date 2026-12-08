@@ -237,6 +237,8 @@ export const EN: Record<string, string> = {
   'Te avisaremos de presupuestos, pagos próximos, posibles duplicados y salarios por confirmar.': "We'll let you know about budgets, upcoming payments, possible duplicates and pay to confirm.",
   'Resumen': 'Overview',
   'Movimientos': 'Transactions',
+  '1 registro': '1 record',
+  '{n} registros': '{n} records',
   'Cuentas y tarjetas': 'Accounts & cards',
   'Ingresos y salario': 'Income & salary',
   'Presupuestos': 'Budgets',

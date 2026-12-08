@@ -124,7 +124,7 @@ export default function Transactions() {
 
   return (
     <div>
-      <PageHeader title={tr('Movimientos')} subtitle={`${label} · ${count} registros`} actions={<>
+      <PageHeader title={tr('Movimientos')} subtitle={`${label} · ${count === 1 ? tr('1 registro') : tr('{n} registros', { n: count })}`} actions={<>
         {canCreate && <Button variant="secondary" icon="upload" onClick={() => { setImportAcc(accounts[0]?.id ?? ''); setImportOpen(true); }}>{tr('Importar CSV')}</Button>}
         {canExport && <>
           <Button variant="secondary" icon="download" disabled={!!exporting} loading={exporting === 'csv'} onClick={() => void doExport('csv')}>{tr('CSV')}</Button>
