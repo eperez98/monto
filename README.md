@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-en.png" alt="Monto. Your finances, in order. A preview of the Windows app." width="100%" />
 
-[![Download Monto 1.0.3D — QL Update for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.3D%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.11)
+[![Download Monto 1.0.4A — Movimientos for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.4A%20Movimientos-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.12)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible with Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -94,9 +94,15 @@ All screenshots use fictional demo data.
 
 Panama profiles support balboas and US dollars, with payment methods such as Yappy and ACH. Colombia profiles use Colombian pesos and local bank options.
 
-## QL Update
+## What's new in 1.0.4A
 
-**1.0.3D — QL Update** brings together the 1.0.3 series. It includes the redesigned Overview and Monthly expenses, four themes and an adaptive logo, the reinstall fix, and the USD Quote Builder with separate invoices before and after payment. [Changelog](CHANGELOG.md#103d---2026-12-03--ql-update) · [Release notes](https://github.com/eperez98/monto/releases/tag/v1.0.11)
+Export **Transactions** as CSV, PDF or Excel. Pick a period, search for a description or note, and filter by account, category, type or member. The export includes every matching transaction in the order shown on screen.
+
+The PDF and Excel workbook show the Monto logo and the filters used. Excel also freezes the headers and lets you sort and filter each column. The CSV is ready to import into other apps.
+
+![Transaction PDF with the Monto logo and filters, using sample data](assets/screenshots/en/transactions-export-pdf.png)
+
+[Release notes](https://github.com/eperez98/monto/releases/tag/v1.0.12) · [Changelog](CHANGELOG.md#104a---2026-12-08--movimientos)
 
 ## About the project
 

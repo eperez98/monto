@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar Monto 1.0.3D — QL Update para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.3D%20QL%20Update-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.11)
+[![Descargar Monto 1.0.4A — Movimientos para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.4A%20Movimientos-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.12)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible con Windows 10 y 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -94,9 +94,15 @@ Todas las capturas usan datos ficticios.
 
 Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y ACH. Los perfiles de Colombia usan pesos colombianos y ofrecen bancos locales.
 
-## QL Update
+## Novedades de 1.0.4A
 
-**1.0.3D — QL Update** reúne toda la serie 1.0.3. Incluye el rediseño de Resumen y Gastos mensuales, cuatro temas y el logo adaptable, la corrección de reinstalación y El Cotizador en USD con facturas antes y después del cobro. [Registro de cambios](CHANGELOG.md#103d---2026-12-03--ql-update) · [Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.0.11)
+Exporta **Movimientos** en CSV, PDF o Excel. Elige el periodo, busca por descripción o nota y filtra por cuenta, categoría, tipo o responsable. El archivo incluye todos los registros que coinciden, en el orden de la pantalla.
+
+El PDF y Excel muestran el logo de Monto y los filtros usados. Excel también fija los encabezados y permite ordenar y filtrar por columna. El CSV queda listo para importar en otras aplicaciones.
+
+![PDF de Movimientos con el logo de Monto y los filtros aplicados, con datos ficticios](assets/screenshots/es/transactions-export-pdf.png)
+
+[Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.0.12) · [Registro de cambios](CHANGELOG.md#104a---2026-12-08--movimientos)
 
 ## Sobre el proyecto
 
