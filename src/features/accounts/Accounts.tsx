@@ -9,6 +9,7 @@ import { balances } from '../../db/repo/analytics';
 import { Button, Card, EmptyState, Field, Input, Modal, Money, MoneyInput, PageHeader, Select, Badge, useConfirm, Progress, Stat, IconButton, Segmented, ease } from '../../components/ui';
 import { Icon } from '../../icons';
 import { TxRow } from '../transactions/TxRow';
+import { ReconcileAccount } from './ReconcileAccount';
 import { centsToInput, combined, parseMoney, type Currency } from '../../lib/money';
 import { bankGroups, countryOf, currencyForBank } from '../../domain/countries';
 
@@ -106,6 +107,7 @@ export default function Accounts() {
   const [formOpen, setFormOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [adjusting, setAdjusting] = useState(false);
+  const [reconciling, setReconciling] = useState(false);
   const sel = accounts.find((a) => a.id === selected) ?? null;
   const txs = useQuery((e) => (selected ? listTransactions(e, { accountId: selected, limit: 30 }) : []), [selected]);
   const cur = profile.primaryCurrency;
@@ -129,7 +131,7 @@ export default function Accounts() {
         </div>
       ) : <Card><EmptyState icon="bank" title={tr('Sin cuentas')} body={tr('Registra tus cuentas de ahorro, corrientes, efectivo, tarjetas e inversiones.')} action={canManage && <Button icon="plus" onClick={() => setFormOpen(true)}>{tr('Nueva cuenta')}</Button>} /></Card>}
 
-      <Modal open={!!sel} onClose={() => setSelected(null)} title={sel?.name ?? ''} subtitle={sel ? `${ACCOUNT_TYPE_LABEL[sel.type]} · ${sel.currency}${sel.archived ? ' · Archivada' : ''}` : ''} width={640} icon={sel ? TYPE_ICON[sel.type] : undefined}
+      <Modal open={!!sel && !reconciling} onClose={() => setSelected(null)} title={sel?.name ?? ''} subtitle={sel ? `${ACCOUNT_TYPE_LABEL[sel.type]} · ${sel.currency}${sel.archived ? ' · Archivada' : ''}` : ''} width={640} icon={sel ? TYPE_ICON[sel.type] : undefined}
         footer={sel && canManage && <>
           <Button variant="ghost" icon="trash" className="mr-auto !text-coral" onClick={() => confirm.ask({ title: tr('¿Eliminar cuenta?'), body: tr('Solo se pueden eliminar cuentas sin movimientos. Si tiene historial, archívala.'), onConfirm: () => { if (mutate((e, a) => deleteAccount(e, a, sel.id), tr('Cuenta eliminada')) !== undefined) setSelected(null); } })}>{tr('Eliminar')}</Button>
           <Button variant="secondary" onClick={() => mutate((e, a) => archiveAccount(e, a, sel.id, !sel.archived), sel.archived ? tr('Cuenta reactivada') : tr('Cuenta archivada'))}>{sel.archived ? tr('Reactivar') : tr('Archivar')}</Button>
@@ -143,6 +145,9 @@ export default function Accounts() {
               <Stat label={tr('Movimientos')} value={<Money cents={sel.balance - sel.initialBalance} currency={sel.currency} sign />} />
               <Stat label={tr('Saldo actual')} value={<Money cents={sel.balance} currency={sel.currency} className={sel.balance < 0 ? 'text-coral' : 'text-emerald'} />} />
             </div>
+            <div className="mb-4">
+              <Button variant="secondary" icon="check" onClick={() => setReconciling(true)}>{tr('Conciliar cuenta')}</Button>
+            </div>
             <div className="flex items-center justify-between mb-1"><p className="text-[13px] font-semibold">{tr('Últimos movimientos')}</p><IconButton icon="plus" label={tr('Nuevo movimiento')} onClick={() => openTx()} size={30} /></div>
             <div className="-mx-2">{txs.map((t, i) => <TxRow key={t.id} tx={t} categories={cats} accounts={accounts} index={i} onClick={() => openTx(undefined, t)} />)}</div>
             {!txs.length && <p className="text-[12.5px] text-muted py-6 text-center">{tr('Esta cuenta aún no tiene movimientos.')}</p>}
@@ -150,6 +155,7 @@ export default function Accounts() {
           </>
         )}
       </Modal>
+      {sel && reconciling && <ReconcileAccount key={sel.id} account={sel} onClose={() => setReconciling(false)} />}
       {sel && <AdjustBalance account={sel} open={adjusting} onClose={() => setAdjusting(false)} />}
       {formOpen && <AccountForm open={formOpen} onClose={() => setFormOpen(false)} account={editing} />}
       {confirm.node}

@@ -8,6 +8,8 @@ const THEMES: Array<{ v: Palette; label: () => string; desc: () => string }> = [
   { v: 'essential', label: () => tr('Esencial'), desc: () => tr('Superficies mate y acentos azul petróleo.') },
   { v: 'soft-glass', label: () => tr('Cristal suave'), desc: () => tr('Vidrio esmerilado, tonos menta y paneles mate.') },
   { v: 'mica', label: () => 'Mica', desc: () => tr('Gris azulado, acentos azules y esquinas discretas.') },
+  { v: 'navidad', label: () => tr('Navidad'), desc: () => tr('Verde pino con toques de borgoña.') },
+  { v: 'ano-nuevo', label: () => tr('Año Nuevo'), desc: () => tr('Azul medianoche con acentos dorados.') },
 ];
 
 export function ThemePicker({ value, onChange, oneColumn }: { value?: Palette; onChange: (p: Palette) => void; oneColumn?: boolean }) {

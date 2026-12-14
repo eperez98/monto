@@ -53,7 +53,7 @@ try {
   step('Onboarding: theme and mode');
   await page.getByText('¿Cómo quieres ver Monto?').waitFor();
   await page.waitForFunction(() => document.documentElement.classList.contains('theme-soft-glass'));
-  assert(await page.getByRole('group', { name: 'Tema', exact: true }).getByRole('button').count() === 4, 'Cristal suave es el tema inicial y hay cuatro estilos');
+  assert(await page.getByRole('group', { name: 'Tema', exact: true }).getByRole('button').count() === 6, 'Cristal suave es el tema inicial y hay seis estilos');
   await themeOption('Esencial').click();
   await page.waitForFunction(() => document.documentElement.classList.contains('theme-essential'));
   await page.waitForTimeout(500);
@@ -321,15 +321,15 @@ try {
 
   step('Updates tab');
   await click('Actualizaciones', { exact: true });
-  await page.getByText('Monto 1.0.4A - Movimientos', { exact: true }).waitFor();
-  assert(true, 'versión 1.0.4A - Movimientos visible en Actualizaciones');
+  await page.getByText('Monto 1.0.5A - Cierre mensual', { exact: true }).waitFor();
+  assert(true, 'versión 1.0.5A - Cierre mensual visible en Actualizaciones');
   await page.waitForTimeout(900);
   await shot('19-updates');
 
   step('About page');
   await page.getByRole('button', { name: 'Acerca de Monto' }).first().click();
   await page.getByText('Apoya el desarrollo').waitFor();
-  await page.getByText('Versión 1.0.4A - Movimientos', { exact: true }).waitFor();
+  await page.getByText('Versión 1.0.5A - Cierre mensual', { exact: true }).waitFor();
   assert(true, 'Acerca de muestra el nombre de la compilación');
   assert(await page.getByRole('button', { name: 'Ver mi repositorio en GitHub' }).isVisible(), 'acerca de: apoyar con el repositorio');
   assert(await page.getByText('1.1 · Conectado').isVisible() && await page.getByText('1.2 · Juntos').isVisible() && await page.getByText('1.3 · Claridad').isVisible() && !(await page.getByText('0.9 · Calm Design').count()), 'acerca de: tres versiones futuras con ideas, sin la 0.9');
@@ -777,7 +777,7 @@ try {
   assert(!(await news.getByRole('button', { name: 'Siguiente' }).count()), 'novedades: las diapositivas avanzan hasta el final');
   await news.getByRole('button', { name: 'Usar Monto' }).click();
   await news.waitFor({ state: 'detached' });
-  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.0.3A'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
+  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.0.5A'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
   await page.evaluate(() => localStorage.setItem('monto:whats-new', '0.8-glass'));
   await page.reload();
   await page.getByPlaceholder('Contraseña').fill('clave-segura-123');
@@ -810,7 +810,7 @@ try {
   await page.getByText('¿Quién está usando Monto?').waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: /Carlos/ }).first().click();
   await news.waitFor();
-  assert((await news.getByRole('tab').count()) === 4 &&
+  assert((await news.getByRole('tab').count()) === 7 &&
     (await news.getByRole('tab', { name: 'Elige el tema de Monto', exact: true }).count()) === 1,
   'novedades: quien viene de 1.0.2.2C ve el rediseño sin repetir cotizador');
   for (const title of ['Elige el tema de Monto', 'Tu saldo a primera vista', 'Gastos mensuales']) {

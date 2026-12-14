@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../../store/app';
-import { useActor, useCan, useEngine, useMutate, useProfile, useQuery, useScope, accountsVisibleTo, errorMessage } from '../../hooks/useDb';
+import { useActor, useCan, useEngine, useProfile, useQuery, useScope, accountsVisibleTo, errorMessage } from '../../hooks/useDb';
 import { useRange } from '../../hooks/useRange';
 import { listTransactions, listCategories, listAccounts, countTransactions, TX_TYPE_LABEL, PAYMENT_METHOD_LABEL } from '../../db/repo/finance';
 import { listMembers } from '../../db/repo/core';
 import { totals } from '../../db/repo/analytics';
-import { Button, Card, EmptyState, Input, Money, PageHeader, Select, Modal, Field, Stat } from '../../components/ui';
+import { Button, Card, EmptyState, Input, Money, PageHeader, Select, Stat } from '../../components/ui';
 import { TxRow } from './TxRow';
+import { SavedFilters, type MovementFilters } from './SavedFilters';
+import { CsvImport } from './CsvImport';
 import { Icon } from '../../icons';
 import { formatDate } from '../../lib/dates';
 import { exportCSV, exportPDF, exportXLSX, type Report } from '../../services/export';
-import { importTransactionsCSV } from '../../services/backup';
-import { openFile } from '../../services/files';
 import type { TxType } from '../../db/types';
 import { tr } from '../../lib/i18n';
 import logo from '../../../assets/brand/logo-mark.png?inline';
@@ -23,12 +23,13 @@ export default function Transactions() {
   const engine = useEngine();
   const actor = useActor();
   const sf = useScope();
-  const { range, label } = useRange();
+  const { range, label, kind } = useRange();
   const openTx = useApp((s) => s.openTx);
   const toast = useApp((s) => s.toast);
+  const customRange = useApp((s) => s.customRange);
+  const setPeriod = useApp((s) => s.setPeriod);
   const canCreate = useCan('tx.create');
   const canExport = useCan('report.export');
-  const mutate = useMutate();
   const [search, setSearch] = useState('');
   const [type, setType] = useState<TxType | ''>('');
   const [accountId, setAccountId] = useState('');
@@ -36,7 +37,6 @@ export default function Transactions() {
   const [memberId, setMemberId] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [importOpen, setImportOpen] = useState(false);
-  const [importAcc, setImportAcc] = useState('');
   const [exporting, setExporting] = useState<'csv' | 'pdf' | 'xlsx' | null>(null);
 
   const filter = useMemo(() => ({ from: range.from, to: range.to, search: search.trim() || undefined, types: type ? [type] : undefined, accountId: accountId || undefined, categoryId: categoryId || undefined, memberId: memberId || undefined, scope: sf }), [range, search, type, accountId, categoryId, memberId, sf]);
@@ -113,11 +113,18 @@ export default function Transactions() {
     }
   };
 
-  const doImport = async () => {
-    const f = await openFile([{ name: 'CSV', extensions: ['csv', 'txt'] }]);
-    if (!f) return;
-    const res = mutate((e, a) => importTransactionsCSV(e, a, new TextDecoder().decode(f.data), importAcc));
-    if (res) { toast({ kind: res.imported ? 'success' : 'error', title: tr('{imported} movimientos importados', { imported: res.imported }), body: res.skipped ? tr('{skipped} filas omitidas. {v1}', { skipped: res.skipped, v1: res.errors.join(' · ') }) : undefined }); setImportOpen(false); }
+  const applySaved = (saved: MovementFilters) => {
+    if (saved.accountId && !accounts.some((account) => account.id === saved.accountId)) return false;
+    if (saved.categoryId && !cats.some((category) => category.id === saved.categoryId)) return false;
+    if (saved.memberId && (profile.mode === 'individual' || !members.some((member) => member.id === saved.memberId))) return false;
+    setSearch(saved.search);
+    setType(saved.type);
+    setAccountId(saved.accountId);
+    setCategoryId(saved.categoryId);
+    setMemberId(saved.memberId);
+    setPeriod(saved.period, saved.customRange);
+    setLimit(PAGE);
+    return true;
   };
 
   const hasFilters = search || type || accountId || categoryId || memberId;
@@ -125,7 +132,7 @@ export default function Transactions() {
   return (
     <div>
       <PageHeader title={tr('Movimientos')} subtitle={`${label} · ${count === 1 ? tr('1 registro') : tr('{n} registros', { n: count })}`} actions={<>
-        {canCreate && <Button variant="secondary" icon="upload" onClick={() => { setImportAcc(accounts[0]?.id ?? ''); setImportOpen(true); }}>{tr('Importar CSV')}</Button>}
+        {canCreate && <Button variant="secondary" icon="upload" onClick={() => setImportOpen(true)}>{tr('Importar CSV')}</Button>}
         {canExport && <>
           <Button variant="secondary" icon="download" disabled={!!exporting} loading={exporting === 'csv'} onClick={() => void doExport('csv')}>{tr('CSV')}</Button>
           <Button variant="secondary" icon="download" disabled={!!exporting} loading={exporting === 'pdf'} onClick={() => void doExport('pdf')}>{tr('PDF')}</Button>
@@ -147,6 +154,7 @@ export default function Transactions() {
           <Select value={memberId} onChange={(e) => setMemberId(e.target.value)} aria-label={tr('Responsable')} disabled={profile.mode === 'individual'}><option value="">{tr('Todos')}</option>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>
           <Button variant="ghost" size="sm" icon="close" disabled={!hasFilters} onClick={() => { setSearch(''); setType(''); setAccountId(''); setCategoryId(''); setMemberId(''); }}>{tr('Limpiar')}</Button>
         </div>
+        <SavedFilters current={{ search: search.trim(), type, accountId, categoryId, memberId, period: kind, customRange }} onApply={applySaved} />
       </Card>
       <Card hover={false} className="p-2">
         {groups.map(([date, items]) => (
@@ -158,11 +166,7 @@ export default function Transactions() {
         {!txs.length && <EmptyState icon={hasFilters ? 'search' : 'transactions'} title={hasFilters ? tr('Sin resultados') : tr('Sin movimientos en este periodo')} body={hasFilters ? tr('Prueba con otros filtros o cambia el periodo.') : tr('Registra ingresos, gastos o transferencias para verlos aquí.')} action={canCreate && !hasFilters ? <Button icon="plus" onClick={() => openTx()}>{tr('Registrar movimiento')}</Button> : undefined} />}
         {txs.length < count && <div className="p-3 text-center"><Button variant="secondary" onClick={() => setLimit(limit + PAGE)}>{tr('Mostrar más (')}{count - txs.length})</Button></div>}
       </Card>
-      <Modal open={importOpen} onClose={() => setImportOpen(false)} title={tr('Importar movimientos desde CSV')} icon="upload" width={480}
-        footer={<><Button variant="ghost" onClick={() => setImportOpen(false)}>{tr('Cancelar')}</Button><Button disabled={!importAcc} icon="upload" onClick={doImport}>{tr('Elegir archivo')}</Button></>}>
-        <p className="text-[13px] text-ink-2 leading-relaxed">{tr('El archivo debe tener columnas')}{' '}<b>{tr('fecha')}</b>, <b>{tr('descripción')}</b>{' '}{tr('e')}{' '}<b>{tr('importe')}</b>{' '}{tr('(opcionalmente')}{' '}<b>{tr('categoría')}</b>{' '}{tr('y')}{' '}<b>{tr('tipo')}</b>{tr('). Los importes negativos se registran como gastos. Formatos de fecha: AAAA-MM-DD o DD/MM/AAAA.')}</p>
-        <Field label={tr('Cuenta de destino')} className="mt-4"><Select value={importAcc} onChange={(e) => setImportAcc(e.target.value)}>{accounts.filter((a) => !a.archived).map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency}</option>)}</Select></Field>
-      </Modal>
+      {importOpen && <CsvImport accounts={accounts} onClose={() => setImportOpen(false)} />}
     </div>
   );
 }

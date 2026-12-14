@@ -2,7 +2,7 @@
 import { Engine } from '../db/engine';
 import { openFile, saveFile, stamp } from './files';
 import { getPrefs, setPrefs } from '../db/repo/core';
-import { createTransaction } from '../db/repo/finance';
+import { createTransaction, transactionSchema } from '../db/repo/finance';
 import { parseAmount } from '../domain/bankMail';
 import type { Actor } from '../db/types';
 import type { Currency } from '../lib/money';
@@ -109,11 +109,15 @@ export function parseCSVLine(line: string, sep: string): string[] {
 
 export interface CsvImportResult { imported: number; skipped: number; errors: string[] }
 
-/**
- * Import transactions from a CSV or a bank statement: fecha, descripcion and either importe or débito/crédito
- * columns (categoria and tipo optional). Negative amounts, débitos or tipo=gasto are expenses. Without a
- * category column the automatic rules choose one; rows already in the account are skipped.
- */
+export interface CsvImportRow {
+  line: number;
+  date: string;
+  amount: string;
+  description: string;
+  type: 'expense' | 'income';
+  category: string;
+}
+
 /** An amount as banks write it: "-45.80", "45.80-", "(45.80)" or "45.80 DB" are money out; both decimal styles. */
 export function signedAmount(raw: string): number {
   const t = raw.trim();
@@ -122,11 +126,16 @@ export function signedAmount(raw: string): number {
   return negative ? -v : v;
 }
 
-export function importTransactionsCSV(e: Engine, actor: Actor, text: string, accountId: string): CsvImportResult {
-  const acc = e.get<{ currency: Currency }>('SELECT currency FROM accounts WHERE id = ?', [accountId]);
-  if (!acc) throw new Error(tr('Selecciona una cuenta válida'));
+function normalizeCsvDate(raw: string): string {
+  const date = raw.trim();
+  const dm = /^(\d{1,2})[/-](\d{1,2})[/-](\d{2}|\d{4})$/.exec(date);
+  return dm ? `${dm[3].length === 2 ? `20${dm[3]}` : dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}` : date;
+}
+
+/** Parse bank statements without reading or writing the database. */
+export function parseTransactionsCSV(text: string): { rows: CsvImportRow[]; errors: string[] } {
   const all = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (!all.length) return { imported: 0, skipped: 0, errors: [tr('El archivo está vacío')] };
+  if (!all.length) return { rows: [], errors: [tr('El archivo está vacío')] };
   const norm = (h: string) => h.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
   // Statements from Panama banks start with a few rows about the account; the table begins at the first row that names a date column.
   const start = Math.max(0, all.slice(0, 15).findIndex((l) => /fecha|date/.test(norm(l)) && /desc|concepto|detalle|transac|monto|importe|debito|credito/.test(norm(l))));
@@ -142,34 +151,112 @@ export function importTransactionsCSV(e: Engine, actor: Actor, text: string, acc
   const iDeb = idx(['debito', 'cargo', 'retiro', 'salida', 'egreso']), iCred = idx(['credito', 'abono', 'deposito', 'entrada']);
   const split = iAmt < 0 && (iDeb >= 0 || iCred >= 0);
   if (iDate < 0 || iDesc < 0 || (iAmt < 0 && !split)) throw new Error(tr('El CSV debe tener columnas fecha, descripción e importe (o débito y crédito).'));
-  const exists = (date: string, amount: number, description: string) => !!e.get('SELECT 1 FROM transactions WHERE account_id = ? AND date = ? AND amount = ? AND description = ?', [accountId, date, amount, description]);
-  const cats = e.all<{ id: string; name: string; kind: string }>('SELECT id, name, kind FROM categories');
+  const rows = lines.slice(1).map((line, n): CsvImportRow => {
+    const c = parseCSVLine(line, sep);
+    const num = (i: number) => (i >= 0 && c[i]?.trim() ? Math.abs(signedAmount(c[i])) : 0);
+    const amount = split ? num(iCred) - num(iDeb) : signedAmount(c[iAmt] ?? '');
+    const t = norm(c[iType] ?? '');
+    const isExpense = /^(gas|exp|deb|db|cargo|retiro|compra|pago)/.test(t) || (!/^(ing|inc|cr|abono|deposito)/.test(t) && amount < 0);
+    return {
+      line: n + 2,
+      date: normalizeCsvDate(c[iDate] ?? ''),
+      amount: Number.isFinite(amount) ? (Math.abs(amount) / 100).toFixed(2) : split ? '' : c[iAmt] ?? '',
+      description: (c[iDesc] || tr('Importado')).trim().slice(0, 120),
+      type: isExpense ? 'expense' : 'income',
+      category: c[iCat] ?? '',
+    };
+  });
+  return { rows, errors: [] };
+}
+
+const csvKey = (date: string, amount: number, description: string) => JSON.stringify([date, amount, description]);
+
+export function csvDuplicateKeys(e: Engine, accountId: string): Set<string> {
+  const rows = e.all<{ date: string; amount: number; description: string }>(
+    'SELECT date, amount, description FROM transactions WHERE account_id = ?', [accountId],
+  );
+  return new Set(rows.map(({ date, amount, description }) => csvKey(date, amount, description)));
+}
+
+function validateCsvRow(row: CsvImportRow) {
+  const raw = row.amount.trim();
+  const amount = /^\d+(?:[.,]\d{1,2})?$/.test(raw) ? parseAmount(raw.replace(',', '.')) : 0;
+  if (!amount) return { field: 'amount', error: tr('importe no válido') } as const;
+  const checkedAmount = transactionSchema.shape.amount.safeParse(amount);
+  if (!checkedAmount.success) return { field: 'amount', error: checkedAmount.error.issues[0].message } as const;
+  const date = normalizeCsvDate(row.date);
+  const utc = new Date(`${date}T00:00:00.000Z`);
+  if (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(utc.getTime()) || utc.toISOString().slice(0, 10) !== date) {
+    return { field: 'date', error: tr('Fecha no válida') } as const;
+  }
+  return { date, amount, key: csvKey(date, amount, row.description) } as const;
+}
+
+export function previewCsvRows(rows: readonly CsvImportRow[], existing: ReadonlySet<string>) {
+  const seen = new Set<string>();
+  return rows.map((row) => {
+    const value = validateCsvRow(row);
+    if ('error' in value) return { row, status: 'invalid', field: value.field, error: value.error } as const;
+    const duplicate = existing.has(value.key) || seen.has(value.key);
+    seen.add(value.key);
+    return { row, status: duplicate ? 'duplicate' : 'valid' } as const;
+  });
+}
+
+function csvAccount(e: Engine, accountId: string, activeOnly: boolean) {
+  const acc = e.get<{ currency: Currency; archived: number }>('SELECT currency, archived FROM accounts WHERE id = ?', [accountId]);
+  if (!acc || (activeOnly && acc.archived)) throw new Error(tr('Selecciona una cuenta válida'));
+  return acc;
+}
+
+interface CsvImportSelection {
+  selected: ReadonlySet<number>;
+  includeDuplicates: ReadonlySet<number>;
+}
+
+function writeCsvRows(e: Engine, actor: Actor, accountId: string, rows: readonly CsvImportRow[], selection?: CsvImportSelection): CsvImportResult {
   const res: CsvImportResult = { imported: 0, skipped: 0, errors: [] };
-  e.transaction(() => {
-    lines.slice(1).forEach((line, n) => {
-      const c = parseCSVLine(line, sep);
+  const skip = (line: number, error?: string) => {
+    res.skipped++;
+    if (error && res.errors.length < 5) res.errors.push(tr('Fila {v0}: {message}', { v0: line, message: error }));
+  };
+  if (!rows.length) return res;
+  return e.transaction(() => {
+    const acc = csvAccount(e, accountId, selection !== undefined);
+    const existing = csvDuplicateKeys(e, accountId);
+    const cats = e.all<{ id: string; name: string; kind: string }>('SELECT id, name, kind FROM categories');
+    for (const row of rows) {
+      const value = validateCsvRow(row);
+      if ('error' in value) { skip(row.line, value.error); continue; }
+      if ((selection && !selection.selected.has(row.line)) || (existing.has(value.key) && !selection?.includeDuplicates.has(row.line))) {
+        skip(row.line);
+        continue;
+      }
+      const cat = row.category && cats.find((x) => x.kind === row.type && x.name.toLowerCase() === row.category.toLowerCase());
+      // The engine joins nested transactions. A savepoint keeps a failed row's writes out of the batch.
+      e.run('SAVEPOINT csv_row');
       try {
-        let date = (c[iDate] ?? '').trim();
-        const dm = date.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2}|\d{4})$/);
-        if (dm) date = `${dm[3].length === 2 ? `20${dm[3]}` : dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`;
-        const num = (i: number) => (i >= 0 && c[i]?.trim() ? Math.abs(signedAmount(c[i])) : 0);
-        let amount = split ? num(iCred) - num(iDeb) : signedAmount(c[iAmt] ?? '');
-        if (Number.isNaN(amount) || amount === 0) throw new Error(tr('importe no válido'));
-        const t = iType >= 0 ? norm(c[iType] ?? '') : '';
-        const isExpense = /^(gas|exp|deb|db|cargo|retiro|compra|pago)/.test(t) || (!/^(ing|inc|cr|abono|deposito)/.test(t) && amount < 0);
-        amount = Math.abs(amount);
-        const kind = isExpense ? 'expense' : 'income';
-        const cat = iCat >= 0 ? cats.find((x) => x.kind === kind && x.name.toLowerCase() === c[iCat]?.toLowerCase()) : undefined;
-        const description = (c[iDesc] || tr('Importado')).trim().slice(0, 120);
-        // Importing the same statement twice doesn't duplicate movements.
-        if (exists(date, amount, description)) { res.skipped++; return; }
-        createTransaction(e, actor, { type: kind, description, amount, currency: acc.currency, date, accountId, categoryId: cat?.id ?? null, notes: tr('Importado desde CSV') });
+        createTransaction(e, actor, { type: row.type, description: row.description, amount: value.amount, currency: acc.currency, date: value.date, accountId, categoryId: cat ? cat.id : null, notes: tr('Importado desde CSV') });
+        existing.add(value.key);
         res.imported++;
       } catch (err) {
-        res.skipped++;
-        if (res.errors.length < 5) res.errors.push(tr('Fila {v0}: {message}', { v0: n + 2, message: (err as Error).message }));
+        e.run('ROLLBACK TO csv_row');
+        skip(row.line, (err as Error).message);
       }
-    });
+      e.run('RELEASE csv_row');
+    }
+    return res;
   });
-  return res;
+}
+
+/** Commit reviewed rows, checking the destination and duplicates again in the write transaction. */
+export function confirmCsvImport(e: Engine, actor: Actor, accountId: string, rows: readonly CsvImportRow[], selection: CsvImportSelection): CsvImportResult {
+  return writeCsvRows(e, actor, accountId, rows, selection);
+}
+
+/** Direct import for existing callers. Repeated rows are skipped. */
+export function importTransactionsCSV(e: Engine, actor: Actor, text: string, accountId: string): CsvImportResult {
+  csvAccount(e, accountId, false);
+  const { rows, errors } = parseTransactionsCSV(text);
+  return errors.length ? { imported: 0, skipped: 0, errors } : writeCsvRows(e, actor, accountId, rows);
 }

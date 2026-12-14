@@ -36,6 +36,10 @@ export function getPrefs(e: Engine): Preferences {
     case 'mica':
       palette = 'mica';
       break;
+    case 'navidad':
+    case 'ano-nuevo':
+      palette = prefs.palette;
+      break;
     default:
       palette = DEFAULT_PALETTE;
   }

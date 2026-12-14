@@ -11,7 +11,7 @@ import { IS_PREVIEW } from '../../lib/preview';
 import { lang, tr } from '../../lib/i18n';
 
 /** Bump when a release brings changes worth a tour; users who already saw this one don't see it again. */
-export const WHATS_NEW_ID = '1.0.3A';
+export const WHATS_NEW_ID = '1.0.5A';
 const KEY = 'monto:whats-new';
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, WHATS_NEW_ID); localStorage.setItem('monto:quotes-tour', 'seen'); } catch { /* private mode: it may show again, harmless */ } };
 const lastSeen = (): string | null => { try { return localStorage.getItem(KEY); } catch { return WHATS_NEW_ID; } };
@@ -20,19 +20,22 @@ const seen = () => lastSeen() === WHATS_NEW_ID && seenTools();
 
 // Screenshots of each change (fictional data), captured by scripts/e2e.mjs with WHATSNEW_SHOTS=1.
 const IMAGES = import.meta.glob('../../assets/whatsnew/*.{jpg,svg}', { eager: true, import: 'default' }) as Record<string, string>;
-const QL_IMAGES = import.meta.glob('../../../assets/screenshots/{es,en}/{appearance,dashboard,plan-calendar}.png', { eager: true, import: 'default' }) as Record<string, string>;
+const RELEASE_IMAGES = import.meta.glob('../../../assets/screenshots/{es,en}/{appearance,dashboard,plan-calendar,account-review,csv-preview,christmas-theme}.png', { eager: true, import: 'default' }) as Record<string, string>;
 const img = (name: string) => IMAGES[`../../assets/whatsnew/${name}.jpg`] ?? IMAGES[`../../assets/whatsnew/${name}.svg`];
 
 /** Panels shown so far, oldest first. A slide's `v` is the panel that introduced it. */
-const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', '1.0.2.2A', '1.0.2.2C', WHATS_NEW_ID] as const;
+const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', '1.0.2.2A', '1.0.2.2C', '1.0.3A', '1.0.4A', WHATS_NEW_ID] as const;
 type Panel = (typeof PANELS)[number];
 /** Without `v` the slide is always shown (the closing one). */
 interface Slide { tools?: boolean; key: string; icon: string; title: () => string; body: () => string; image?: string; theme?: boolean; v?: Panel; panamaOnly?: boolean }
 /** Newest first: someone coming from an older version sees what they missed, in the order it came out backwards. */
 const ALL_SLIDES: Slide[] = [
-  { key: 'design', v: WHATS_NEW_ID, icon: 'sparkle', image: 'appearance', theme: true, title: () => tr('Elige el tema de Monto'), body: () => tr('Prueba Cristal, Esencial, Cristal suave o Mica, inspirado en Windows 11. Elige el modo claro u oscuro por separado.') },
-  { key: 'new-summary', v: WHATS_NEW_ID, icon: 'dashboard', image: 'dashboard', title: () => tr('Tu saldo a primera vista'), body: () => tr('El Resumen reúne el saldo, los ingresos y los gastos en una franja. Debajo verás tus movimientos recientes y los próximos pagos.') },
-  { key: 'monthly-expenses', v: WHATS_NEW_ID, icon: 'planMonth', image: 'plan-calendar', title: () => tr('Gastos mensuales'), body: () => tr('Cambia entre Próximos pagos y Calendario. Las dos vistas comparten los pagos del mes seleccionado.') },
+  { key: 'account-review', v: WHATS_NEW_ID, icon: 'bank', image: 'account-review', title: () => tr('Revisa el saldo al cierre'), body: () => tr('Compara una cuenta con su estado bancario a la fecha de corte y marca los movimientos que ya comprobaste.') },
+  { key: 'csv-preview', v: WHATS_NEW_ID, icon: 'transactions', image: 'csv-preview', title: () => tr('Revisa y reutiliza tus movimientos'), body: () => tr('Corrige las filas del CSV antes de importar. Guarda los filtros que usas más para volver a aplicarlos cuando prepares un reporte.') },
+  { key: 'seasonal-themes', v: WHATS_NEW_ID, icon: 'sparkle', theme: true, image: 'christmas-theme', title: () => tr('Temas de Navidad y Año Nuevo'), body: () => tr('Elige una paleta de temporada desde Apariencia. Cada una admite modo claro, oscuro o del sistema.') },
+  { key: 'design', v: '1.0.3A', icon: 'sparkle', image: 'appearance', theme: true, title: () => tr('Elige el tema de Monto'), body: () => tr('Prueba Cristal, Esencial, Cristal suave o Mica, inspirado en Windows 11. Elige el modo claro u oscuro por separado.') },
+  { key: 'new-summary', v: '1.0.3A', icon: 'dashboard', image: 'dashboard', title: () => tr('Tu saldo a primera vista'), body: () => tr('El Resumen reúne el saldo, los ingresos y los gastos en una franja. Debajo verás tus movimientos recientes y los próximos pagos.') },
+  { key: 'monthly-expenses', v: '1.0.3A', icon: 'planMonth', image: 'plan-calendar', title: () => tr('Gastos mensuales'), body: () => tr('Cambia entre Próximos pagos y Calendario. Las dos vistas comparten los pagos del mes seleccionado.') },
   { key: 'quote-hours', v: '1.0.2.2C', panamaOnly: true, icon: 'quoteHours', image: 'cotizador-hours', title: () => tr('Cotiza por horas'), body: () => tr('Agrega el servicio, la cantidad de horas y el precio por hora. Monto calcula el total de la cotización.') },
   { key: 'bac-wires', v: '1.0.2.2C', panamaOnly: true, icon: 'wireGlobe', image: 'cotizador-wire', title: () => tr('Recibe transferencias internacionales'), body: () => tr('Incluye los datos del beneficiario, el SWIFT de BAC y el aviso de comisión en el PDF.') },
   { key: 'quote-notice', v: '1.0.2.2C', panamaOnly: true, icon: 'quoteNote', image: 'cotizador-notice', title: () => tr('Notas y vigencia'), body: () => tr('Añade una nota y revisa el aviso de aprobación pendiente y vigencia de 15 días.') },
@@ -78,7 +81,7 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
   const last = i === SLIDES.length - 1;
   const go = (n: number) => setI(Math.max(0, Math.min(SLIDES.length - 1, n)));
   const picture = (s: Slide) => s.image
-    ? QL_IMAGES[`../../../assets/screenshots/${lang}/${s.image}.png`] ?? img(`${s.image}-${lang}`) ?? img(s.image)
+    ? RELEASE_IMAGES[`../../../assets/screenshots/${lang}/${s.image}.png`] ?? img(`${s.image}-${lang}`) ?? img(s.image)
     : undefined;
 
   return (
@@ -102,7 +105,7 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
                     <motion.img
                       src={picture(s)}
                       alt={s.title()}
-                      className={clsx('w-full h-full', s.v === WHATS_NEW_ID ? 'object-contain' : 'object-cover object-left-top')}
+                      className={clsx('w-full h-full', s.v === WHATS_NEW_ID || s.v === '1.0.3A' ? 'object-contain' : 'object-cover object-left-top')}
                       loading={k === i ? 'eager' : 'lazy'}
                       initial={false}
                       animate={ok && k !== i ? { opacity: 0.65, scale: 0.96 } : { opacity: 1, scale: 1 }}

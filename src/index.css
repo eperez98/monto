@@ -218,6 +218,98 @@
   --mica-flyout: rgb(37 48 60 / 0.9);
 }
 
+/* Seasonal palettes keep the shared financial status colors. */
+:is(:root.theme-navidad, [data-preview='navidad']) {
+  --bg: #F1F3EE;
+  --surface: #FCFDF9;
+  --surface-2: #F3F6EF;
+  --surface-3: #E6EDE3;
+  --border: #C6D4C8;
+  --ink: #182C24;
+  --ink-2: #394F43;
+  --muted: #4C6355;
+  --brand: #245C43;
+  --brand-2: #194632;
+  --brand-ink: #FFFFFF;
+  --brand-soft: #DBEBDD;
+  --balance-fill: #E2EDE2;
+  --hero-fill: linear-gradient(115deg, #192E27, #35242A);
+  --navigation-fill: #E8EEE5;
+  --topbar-fill: var(--bg);
+  --navigation-blur: none;
+  --logo-light: #F4F7EE;
+  --logo-deep: #C8DBC8;
+  --logo-rim: #89545E;
+  --logo-mark: #234C38;
+  --logo-shine: .3;
+}
+:is(.dark.theme-navidad, .dark [data-preview='navidad']) {
+  --bg: #161F1B;
+  --surface: #1D2923;
+  --surface-2: #23322A;
+  --surface-3: #2C3D33;
+  --border: #44594D;
+  --ink: #F1F7F0;
+  --ink-2: #C2D6C7;
+  --muted: #A9C2B1;
+  --brand: #A1D9B3;
+  --brand-2: #C0EBCB;
+  --brand-ink: #142B20;
+  --brand-soft: #2B4938;
+  --balance-fill: #273E32;
+  --hero-fill: linear-gradient(115deg, #152922, #332129);
+  --navigation-fill: #1B2721;
+  --logo-light: #395444;
+  --logo-deep: #233A2E;
+  --logo-rim: #C18C96;
+  --logo-mark: #F0F7EE;
+}
+:is(:root.theme-ano-nuevo, [data-preview='ano-nuevo']) {
+  --bg: #EFF1F6;
+  --surface: #FDFDFF;
+  --surface-2: #F4F5FA;
+  --surface-3: #E7EAF3;
+  --border: #CBD1DF;
+  --ink: #1B263C;
+  --ink-2: #3F4B64;
+  --muted: #505D77;
+  --brand: #715015;
+  --brand-2: #594012;
+  --brand-ink: #FFFFFF;
+  --brand-soft: #F1E6CE;
+  --balance-fill: #E8EAF3;
+  --hero-fill: linear-gradient(115deg, #1B263C, #2B2A38);
+  --navigation-fill: #E6EAF3;
+  --topbar-fill: var(--bg);
+  --navigation-blur: none;
+  --logo-light: #F4F5FB;
+  --logo-deep: #CCD4E8;
+  --logo-rim: #8A681F;
+  --logo-mark: #263756;
+  --logo-shine: .38;
+}
+:is(.dark.theme-ano-nuevo, .dark [data-preview='ano-nuevo']) {
+  --bg: #161C29;
+  --surface: #1E2637;
+  --surface-2: #252F42;
+  --surface-3: #303B51;
+  --border: #4A576F;
+  --ink: #F2F4FC;
+  --ink-2: #CBD4E9;
+  --muted: #B0BED8;
+  --brand: #E8C57C;
+  --brand-2: #F5DDA6;
+  --brand-ink: #33260E;
+  --brand-soft: #433B2B;
+  --balance-fill: #2B374D;
+  --hero-fill: linear-gradient(115deg, #182238, #272533);
+  --navigation-fill: #1B2333;
+  --logo-light: #465775;
+  --logo-deep: #273650;
+  --logo-rim: #D0AD65;
+  --logo-mark: #F4F6FC;
+}
+
 /* The mark keeps its silhouette across themes and changes its material and color. */
 :root {
   --logo-light: #E3F6EF; --logo-deep: #8BC9B7; --logo-rim: #528C81; --logo-mark: #0E443C; --logo-shine: .72;
@@ -295,6 +387,9 @@ input, textarea, select, [contenteditable] { user-select: text; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 10px; }
 
 .hero-surface { background: var(--hero-fill); }
+:is(.theme-navidad, .theme-ano-nuevo) .hero-surface .text-white\/45 {
+  color: rgb(255 255 255 / 0.55);
+}
 .balance-surface { background: var(--balance-fill); }
 
 /* Give the navigation a distinct layer, with solid surfaces for forms and data. */
@@ -414,6 +509,13 @@ input, textarea, select, [contenteditable] { user-select: text; }
   --preview-nav: #5081AD;
   --preview-balance: #355473;
   --preview-panel: #3B4856;
+}
+:is([data-preview='navidad'], [data-preview='ano-nuevo']) {
+  --preview-frame: var(--navigation-fill);
+  --preview-outline: var(--border);
+  --preview-nav: var(--logo-rim);
+  --preview-balance: var(--brand);
+  --preview-panel: var(--surface);
 }
 
 @media (prefers-reduced-transparency: reduce) {
