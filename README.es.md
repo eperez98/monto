@@ -4,7 +4,7 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar Monto 1.0.4A — Movimientos para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.4A%20Movimientos-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.12)
+[![Descargar Monto 1.0.5A — Cierre mensual para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.5A%20Cierre%20mensual-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.13)
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible con Windows 10 y 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -74,7 +74,7 @@ Al crear una cotización, Monto prepara el PDF de la cotización y una factura d
 
 La app de Windows guarda tus registros financieros en tu computadora. Monto admite almacenamiento cifrado, PIN de perfil, bloqueo automático y copias de seguridad. Guarda la clave de recuperación para abrir un respaldo cifrado en otro equipo. Las funciones financieras principales trabajan sin conexión. Monto consulta GitHub cuando busca actualizaciones.
 
-Elige español o inglés y uno de los cuatro estilos en Configuración. Cristal, Esencial, Cristal suave y Mica admiten los modos Claro, Oscuro y Sistema. Mica usa superficies gris azulado inspiradas en Windows 11. El menú puede quedar compacto o expandirse para mostrar los nombres de las secciones.
+Elige español o inglés y un estilo visual en Configuración. Cristal, Esencial, Cristal suave, Mica, Navidad y Año Nuevo admiten los modos Claro, Oscuro y Sistema. El menú puede quedar compacto o expandirse para mostrar los nombres de las secciones.
 
 El logo de Monto adapta su paleta al tema y al modo de color activos.
 
@@ -94,15 +94,29 @@ Todas las capturas usan datos ficticios.
 
 Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y ACH. Los perfiles de Colombia usan pesos colombianos y ofrecen bancos locales.
 
-## Novedades de 1.0.4A
+## Novedades de 1.0.5A
+
+**Revisa el cierre del mes.** Compara el saldo de una cuenta con el de su estado bancario. Marca qué movimientos comprobaste y guarda la revisión para esa fecha de corte.
+
+**Importa y exporta.** Revisa el CSV, corrige fechas e importes y decide qué filas importar. Guarda los filtros que más usas en Movimientos y aplícalos antes de exportar a PDF, Excel o CSV.
+
+| Revisión de cuenta | Vista previa de CSV |
+| --- | --- |
+| <img src="assets/screenshots/es/account-review.png" alt="Conciliación de cuenta y movimientos confirmados" /> | <img src="assets/screenshots/es/csv-preview.png" alt="Filas editables de un CSV con posibles duplicados señalados" /> |
+
+| Navidad | Año Nuevo |
+| --- | --- |
+| <img src="assets/screenshots/es/christmas-theme.png" alt="Monto con el tema Navidad en modo claro" /> | <img src="assets/screenshots/es/new-year-theme.png" alt="Monto con el tema Año Nuevo en modo oscuro" /> |
+
+[Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.0.13) · [Registro de cambios](CHANGELOG.md#105a---2026-12-14--cierre-mensual)
+
+## Exporta movimientos
 
 Exporta **Movimientos** en CSV, PDF o Excel. Elige el periodo, busca por descripción o nota y filtra por cuenta, categoría, tipo o responsable. El archivo incluye todos los registros que coinciden, en el orden de la pantalla.
 
 El PDF y Excel muestran el logo de Monto y los filtros usados. Excel también fija los encabezados y permite ordenar y filtrar por columna. El CSV queda listo para importar en otras aplicaciones.
 
 ![PDF de Movimientos con el logo de Monto y los filtros aplicados, con datos ficticios](assets/screenshots/es/transactions-export-pdf.png)
-
-[Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.0.12) · [Registro de cambios](CHANGELOG.md#104a---2026-12-08--movimientos)
 
 ## Sobre el proyecto
 

@@ -10,6 +10,13 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+## [1.0.5A] - 2026-12-14 · Cierre mensual
+
+- **Revisión de cuentas.** Compara el saldo registrado en Monto con el del banco a una fecha de corte. Marca los movimientos comprobados y guarda la revisión.
+- **Importación CSV con vista previa.** Revisa las filas, corrige sus fechas e importes y elige cuáles importar. Los posibles duplicados se señalan antes de guardar.
+- **Filtros guardados.** Guarda el periodo y los filtros de Movimientos para volver a aplicarlos o exportar la misma vista.
+- **Temas de temporada.** Navidad y Año Nuevo se pueden elegir en Apariencia, en modo claro, oscuro o del sistema.
+
 ## [1.0.4A] - 2026-12-08 · Movimientos
 
 - Movimientos exporta en CSV, PDF o Excel todos los registros del periodo y los filtros activos, en el mismo orden de la lista.
