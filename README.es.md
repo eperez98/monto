@@ -4,7 +4,9 @@
 
 <img src="assets/brand/readme-hero-es.png" alt="Monto. Tus finanzas, en orden. Vista previa de la app para Windows." width="100%" />
 
-[![Descargar Monto 1.0.5A — Cierre mensual para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.0.5A%20Cierre%20mensual-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.13)
+[![Descargar Monto 1.1A — Conectado para Windows](https://img.shields.io/badge/Descargar%20para%20Windows-1.1A%20Conectado-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.1.0)
+
+**¡Feliz Navidad y feliz Año Nuevo!** Gracias por usar Monto y por ayudarnos a mejorarlo con tus comentarios.
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible con Windows 10 y 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -89,12 +91,20 @@ Todas las capturas usan datos ficticios.
 ## Primeros pasos
 
 1. Descarga el ZIP de la [última versión](https://github.com/eperez98/monto/releases/latest), descomprímelo y ejecuta el instalador de Windows.
-2. Selecciona Panamá o Colombia, elige la moneda y crea un perfil personal, de pareja o familiar.
+2. Selecciona Panamá, Colombia, Costa Rica o República Dominicana, elige la moneda y crea un perfil personal, de pareja o familiar.
 3. Registra el saldo que tienes hoy y configura tus ingresos y gastos habituales. Abre **Gastos mensuales** para ver cuánto puedes apartar.
 
-Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y ACH. Los perfiles de Colombia usan pesos colombianos y ofrecen bancos locales.
+Los perfiles de Panamá admiten balboas y dólares, con métodos como Yappy y ACH. En Colombia, Costa Rica y República Dominicana puedes usar la moneda local y dólares, y definir la tasa de cambio de tu perfil.
 
-## Novedades de 1.0.5A
+## Novedades de 1.1A
+
+- **Sincronización opcional.** Elige una carpeta que sincronices entre equipos. Monto cifra la copia y te pide elegir cuál conservar cuando hay cambios en ambos equipos.
+- **Suscripciones.** Revisa los cargos recurrentes detectados en Movimientos y prográmalos desde Calendario.
+- **Temas de temporada.** Elige Navidad o Año Nuevo en **Configuración → Apariencia**.
+
+[Notas de la versión](https://github.com/eperez98/monto/releases/tag/v1.1.0)
+
+## Cierre mensual
 
 **Revisa el cierre del mes.** Compara el saldo de una cuenta con el de su estado bancario. Marca qué movimientos comprobaste y guarda la revisión para esa fecha de corte.
 

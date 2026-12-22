@@ -4,7 +4,9 @@
 
 <img src="assets/brand/readme-hero-en.png" alt="Monto. Your finances, in order. A preview of the Windows app." width="100%" />
 
-[![Download Monto 1.0.5A — Cierre mensual for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.0.5A%20Cierre%20mensual-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.0.13)
+[![Download Monto 1.1A — Conectado for Windows](https://img.shields.io/badge/Download%20for%20Windows-1.1A%20Conectado-226D66?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/eperez98/monto/releases/tag/v1.1.0)
+
+**Merry Christmas and Happy New Year!** Thank you for using Monto and helping improve it with your feedback.
 
 [![CI](https://github.com/eperez98/monto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eperez98/monto/actions/workflows/ci.yml)
 ![Compatible with Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-14304D)
@@ -89,12 +91,20 @@ All screenshots use fictional demo data.
 ## Get started
 
 1. Download the ZIP from the [latest release](https://github.com/eperez98/monto/releases/latest), extract it and run the Windows installer.
-2. Choose Panama or Colombia, select a currency and set up a personal, couple or family profile.
+2. Choose Panama, Colombia, Costa Rica or the Dominican Republic, select a currency and set up a personal, couple or family profile.
 3. Add the balance you have today and set up income and recurring expenses. Open **Monthly expenses** to review what you can set aside.
 
-Panama profiles support balboas and US dollars, with payment methods such as Yappy and ACH. Colombia profiles use Colombian pesos and local bank options.
+Panama profiles support balboas and US dollars, with payment methods such as Yappy and ACH. In Colombia, Costa Rica and the Dominican Republic, you can use local currencies and US dollars and set the exchange rate for your profile.
 
-## What's new in 1.0.5A
+## What's new in 1.1A
+
+- **Optional sync.** Choose a folder you sync between computers. Monto encrypts the copy and asks which one to keep when both computers have changes.
+- **Subscriptions.** Review recurring charges detected in Transactions and schedule them from Calendar.
+- **Seasonal themes.** Switch to Christmas or New Year in **Settings → Appearance**.
+
+[Release notes](https://github.com/eperez98/monto/releases/tag/v1.1.0)
+
+## Monthly close
 
 **Review your month.** Compare an account's closing balance with its bank statement. Mark the transactions you checked and save a review for the closing date.
 

@@ -10,7 +10,7 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
-### 1.1A · Conectado
+## [1.1A] - 2026-12-22 · Conectado
 
 - Sincronización opcional mediante una carpeta elegida por el usuario. La copia se cifra y los conflictos se resuelven eligiendo qué copia conservar.
 - Detección de suscripciones a partir de cargos recurrentes, con acceso desde Calendario.
