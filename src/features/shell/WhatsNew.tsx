@@ -11,7 +11,7 @@ import { IS_PREVIEW } from '../../lib/preview';
 import { lang, tr } from '../../lib/i18n';
 
 /** Bump when a release brings changes worth a tour; users who already saw this one don't see it again. */
-export const WHATS_NEW_ID = '1.0.5A';
+export const WHATS_NEW_ID = '1.1A';
 const KEY = 'monto:whats-new';
 export const markWhatsNewSeen = () => { try { localStorage.setItem(KEY, WHATS_NEW_ID); localStorage.setItem('monto:quotes-tour', 'seen'); } catch { /* private mode: it may show again, harmless */ } };
 const lastSeen = (): string | null => { try { return localStorage.getItem(KEY); } catch { return WHATS_NEW_ID; } };
@@ -24,15 +24,19 @@ const RELEASE_IMAGES = import.meta.glob('../../../assets/screenshots/{es,en}/{ap
 const img = (name: string) => IMAGES[`../../assets/whatsnew/${name}.jpg`] ?? IMAGES[`../../assets/whatsnew/${name}.svg`];
 
 /** Panels shown so far, oldest first. A slide's `v` is the panel that introduced it. */
-const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', '1.0.2.2A', '1.0.2.2C', '1.0.3A', '1.0.4A', WHATS_NEW_ID] as const;
+const PANELS = ['0.8-glass', '1.0.1', '1.0.2b', '1.0.2c', '1.0.2.1c', '1.0.2.1a', '1.0.2.2A', '1.0.2.2C', '1.0.3A', '1.0.4A', '1.0.5A', WHATS_NEW_ID] as const;
 type Panel = (typeof PANELS)[number];
 /** Without `v` the slide is always shown (the closing one). */
 interface Slide { tools?: boolean; key: string; icon: string; title: () => string; body: () => string; image?: string; theme?: boolean; v?: Panel; panamaOnly?: boolean }
 /** Newest first: someone coming from an older version sees what they missed, in the order it came out backwards. */
 const ALL_SLIDES: Slide[] = [
-  { key: 'account-review', v: WHATS_NEW_ID, icon: 'bank', image: 'account-review', title: () => tr('Revisa el saldo al cierre'), body: () => tr('Compara una cuenta con su estado bancario a la fecha de corte y marca los movimientos que ya comprobaste.') },
-  { key: 'csv-preview', v: WHATS_NEW_ID, icon: 'transactions', image: 'csv-preview', title: () => tr('Revisa y reutiliza tus movimientos'), body: () => tr('Corrige las filas del CSV antes de importar. Guarda los filtros que usas más para volver a aplicarlos cuando prepares un reporte.') },
-  { key: 'seasonal-themes', v: WHATS_NEW_ID, icon: 'sparkle', theme: true, image: 'christmas-theme', title: () => tr('Temas de Navidad y Año Nuevo'), body: () => tr('Elige una paleta de temporada desde Apariencia. Cada una admite modo claro, oscuro o del sistema.') },
+  { key: 'sync', v: WHATS_NEW_ID, icon: 'refresh', title: () => tr('Tus datos en todos tus equipos'), body: () => tr('Elige una carpeta que ya sincronizas, como OneDrive o Google Drive, y Monto guarda ahí tus datos cifrados. En tu otra computadora usas la misma contraseña de sincronización. Actívalo en Configuración → Datos y copias.') },
+  { key: 'subs', v: WHATS_NEW_ID, icon: 'repeat', image: 'subs', title: () => tr('Suscripciones detectadas'), body: () => tr('Monto encuentra en tus movimientos los cargos que se repiten, como streaming, gimnasio o internet, y te dice cuánto suman al mes. Prográmalos con un toque en el Calendario.') },
+  { key: 'fx', v: WHATS_NEW_ID, icon: 'bank', title: () => tr('Pesos y dólares juntos'), body: () => tr('En Colombia, Costa Rica y República Dominicana puedes tener cuentas en tu moneda y en dólares. Los totales se convierten con la tasa que tú defines en Configuración → Perfil.') },
+  { key: 'countries', v: WHATS_NEW_ID, icon: 'home', title: () => tr('Costa Rica y República Dominicana'), body: () => tr('Dos países nuevos, con colones y pesos dominicanos, sus bancos y la lectura de sus correos de alerta.') },
+  { key: 'account-review', v: '1.0.5A', icon: 'bank', image: 'account-review', title: () => tr('Revisa el saldo al cierre'), body: () => tr('Compara una cuenta con su estado bancario a la fecha de corte y marca los movimientos que ya comprobaste.') },
+  { key: 'csv-preview', v: '1.0.5A', icon: 'transactions', image: 'csv-preview', title: () => tr('Revisa y reutiliza tus movimientos'), body: () => tr('Corrige las filas del CSV antes de importar. Guarda los filtros que usas más para volver a aplicarlos cuando prepares un reporte.') },
+  { key: 'seasonal-themes', v: '1.0.5A', icon: 'sparkle', theme: true, image: 'christmas-theme', title: () => tr('Temas de Navidad y Año Nuevo'), body: () => tr('Elige una paleta de temporada desde Apariencia. Cada una admite modo claro, oscuro o del sistema.') },
   { key: 'design', v: '1.0.3A', icon: 'sparkle', image: 'appearance', theme: true, title: () => tr('Elige el tema de Monto'), body: () => tr('Prueba Cristal, Esencial, Cristal suave o Mica, inspirado en Windows 11. Elige el modo claro u oscuro por separado.') },
   { key: 'new-summary', v: '1.0.3A', icon: 'dashboard', image: 'dashboard', title: () => tr('Tu saldo a primera vista'), body: () => tr('El Resumen reúne el saldo, los ingresos y los gastos en una franja. Debajo verás tus movimientos recientes y los próximos pagos.') },
   { key: 'monthly-expenses', v: '1.0.3A', icon: 'planMonth', image: 'plan-calendar', title: () => tr('Gastos mensuales'), body: () => tr('Cambia entre Próximos pagos y Calendario. Las dos vistas comparten los pagos del mes seleccionado.') },

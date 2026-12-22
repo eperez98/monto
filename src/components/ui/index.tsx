@@ -4,7 +4,7 @@ import { AnimatePresence, animate, motion, useReducedMotion } from 'motion/react
 import clsx from 'clsx';
 import { Icon } from '../../icons';
 import { useApp } from '../../store/app';
-import { formatMoney, type Currency } from '../../lib/money';
+import { CURRENCIES, formatMoney, type Currency } from '../../lib/money';
 import { tr } from '../../lib/i18n';
 
 export const ease = [0.22, 1, 0.36, 1] as const;
@@ -364,7 +364,7 @@ export function MoneyInput({ value, onChange, currency = 'PAB', invalid, autoFoc
   return (
     <Input
       inputMode="decimal"
-      prefix={currency === 'PAB' ? 'B/.' : '$'}
+      prefix={CURRENCIES[currency].symbol}
       value={value}
       invalid={invalid}
       autoFocus={autoFocus}

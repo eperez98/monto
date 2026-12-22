@@ -8,7 +8,7 @@ import { APP_RELEASE_NAME } from '../../lib/version';
 import { locale, tr } from '../../lib/i18n';
 
 const HIGHLIGHTS: Array<[string, string, string]> = [
-  ['lock', tr('Privado y sin conexión'), tr('Tus datos se guardan solo en este equipo y siempre cifrados.')],
+  ['lock', tr('Privado y sin conexión'), tr('Los datos se guardan cifrados en este equipo. Puedes activar la sincronización por carpeta cuando quieras.')],
   ['bank', tr('Balboas y dólares'), tr('Pensado para Panamá: PAB y USD, salario quincenal o mensual y décimo tercer mes.')],
   ['family', tr('Para ti, tu pareja o tu hogar'), tr('Varios perfiles e integrantes, cada uno con su parte privada.')],
   ['reports', tr('Tus datos son tuyos'), tr('Exporta a Excel, PDF o Notion y haz copias de seguridad cuando quieras.')],
@@ -16,15 +16,6 @@ const HIGHLIGHTS: Array<[string, string, string]> = [
 
 /** Ideas for upcoming releases. Not promises: they can change or move. */
 const ROADMAP: Array<{ version: string; name: string; kind: string; tone: 'blue' | 'green' | 'amber'; items: string[] }> = [
-  {
-    version: '1.1', name: 'Conectado', kind: tr('Funciones'), tone: 'green',
-    items: [
-      tr('Pesos y dólares en el mismo perfil de Colombia, con la tasa de cambio que tú defines.'),
-      tr('Sincronización cifrada entre tus equipos a través de una carpeta tuya (OneDrive o Google Drive).'),
-      tr('Detecta suscripciones y pagos que se repiten a partir de tus movimientos.'),
-      tr('Más países: Costa Rica y República Dominicana, con sus bancos.'),
-    ],
-  },
   {
     version: '1.2', name: 'Juntos', kind: tr('Hogar'), tone: 'amber',
     items: [
@@ -41,6 +32,15 @@ const ROADMAP: Array<{ version: string; name: string; kind: string; tone: 'blue'
       tr('Presupuesto por sobres: reparte cada quincena antes de gastarla.'),
       tr('Instalador firmado, sin el aviso de Windows SmartScreen.'),
       tr('Exportación a Excel con tus propias plantillas.'),
+    ],
+  },
+  {
+    version: '1.4', name: 'Al momento', kind: tr('Funciones'), tone: 'green',
+    items: [
+      tr('Anota un gasto desde la barra de tareas de Windows sin abrir Monto.'),
+      tr('Importa estados de cuenta en PDF de tu banco.'),
+      tr('Ahorro automático: aparta un porcentaje de cada ingreso para tus objetivos.'),
+      tr('Más países de la región, con sus monedas y bancos.'),
     ],
   },
 ];
@@ -61,6 +61,10 @@ export default function About() {
               <h2 className="text-[26px] font-bold tracking-[-0.05em] leading-none">monto</h2>
               <p className="text-[13px] text-ink-2 mt-1.5">{tr('Versión')} {APP_RELEASE_NAME}</p>
             </div>
+          </div>
+          <div className="mt-5 flex items-center gap-2 rounded-[14px] bg-brand-soft text-ink px-4 py-3">
+            <Icon name="sparkle" size={17} className="shrink-0 text-brand" />
+            <p className="text-sm font-semibold">{tr('¡Feliz Navidad y feliz Año Nuevo!')}</p>
           </div>
           <p className="text-[14px] text-ink-2 mt-5 leading-relaxed max-w-[560px]">{tr('Monto te ayuda a saber cuánto ganas de verdad, en qué se va tu dinero y cuánto puedes ahorrar, sin hojas de cálculo ni cuentas en la nube.')}</p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">

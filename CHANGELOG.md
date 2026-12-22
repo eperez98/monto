@@ -10,6 +10,14 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Sin publicar]
 
+### 1.1A · Conectado
+
+- Sincronización opcional mediante una carpeta elegida por el usuario. La copia se cifra y los conflictos se resuelven eligiendo qué copia conservar.
+- Detección de suscripciones a partir de cargos recurrentes, con acceso desde Calendario.
+- Compatibilidad con Costa Rica y República Dominicana, cuentas en dólares y tasas de cambio por perfil.
+- Incluye las mejoras de Cierre mensual, las exportaciones filtradas de Movimientos y las facturas de El Cotizador.
+- Saludo de Navidad y Año Nuevo al iniciar y en Acerca de Monto. Los temas Navidad y Año Nuevo están disponibles en Apariencia.
+
 ## [1.0.5A] - 2026-12-14 · Cierre mensual
 
 - **Revisión de cuentas.** Compara el saldo registrado en Monto con el del banco a una fecha de corte. Marca los movimientos comprobados y guarda la revisión.

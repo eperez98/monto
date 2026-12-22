@@ -55,8 +55,8 @@ export interface Reminder { id: string; title: string; date: string; amount: num
 export interface Settlement { id: string; fromMemberId: string; toMemberId: string; amount: number; currency: Currency; date: string; note: string | null; createdAt: string }
 export interface Activity { id: number; memberId: string | null; action: string; entity: string; entityId: string | null; summary: string; scope: Scope; createdAt: string }
 
-/** `country`: where the accounts are ('PA' Panamá, 'CO' Colombia); missing on profiles made before 1.0.1, which are Panama. */
-export interface Profile { name: string; mode: ProfileMode; primaryCurrency: Currency; onboarded: boolean; householdName?: string; country?: 'PA' | 'CO' }
+/** `country`: where the accounts are; missing on profiles made before 1.0.1, which are Panama. */
+export interface Profile { name: string; mode: ProfileMode; primaryCurrency: Currency; onboarded: boolean; householdName?: string; country?: 'PA' | 'CO' | 'CR' | 'DO'; fxRates?: Partial<Record<Currency, number>> }
 export const PALETTES = ['crystal', 'essential', 'soft-glass', 'mica', 'navidad', 'ano-nuevo'] as const;
 export type Palette = (typeof PALETTES)[number];
 export const DEFAULT_PALETTE: Palette = 'soft-glass';

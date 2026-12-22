@@ -11,7 +11,7 @@ import { listDebts } from '../../db/repo/planning';
 import { canEditTransaction } from '../../domain/permissions';
 import { splitEqually } from '../../domain/split';
 import { findDuplicates } from '../../domain/insights';
-import { centsToInput, parseMoney, formatMoney } from '../../lib/money';
+import { CURRENCIES, centsToInput, parseMoney, formatMoney } from '../../lib/money';
 import { addDays, today, formatDate } from '../../lib/dates';
 import { openFile, saveFile } from '../../services/files';
 import { readReceipt, receiptSupported, RECEIPT_EXTENSIONS } from '../../services/receipt';
@@ -282,7 +282,7 @@ export function TxEditor() {
           <div className="flex-1">
             <p className="text-[11.5px] text-muted mb-1">{tr('Importe')}</p>
             <div className="flex items-baseline gap-2">
-              <span className={clsx('text-[26px] font-semibold', tone)}>{currency === 'PAB' ? 'B/.' : '$'}</span>
+              <span className={clsx('text-[26px] font-semibold', tone)}>{CURRENCIES[currency].symbol}</span>
               <input autoFocus={!fromPhoto} inputMode="decimal" aria-label={tr('Importe')} value={amount} onChange={(ev) => setAmount(ev.target.value.replace(/[^\d.,]/g, ''))} placeholder="0.00" className={clsx('num w-full bg-transparent outline-none text-[34px] font-semibold tracking-[-0.04em] placeholder:text-line', tone)} />
             </div>
             {errors.amount ? <p className="text-[11.5px] text-coral">{errors.amount}</p> : missing.amount && !amount && <p className="text-[11.5px] text-amber">{tr('No pudimos leer el total. Escríbelo mirando el comprobante.')}</p>}

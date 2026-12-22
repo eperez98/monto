@@ -36,7 +36,8 @@ Se realizó una compra por USD 25.40 en SUPERMERCADO EJEMPLO con tu tarjeta term
 
 try {
   step('Splash');
-  await page.goto(URL);
+  await page.goto(URL, { waitUntil: 'commit' });
+  await page.getByText('¡Feliz Navidad y feliz Año Nuevo!', { exact: true }).waitFor();
   await page.waitForTimeout(1300);
   await shot('01-splash');
   await page.getByText('Bienvenido a Monto').waitFor({ timeout: 15000 });
@@ -75,7 +76,7 @@ try {
   step('Onboarding: country and currency');
   await page.getByText('¿Dónde están tus cuentas?').waitFor();
   await click('Colombia');
-  await page.getByText('todas las cuentas van en pesos (COP)').waitFor();
+  await page.getByText('Puedes tener cuentas en la moneda local y en dólares.').waitFor();
   assert(true, 'país de las cuentas: Colombia con pesos');
   await click('Panamá');
   await page.getByText('Moneda principal', { exact: true }).waitFor();
@@ -321,18 +322,19 @@ try {
 
   step('Updates tab');
   await click('Actualizaciones', { exact: true });
-  await page.getByText('Monto 1.0.5A - Cierre mensual', { exact: true }).waitFor();
-  assert(true, 'versión 1.0.5A - Cierre mensual visible en Actualizaciones');
+  await page.getByText('Monto 1.1A - Conectado', { exact: true }).waitFor();
+  assert(true, 'versión 1.1A - Conectado visible en Actualizaciones');
   await page.waitForTimeout(900);
   await shot('19-updates');
 
   step('About page');
   await page.getByRole('button', { name: 'Acerca de Monto' }).first().click();
   await page.getByText('Apoya el desarrollo').waitFor();
-  await page.getByText('Versión 1.0.5A - Cierre mensual', { exact: true }).waitFor();
-  assert(true, 'Acerca de muestra el nombre de la compilación');
+  await page.getByText('Versión 1.1A - Conectado', { exact: true }).waitFor();
+  await page.getByText('¡Feliz Navidad y feliz Año Nuevo!', { exact: true }).waitFor();
+  assert(true, 'Acerca de muestra el nombre de la compilación y el saludo de temporada');
   assert(await page.getByRole('button', { name: 'Ver mi repositorio en GitHub' }).isVisible(), 'acerca de: apoyar con el repositorio');
-  assert(await page.getByText('1.1 · Conectado').isVisible() && await page.getByText('1.2 · Juntos').isVisible() && await page.getByText('1.3 · Claridad').isVisible() && !(await page.getByText('0.9 · Calm Design').count()), 'acerca de: tres versiones futuras con ideas, sin la 0.9');
+  assert(await page.getByText('1.4 · Al momento').isVisible() && await page.getByText('1.2 · Juntos').isVisible() && await page.getByText('1.3 · Claridad').isVisible() && !(await page.getByText('0.9 · Calm Design').count()), 'acerca de: tres versiones futuras con ideas, sin la 0.9');
   assert(await page.getByRole('heading', { name: 'WinNow' }).isVisible() && await page.getByRole('button', { name: 'Ver WinNow en GitHub' }).isVisible(), 'acerca de: tarjeta del otro proyecto, WinNow, con enlace a GitHub');
   await page.getByRole('heading', { name: 'WinNow' }).scrollIntoViewIfNeeded();
   await shot('19c-winnow');
@@ -684,7 +686,7 @@ try {
   await click('Salir de la vista de celular');
   assert(!(await page.locator('iframe').count()), 'salir de la vista de celular');
 
-  step('Four themes and expandable menu');
+  step('Themes and expandable menu');
   const look = async (theme, mode) => {
     await page.getByRole('button', { name: 'Configuración' }).click();
     await click('Apariencia');
@@ -747,6 +749,9 @@ try {
   await look('Mica', 'Oscuro');
   await page.waitForFunction(() => document.documentElement.classList.contains('theme-mica') && document.documentElement.classList.contains('dark'));
   await shot('28e-mica-dark');
+  await look('Año Nuevo', 'Oscuro');
+  await page.waitForFunction(() => document.documentElement.classList.contains('theme-ano-nuevo') && document.documentElement.classList.contains('dark'));
+  await shot('28f-new-year-dark');
   await look('Cristal suave', 'Claro');
 
   step('What\'s New panel for people upgrading');
@@ -777,7 +782,7 @@ try {
   assert(!(await news.getByRole('button', { name: 'Siguiente' }).count()), 'novedades: las diapositivas avanzan hasta el final');
   await news.getByRole('button', { name: 'Usar Monto' }).click();
   await news.waitFor({ state: 'detached' });
-  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.0.5A'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
+  assert(await page.evaluate(() => localStorage.getItem('monto:whats-new') === '1.1A'), 'novedades: «Usar Monto» cierra el panel y no vuelve a salir');
   await page.evaluate(() => localStorage.setItem('monto:whats-new', '0.8-glass'));
   await page.reload();
   await page.getByPlaceholder('Contraseña').fill('clave-segura-123');
@@ -810,7 +815,7 @@ try {
   await page.getByText('¿Quién está usando Monto?').waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: /Carlos/ }).first().click();
   await news.waitFor();
-  assert((await news.getByRole('tab').count()) === 7 &&
+  assert((await news.getByRole('tab').count()) === 11 &&
     (await news.getByRole('tab', { name: 'Elige el tema de Monto', exact: true }).count()) === 1,
   'novedades: quien viene de 1.0.2.2C ve el rediseño sin repetir cotizador');
   for (const title of ['Elige el tema de Monto', 'Tu saldo a primera vista', 'Gastos mensuales']) {

@@ -35,6 +35,9 @@ export function Splash({ status }: { status: string }) {
             ))}
           </h1>
           <motion.p className="serif text-[17px] text-ink-2 -mt-1" initial={ok ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: ok ? 0.95 : 0 }}>{tr('tus finanzas, en orden')}</motion.p>
+          <p className="mt-5 mx-4 px-4 py-2 text-center text-sm font-semibold text-ink rounded-full border border-line bg-surface">
+            {tr('¡Feliz Navidad y feliz Año Nuevo!')}
+          </p>
           <motion.div className="mt-8 h-[3px] w-40 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label={status} initial={ok ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ delay: ok ? 1 : 0 }}>
             <motion.div className="h-full w-1/3 rounded-full bg-gradient-to-r from-brand to-[#F2A516]" animate={ok ? { x: ['-100%', '300%'] } : undefined} transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }} />
           </motion.div>
